@@ -3,6 +3,7 @@
 import { openRoom } from './net.js';
 import { GAMES } from './games/index.js';
 import { text } from './util.js';
+import { BOT_NAMES, playBots } from './bots.js';
 
 const MAX_PLAYERS = 12;
 const GRACE = 8000; // so lange darf jemand neu laden, bevor das Spiel ohne ihn weitergeht
@@ -26,10 +27,11 @@ export class Host {
     this.onEvent = onEvent;
     if (saved) {
       this.nextId = saved.nextId;
-      this.players = saved.players.map(p => ({ ...p, score: 0, online: p.id === 'p1', conn: null }));
+      this.players = saved.players.map(p => ({ ...p, score: 0, online: p.id === 'p1' || !!p.bot, conn: null }));
       this.players[0].name = name;
     } else this.add(name, null, null);
     this.code = code;
+    this.botTimer = setInterval(() => playBots(this), 300);
     this.net = openRoom(code, !!saved, {
       open: c => { this.code = c; onOpen(c); this.update(); },
       fail: onFail,
@@ -108,13 +110,17 @@ export class Host {
   control(m) {
     if (m.room === 'pick' && !this.game && GAMES.some(g => g.id === m.id)) this.picked = m.id;
     if (m.room === 'set' && !this.game) this.settings[this.picked][m.key] = m.value;
+    if (m.room === 'bots' && !this.game && !this.podium) {
+      if (this.players.some(p => p.bot)) this.players = this.players.filter(p => !p.bot);
+      else BOT_NAMES.slice(0, MAX_PLAYERS - this.players.length).forEach(n => { this.add(n, null, null).bot = true; });
+    }
     if (m.room === 'start' && !this.game) this.start();
     if (m.room === 'stop') { this.end(); this.podium = null; }
     if (m.room === 'lobby') { this.podium = null; this.players = this.players.filter(p => p.online); }
     if (m.room === 'kick' && m.id !== 'p1') {
       const p = this.players.find(q => q.id === m.id);
       if (p) {
-        this.banned.add(p.token);
+        if (p.token) this.banned.add(p.token);
         this.players = this.players.filter(q => q !== p);
         clearTimeout(p.grace);
         if (p.conn) { this.net.send(p.conn, { t: 'bye', why: 'Der Gastgeber hat dich aus dem Raum entfernt.' }); this.net.drop(p.conn); }
@@ -188,7 +194,7 @@ export class Host {
 
   flush() {
     const g = this.game;
-    const players = this.players.map(({ id, name, color, score, wins, online }) => ({ id, name, color, score, wins, online }));
+    const players = this.players.map(({ id, name, color, score, wins, online, bot }) => ({ id, name, color, score, wins, online, bot }));
     for (const p of this.players) {
       if (p.id !== 'p1' && !p.conn) continue;
       const state = {
@@ -200,9 +206,9 @@ export class Host {
     }
     sessionStorage.setItem(SAVE, JSON.stringify({
       code: this.code, nextId: this.nextId,
-      players: this.players.map(({ id, token, name, color, wins }) => ({ id, token, name, color, wins })),
+      players: this.players.map(({ id, token, name, color, wins, bot }) => ({ id, token, name, color, wins, bot })),
     }));
   }
 
-  close() { this.end(); this.net.close(); forgetRoom(); }
+  close() { this.end(); clearInterval(this.botTimer); this.net.close(); forgetRoom(); }
 }

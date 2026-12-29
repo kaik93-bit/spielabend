@@ -39,7 +39,8 @@ function home(error) {
         <label for="name">Dein Name<input id="name" maxlength="16" autocomplete="nickname" value="${store.name}" required></label>
         ${code ? html`<button class="btn big" name="join">Raum ${code} beitreten</button><button type="button" class="textbtn" id="own">Lieber einen eigenen Raum öffnen</button>`
           : html`<button class="btn big" name="open">Raum öffnen</button>
-          <div class="or"><label for="code">Oder Code eingeben<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn quiet" name="join">Beitreten</button></div>`}
+          <div class="or"><label for="code">Oder Code eingeben<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn quiet" name="join">Beitreten</button></div>
+          <button class="textbtn" name="solo">Allein testen mit Computer-Mitspielern</button>`}
       </form></div>
       <div class="scene" aria-hidden="true"><div class="table"></div>
         ${[3, 0, 1, 2].map((c, i) => pawn(c, 's' + i))}
@@ -59,7 +60,7 @@ function home(error) {
     let how = e.submitter?.name;
     const typed = cleanCode($('#code')?.value ?? '');
     if (how === 'open' && typed.length === 5 && document.activeElement?.id === 'code') how = 'join';
-    if (how !== 'join') return open(name);
+    if (how !== 'join') return open(name, null, how === 'solo');
     const c = code || typed;
     if (c.length !== 5) { toast('Der Code hat 5 Zeichen.'); return $('#code')?.focus(); }
     join(c, name);
@@ -77,12 +78,12 @@ function leave() {
 }
 function failed(msg) { link?.leave(); home(msg); }
 
-function open(name, saved) {
+function open(name, saved, solo) {
   waiting(saved ? 'Dein Raum wird wieder geöffnet' : 'Dein Raum wird geöffnet');
   try {
     const host = new Host({
       name, saved, code: saved ? saved.code : newCode(),
-      onOpen: c => { history.replaceState(null, '', '#' + c); host.ready = true; },
+      onOpen: c => { history.replaceState(null, '', '#' + c); host.ready = true; if (solo) host.act('p1', { room: 'bots' }); },
       onState: s => { if (host.ready) render(s); },
       onEvent,
       onFail: msg => { forgetRoom(); failed(msg); },
@@ -150,7 +151,7 @@ function render(s) {
 
   const list = playing ? [...s.players].sort((a, b) => b.score - a.score) : s.players;
   const markup = html`${list.map(p => html`<div class="player ${p.online ? '' : 'off'} ${p.id === s.you ? 'you' : ''}">${pawn(p.color)}
-    <div><b>${p.name}</b><small>${!p.online ? 'getrennt' : playing ? `${p.score} Punkte` : p.id === s.host ? 'Gastgeber' : 'dabei'}${p.wins ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>
+    <div><b>${p.name}</b><small>${!p.online ? 'getrennt' : playing ? `${p.score} Punkte` : p.id === s.host ? 'Gastgeber' : p.bot ? 'Testspieler' : 'dabei'}${p.wins ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>
     ${isHost && p.id !== s.host && html`<button class="kick" data-kick="${p.id}" aria-label="${p.name} entfernen">×</button>`}</div>`)}`;
   if (markup.s !== playersHtml) { playersHtml = markup.s; put($('#players'), markup); }
 
@@ -187,13 +188,14 @@ function lobby(el, s, isHost) {
     <div>${def.settings.map(f => f.text
       ? html`<label for="s-${f.key}">${f.label}<input id="s-${f.key}" data-key="${f.key}" maxlength="200" value="${s.settings[f.key]}" ${isHost ? '' : 'disabled'}></label>`
       : html`<fieldset><legend>${f.label}</legend><div class="seg">${f.options.map(([v, l]) => html`<button type="button" data-key="${f.key}" data-v="${v}" ${isHost ? '' : 'disabled'}>${l}</button>`)}</div></fieldset>`)}</div></section>
-    <div class="go">${isHost && html`<button class="btn big" id="go">Spiel starten</button>`}<p id="need"></p></div>`);
+    <div class="go">${isHost && html`<button class="btn big" id="go">Spiel starten</button><button class="btn quiet" id="bots"></button>`}<p id="need"></p></div>`);
   if (isHost) {
     el.onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.id) link.act({ room: 'pick', id: b.dataset.id });
       if (b.dataset.v) link.act({ room: 'set', key: b.dataset.key, value: +b.dataset.v });
+      if (b.id === 'bots') link.act({ room: 'bots' });
       if (b.id === 'go') link.act({ room: 'start' });
     };
     el.oninput = e => link.act({ room: 'set', key: e.target.dataset.key, value: e.target.value });
@@ -203,7 +205,10 @@ function lobby(el, s, isHost) {
       el.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === s.settings[b.dataset.key]));
       if (!isHost) el.querySelectorAll('input').forEach(i => { i.value = s.settings[i.dataset.key]; });
       const missing = def.min - s.players.filter(p => p.online).length;
-      if (isHost) $('#go', el).disabled = missing > 0;
+      if (isHost) {
+        $('#go', el).disabled = missing > 0;
+        $('#bots', el).textContent = s.players.some(p => p.bot) ? 'Testspieler entfernen' : 'Testspieler dazuholen';
+      }
       $('#need', el).textContent = missing > 0 ? `Es ${missing === 1 ? 'fehlt noch 1 Mitspieler' : `fehlen noch ${missing} Mitspieler`}. Schick den Link in euren Discord-Chat!`
         : isHost ? 'Alle da? Dann los!' : 'Gleich geht es los.';
     },
