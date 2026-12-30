@@ -37,6 +37,12 @@ export const sound = {
     return on;
   },
   wake,
+  // Leiser Klick für Knöpfe; strong für die wichtigen. Beim allerersten Klick muss der Ton erst anlaufen.
+  click(strong) {
+    if (!on) return;
+    const play = () => { if (strong) { tone(330, 350, 0.09, 0.2, 'triangle'); tone(495, 520, 0.14, 0.2, 'triangle', 0.06); } else tone(620, 420, 0.05, 0.16, 'triangle'); };
+    if (wake()) play(); else ac?.resume().then(play, () => {});
+  },
   // je größer das Ding, desto tiefer; im Rausch klettert der Ton
   plop(tier, combo) {
     if (performance.now() - lastPlop < 45) return;

@@ -6,6 +6,8 @@ import { figure, cleanFig, randomFig } from './figur.js';
 import { openFigur } from './figurbau.js';
 import { myId, myStats, rankEvent, loadRanks, clearRanks, syncOnline, top } from './rangliste.js';
 import { badges } from './abzeichen.js';
+import { logo, backdrop, tilt } from './start.js';
+import { sound } from './sauger/ton.js';
 
 const app = $('#app');
 const REACTIONS = [['😂', 'Lachen'], ['🔥', 'Feuer'], ['👏', 'Applaus'], ['😱', 'Schock'], ['🤔', 'Grübeln'], ['💀', 'Totenkopf'], ['❤️', 'Herz'], ['🤡', 'Clown']];
@@ -63,9 +65,13 @@ const part = (n, cls = '') => html`<img src="assets/teile/${n}.webp" class="${cl
 const art = g => part('spiel-' + g.id);
 const medal = got => html`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="${got ? '#ffcf5a' : '#28606a'}"/>${got ? html`<path d="m9.500 16.500 4.500 4.500 9-10" fill="none" stroke="#1d1008" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>` : html`<path d="M11.500 15v-3a4.500 4.500 0 0 1 9 0v3" fill="none" stroke="#adc9ca" stroke-width="2.500"/><rect x="9" y="14.500" width="14" height="10" rx="3" fill="#adc9ca"/>`}</svg>`;
 
-const from = g => g.min > 1 ? `Ab ${g.min} Spielern` : 'Auch allein spielbar';
 // ---- Startseite ----
-let lit = false;
+const speaker = () => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500Z"/><path d="${sound.on ? 'M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11' : 'm16 9.500 5 5m0-5-5 5'}"/></svg>`;
+// Klicks sind nur auf der Startseite und in ihren Fenstern zu hören, denn nur dort ist der Ton-Knopf
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('button,.thumb');
+  if (b && !b.disabled && b.id !== 'mute' && $('.start') && (!b.matches('.thumb') || e.target.matches('input'))) sound.click(b.matches('.play,#mk-ok'));
+}, true);
 function home(error) {
   sessionStorage.removeItem('kellerkinder-in');
   link = state = view = key = door = null;
@@ -77,30 +83,35 @@ function home(error) {
   document.body.classList.remove('offline');
   document.title = 'Kellerkinder';
   const code = cleanCode(location.hash), name = store.name;
-  const own = html`<button type="button" class="textbtn" id="own">Lieber einen eigenen Raum öffnen</button>`;
-  put(app, html`
-    <header class="hero">
-      <div class="scene ${lit ? '' : 'on'}" aria-hidden="true"><img src="assets/keller.webp" width="1920" height="1200" alt="" fetchpriority="high"></div>
-      <div class="intro"><h1>Kellerkinder</h1>
+  put(app, html`${backdrop()}<div class="start">
+    <button type="button" class="mute" id="mute" aria-label="Ton"></button>
+    ${logo()}
+    ${name && html`<button type="button" class="badge" id="me" title="Name und Figur ändern"><span>${figure(store.fig)}</span><b>Hallo ${name}</b><small>Ändern</small></button>`}
+    <main class="menu">
       ${error && html`<p class="error" role="alert">${error}</p>`}
-      ${name ? html`<div class="hello">${figure(store.fig)}<div><h2>Hallo ${name}</h2><button type="button" class="textbtn" id="me">Name und Figur ändern</button></div></div>`
-        : html`<p class="lead">${code ? `Du bist in Raum ${code} eingeladen.` : 'Partyspiele für eure Discord-Runde.'}</p>`}
+      ${(code || !name) && html`<p class="lead">${code ? `Du bist in Raum ${code} eingeladen.` : 'Partyspiele für eure Discord-Runde'}</p>`}
       <form id="start">
         ${!name && html`<label for="name">Wie heißt du?<input id="name" maxlength="16" autocomplete="nickname" aria-describedby="note" required></label>
           <p class="note" id="note">Nimm am besten einen Spitznamen. Name, Figur und Spielstände werden in diesem Browser gespeichert und stehen online in der Rangliste (Google Firestore, Frankfurt). Jeder, der diese Seite kennt, kann sie sehen.</p>`}
-        ${code ? html`<button class="btn big" name="join">Raum ${code} beitreten</button>${own}`
-          : !name ? html`<button class="btn big" name="new">Weiter zur Figur</button>`
-          : html`<button class="btn big" name="open">Raum öffnen</button>
-          <div class="or"><label for="code">Oder Code eingeben<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn quiet" name="join">Beitreten</button></div>`}
-        <div class="links">${name && !code && html`<button class="textbtn" name="solo">Allein testen</button>`}<button type="button" class="textbtn" id="rank">Rangliste</button></div>
-      </form></div></header>
-    <main class="shelf"><h2>Das könnt ihr spielen</h2><div class="games">
-      ${GAMES.map(g => html`<article><div class="box b-${g.id}">${art(g)}<b>${g.name}</b></div><div><p>${g.desc}</p><small>${from(g)}</small></div></article>`)}</div></main>
-    <footer><p>Ohne Anmeldung und ohne Installation. Eure Browser verbinden sich direkt miteinander, dabei sind technisch die IP-Adressen der Mitspieler sichtbar. Spielt also mit Leuten, denen ihr vertraut.</p></footer>`);
-  lit = true;
+        ${code ? html`<button class="play" name="join">Raum ${code} beitreten</button>`
+          : !name ? html`<button class="play" name="new">Weiter zur Figur</button>`
+          : html`<button class="play" name="open">Raum öffnen</button>
+          <div class="codebar"><input id="code" maxlength="5" placeholder="Raumcode" aria-label="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button name="join">Beitreten</button></div>`}
+        <div class="links">${code ? html`<button type="button" class="textbtn" id="own">Eigenen Raum öffnen</button>` : name && html`<button class="textbtn" name="solo">Allein testen</button>`}<button type="button" class="textbtn" id="rank">Rangliste</button></div>
+      </form></main>
+    <section class="shelf"><h2>Das könnt ihr spielen</h2><ul class="games">
+      ${GAMES.map(g => html`<li class="b-${g.id}">${art(g)}<b>${g.name}</b><small>${g.min > 1 ? `Ab ${g.min} Spielern` : 'Auch allein'}</small></li>`)}</ul></section>
+    <footer><p>Ohne Anmeldung und ohne Installation. Eure Browser verbinden sich direkt miteinander, dabei sind technisch die IP-Adressen der Mitspieler sichtbar. Spielt also mit Leuten, denen ihr vertraut.</p></footer></div>`);
+  tilt($('.games'));
+  const mute = $('#mute'), drawMute = () => { put(mute, speaker()); mute.setAttribute('aria-pressed', String(sound.on)); mute.title = sound.on ? 'Ton aus' : 'Ton an'; };
+  mute.onclick = () => { if (sound.toggle()) sound.click(); drawMute(); };
+  drawMute();
   $('#rank').onclick = showRanks;
   if (name) $('#me').onclick = editMe;
   if (code) $('#own').onclick = () => { history.replaceState(null, '', location.pathname); home(); };
+  $('#code')?.addEventListener('keydown', e => { // Enter im Codefeld heißt beitreten, nicht Raum öffnen
+    if (e.key === 'Enter' && e.target.value.trim()) { e.preventDefault(); $('.codebar button').click(); }
+  });
   $('#start').onsubmit = e => {
     e.preventDefault();
     if (!store.name) {
@@ -109,10 +120,9 @@ function home(error) {
       store.name = n;
       store.fig = randomFig();
     }
-    let how = e.submitter?.name;
+    const how = e.submitter?.name;
     if (how === 'new') { home(); return editMe(); }
     const typed = cleanCode($('#code')?.value ?? '');
-    if (how === 'open' && typed.length === 5 && document.activeElement?.id === 'code') how = 'join';
     if (how !== 'join') return open(null, how === 'solo');
     const c = code || typed;
     if (c.length !== 5) { toast('Der Code hat 5 Zeichen.'); return $('#code')?.focus(); }
