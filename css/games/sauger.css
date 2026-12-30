@@ -1,16 +1,18 @@
 /* Staubsauger-Simulator: 3D-Fläche mit Anzeigen darüber, Laden rechts */
 .play #stage:has(.saug){padding:0;gap:0}
-.saug{--shop:326px;position:relative;flex:1;height:calc(100svh - 104px);min-height:520px;overflow:hidden;background:var(--bg);user-select:none;-webkit-user-select:none;container-type:size}
+.saug{--shop:326px;position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:var(--bg);user-select:none;-webkit-user-select:none;container-type:size}
 .saug:fullscreen{height:100%;width:100%}
 .saug-wait{display:grid;place-content:center;text-align:center;padding:24px}.saug-wait p{margin-top:10px;color:var(--dim);max-width:44ch}
 .saug canvas{position:absolute;inset:0 var(--shop) 0 0;width:calc(100% - var(--shop));height:100%;touch-action:none;outline:0;cursor:grab}.saug canvas:active{cursor:grabbing}
 .saug-floats{position:absolute;inset:0 var(--shop) 0 0;pointer-events:none;overflow:hidden}
-.saug-floats b{position:absolute;font:800 19px var(--display);color:#fff;text-shadow:0 2px 0 #0a2024,0 0 8px #0a2024;transform:translate(-50%,-50%);animation:sg-up .9s ease-out both;white-space:nowrap}
+.saug:not(:fullscreen) #sg-ton{display:none}
+.saug-floats b{position:absolute;font:800 20px var(--display);color:#fff;text-shadow:0 2px 0 #0a2024,0 0 8px #0a2024;transform:translate(-50%,-50%);animation:sg-up .85s cubic-bezier(.2,.8,.4,1) both;white-space:nowrap}
 .saug-floats .gold{color:var(--lamp);font-size:28px}.saug-floats .no,.saug-floats .hit{color:#ffc2b5}
-@keyframes sg-up{0%{opacity:0;margin-top:10px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-54px}}
+.saug-floats .big{font-size:27px;color:var(--mint)}
+@keyframes sg-up{0%{opacity:0;scale:.4}14%{opacity:1;scale:1.25}28%{scale:1}65%{opacity:1}100%{opacity:0;margin-top:-64px}}
 .saug-top{position:absolute;left:14px;right:calc(var(--shop) + 14px);top:14px;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
 .saug-dust,.saug-place{background:#0a2024d9;border-radius:20px;padding:8px 18px 10px}
-.saug-dust b{display:block;font:800 30px/1.15 var(--display);letter-spacing:-.03em;color:var(--lamp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.saug-dust b{display:block;font:800 30px/1.15 var(--display);letter-spacing:-.03em;color:var(--lamp);font-variant-numeric:tabular-nums;white-space:nowrap;transform-origin:0 60%}
 .saug-dust small{color:var(--text);white-space:nowrap}
 .saug-place{margin-inline:auto;text-align:center}.saug-place b{font:800 18px/1.3 var(--display)}
 .saug-dots{display:flex;justify-content:center;gap:5px;margin-top:5px}.saug-dots i{width:16px;height:7px;border-radius:9px;background:#ffffff33}.saug-dots .on{background:var(--mint)}
@@ -36,14 +38,23 @@
 #sg-close,.saug-open{display:none}
 .saug-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 16px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent}
 .saug-list>*{flex:none}
-.saug-buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;padding:9px 14px 10px;border:0;border-radius:18px;background:var(--glass);line-height:1.25;transition:background .15s,transform .12s}
-.saug-buy span{grid-row:1/3}.saug-buy b{display:block;font-size:16px}.saug-buy small{display:block;font-size:13.5px;color:var(--dim)}
-.saug-buy em{font-style:normal;font-size:13px;color:var(--dim);text-align:right;white-space:nowrap}
-.saug-buy strong{justify-self:end;padding:3px 11px;border-radius:99px;background:var(--field);color:var(--dim);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.saug-buy.can{background:var(--raise-2)}.saug-buy.can :is(small,em){color:var(--text)}.saug-buy.can strong{background:var(--lamp);color:var(--ink)}
+/* Karte: Icon, Name und Wirkung, Stufe und Preis. Kaufbar leuchtet, zu teuer ist gedimmt mit Sparbalken unten */
+.saug-buy{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:1px 10px;align-items:center;text-align:left;padding:8px 10px 9px 9px;border:0;border-radius:16px;overflow:hidden;background:var(--glass);line-height:1.22;transition:background .15s,transform .12s}
+.saug-ico{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--field);color:var(--dim)}.saug-ico svg{width:22px}
+.saug-buy span{grid-row:1/3}.saug-buy b{display:block;font-size:15.5px}.saug-buy small{display:block;font-size:13px;color:var(--dim)}
+.saug-buy em{font-style:normal;font-size:12.500px;color:var(--dim);text-align:right;white-space:nowrap}
+.saug-buy strong{justify-self:end;padding:3px 10px;border-radius:99px;background:var(--field);color:var(--dim);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.saug-buy:not(.can) b{color:color-mix(in srgb,var(--text) 72%,transparent)}
+.saug-buy:not(.can,.full)::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--lamp);opacity:.55;transform:scaleX(var(--p,0));transform-origin:0 0;transition:transform .2s}
+.saug-buy.can{background:color-mix(in srgb,var(--green) 48%,var(--panel));box-shadow:inset 0 0 0 2px var(--mint)}.saug-buy.can :is(small,em){color:var(--text)}
+.saug-buy.can .saug-ico{background:var(--mint);color:var(--ink)}.saug-buy.can strong{background:var(--lamp);color:var(--ink)}
+.saug-buy.full .saug-ico{color:var(--mint)}
 .saug-buy.can:active{transform:scale(.97)}.saug-buy[aria-disabled=true]{cursor:default}
-@media(hover:hover){.saug-buy.can:hover{background:color-mix(in srgb,var(--raise-2) 82%,#fff)}}
-.saug-main{padding:14px 16px;box-shadow:inset 0 0 0 2px var(--edge)}.saug-main b{font:800 20px/1.2 var(--display)}.saug-main.can{background:var(--sofa);box-shadow:none;color:var(--ink)}.saug-main.can :is(small,em){color:var(--ink)}
+.saug-buy.bought{animation:sg-buy .45s cubic-bezier(.3,1.6,.5,1)}.saug-buy.bought .saug-ico{animation:sg-ico .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sg-buy{0%{transform:scale(.94);filter:brightness(1.8)}}@keyframes sg-ico{0%{transform:rotate(-25deg) scale(1.5)}}
+@media(hover:hover){.saug-buy.can:hover{background:color-mix(in srgb,var(--green) 66%,var(--panel))}}
+.saug-main{padding:12px 10px;grid-template-columns:44px minmax(0,1fr) auto;column-gap:8px}.saug-main .saug-ico{width:44px;height:44px}.saug-main:not(.can){box-shadow:inset 0 0 0 2px var(--edge)}.saug-main b{font:800 17px/1.2 var(--display)}
+.saug-main.can{background:var(--sofa);box-shadow:none;color:var(--ink)}.saug-main.can :is(small,em){color:var(--ink)}.saug-main.can .saug-ico{background:var(--ink);color:var(--sofa)}
 @media(hover:hover){.saug-main.can:hover{background:color-mix(in srgb,var(--sofa) 82%,#fff)}}
 .saug-goal{padding:16px;border-radius:20px;background:var(--raise);display:grid;gap:10px;font-size:15px}
 .saug-many{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 0 6px;color:var(--dim);font-size:15px}.saug-many .seg{margin:0}.saug-many .seg button{padding:4px 14px}
@@ -62,7 +73,7 @@
 @media(max-width:1180px){.saug{--shop:290px}}
 /* Schmal: Laden als Blatt von unten */
 @media(max-width:900px){
-  .saug{--shop:0px;height:calc(100svh - 262px);min-height:430px}
+  .saug{--shop:0px;}
   .saug-shop{inset:auto 0 0;width:auto;height:72%;border-radius:26px 26px 0 0;visibility:hidden;transform:translateY(102%);transition:transform .25s cubic-bezier(.2,.9,.3,1),visibility 0s .25s;z-index:4;padding-right:0}
   .saug-shop.open{visibility:visible;transform:none;transition:transform .25s cubic-bezier(.2,.9,.3,1)}
   .saug-tabs{padding-right:56px}#sg-close{display:block;position:absolute;right:6px;top:11px}

@@ -326,6 +326,7 @@ function mount(el, v, send, ui) {
 
 export default {
   id: 'sauger', name: 'Staubsauger-Simulator', group: 'selfmade', color: 6, min: 1,
+  fit: true, fold: true,
   open: true, // wer später kommt, saugt sofort mit
   coop: true, // alle zusammen: keine Siege und Niederlagen
   desc: 'Erst Krümel, dann Sofas, irgendwann Planeten: Saugt gemeinsam alles weg.',

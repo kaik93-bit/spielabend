@@ -54,7 +54,7 @@ fieldset{border:0;margin:0;padding:0}
 .box b{font:800 clamp(17px,1.6vw,22px)/1.15 var(--display);letter-spacing:-.015em}
 .box img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 12px #0005);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 /* --c trägt weißen Text, --g ist dieselbe Farbe als Licht */
-.b-malen{--c:#c22c63;--g:#ff5f9d}.b-stadt{--c:#a65300;--g:#ff9d3f}.b-spion{--c:#087658;--g:#35e09a}.b-quiz{--c:#3156cf;--g:#7097ff}.b-sauger{--c:#1f7a8c;--g:#4fd0e6}
+.b-malen{--c:#c22c63;--g:#ff5f9d}.b-stadt{--c:#a65300;--g:#ff9d3f}.b-spion{--c:#087658;--g:#35e09a}.b-quiz{--c:#3156cf;--g:#7097ff}.b-sauger{--c:#1f7a8c;--g:#4fd0e6}.b-farbe{--c:#a83a12;--g:#ff8a3d}
 @media(hover:hover){.box:hover img{transform:scale(1.06) rotate(-2deg)}}
 
 .wait{min-height:100%;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--lamp) 24%,transparent),transparent 340px)}.wait .fig{width:130px}
@@ -94,8 +94,8 @@ fieldset{border:0;margin:0;padding:0}
 #chatf{display:flex;gap:6px;padding:8px}
 #chatf input{flex:1;min-width:0;height:44px;padding:4px 16px;font-size:16px;border-radius:99px}
 #chatf .btn{min-height:44px;width:44px;flex:none;padding:0;display:grid;place-items:center}#chatf svg{width:19px}#chatf input:disabled+.btn{background:var(--glass);color:var(--dim);box-shadow:none}
-#chatbtn{display:none;position:relative}#chatbtn i{position:absolute;right:-4px;top:-6px;min-width:22px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font:700 13px/22px system-ui,sans-serif}
-#chatbtn i[hidden]{display:none}
+#chatbtn{display:none;position:relative}:is(#chatbtn,#sidebtn) i{position:absolute;right:-4px;top:-6px;min-width:22px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font:700 13px/22px system-ui,sans-serif}
+:is(#chatbtn,#sidebtn) i[hidden],#sidebtn[hidden]{display:none!important}
 .room main{margin:4px 22px 22px;border-radius:var(--r-l);display:flex;flex-direction:column}
 .room main.play{background:var(--panel);overflow:hidden;box-shadow:inset 0 1px 0 var(--hair),var(--drop)}
 .watching{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;background:color-mix(in srgb,var(--lamp) 22%,var(--panel));padding:10px 16px 10px 24px;font-weight:600}

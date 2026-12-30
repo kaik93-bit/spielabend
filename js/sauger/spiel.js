@@ -10,8 +10,10 @@ const KEYS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
 const ICONS = {
   turbo: 'M13 2 4 14h6l-1 8 9-12h-6z', magnet: 'M5 3v9a7 7 0 0 0 14 0V3h-5v9a2 2 0 0 1-4 0V3zM5 8h5M14 8h5',
   an: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11', aus: 'M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5',
+  size: 'M4 14v6h6M20 10V4h-6M4 20l6-6M20 4l-6 6', bag: 'M8 7h8l3 10a3 3 0 0 1-3 4H8a3 3 0 0 1-3-4ZM9 7 7.500 3h9L15 7', nozzle: 'M12 3v8M5 11h14l2 6H3ZM6 21v-1M12 21v-1M18 21v-1', motor: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 3v6M19.800 16.500 14.600 13.500M4.200 16.500l5.200-3', pull: 'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.500 2.500 0 1 1-2.500 2.500', robot: 'M4 13a8 8 0 0 1 16 0v4H4ZM7 20h.01M17 20h.01M9 12h.01M15 12h.01', respawn: 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5', combo: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 .5 2 1.500 2.500 2 2.500C10.500 9 10 6 12 3Z', ram: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z', luck: 'm12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8Z', battery: 'M3 8h15v8H3ZM21 11v2M7 11v2M11 11v2', team: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3 20a6 6 0 0 1 12 0M16 4.500a3.500 3.500 0 0 1 0 6M17.500 14.500A6 6 0 0 1 21 20', night: 'M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10Z',
   gross: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
 };
+const PERK_ICONS = {'wert': 'bag', 'robo': 'robot', 'start': 'motor', 'boss': 'ram', 'glanz': 'luck'};
 const icon = n => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 const span = sec => sec < 5400 ? `${Math.max(1, Math.round(sec / 60))} Minuten` : sec < 172800 ? `${Math.round(sec / 3600)} Stunden` : `${Math.round(sec / 86400)} Tage`;
 const placeOf = o => `${Z.PLACES[o.place].name}, Stufe ${o.size - o.place * Z.TIERS + 1}${o.runs ? `, ${o.runs}. Urknall` : ''}, ${span(o.time)} gespielt`;
@@ -34,7 +36,7 @@ export async function start(root, first, send, ui) {
     <aside class="saug-shop" id="sg-shop" aria-label="Verbesserungen"><div class="saug-tabs" role="group" aria-label="Bereich"></div><button class="kick" id="sg-close" aria-label="Schließen">×</button><div class="saug-list"></div></aside>
     <div class="saug-stick" hidden><i></i></div>
     <div class="saug-card" hidden></div>`);
-  const canvas = $('canvas', root), floats = $('.saug-floats', root), list = $('.saug-list', root), card = $('.saug-card', root), way = $('.saug-way', root);
+  const canvas = $('canvas', root), floats = $('.saug-floats', root), list = $('.saug-list', root), card = $('.saug-card', root), way = $('.saug-way', root), purse = $('#sg-dust', root);
   const W = await openWorld(canvas);
   await W.setPlace(s.place);
 
@@ -42,7 +44,7 @@ export async function start(root, first, send, ui) {
   const spot = v.team.findIndex(p => p.id === v.me);
   if (spot >= 0) { me.x = (spot % 4) * 2.4 - 3.6; me.z = 5 + Math.floor(spot / 4) * 2.4; }
   const pending = [], waiting = new Map(); // eingesaugt, aber noch nicht bestätigt
-  let boss = null, tab = 'shop', many = 1, tabSig = '', closed = false, lastJolt = 0, floatN = 0, sumFloat = 0, sumAt = 0, combo = 0;
+  let boss = null, tab = 'shop', many = 1, tabSig = '', closed = false, lastJolt = 0, floatN = 0, sumFloat = 0, sumAt = 0, combo = 0, bigFloat = false;
   const local = () => Z.localSize(s);
 
   // ---- Übernehmen, was der Gastgeber schickt ----
@@ -94,11 +96,12 @@ export async function start(root, first, send, ui) {
           waiting.delete(i);
           combo = c;
           sumFloat += n;
+          bigFloat ||= it.tier >= 3;
           if (shiny) { sound.gold(); float(`+${Z.short(n)}`, me.x, 2.2 * W.scale, me.z, 'gold'); }
         }
         if (it.mode === 'pull') it.gen = gen; // fliegt schon
         else if (it.mode === 'gone') { it.gen = gen; it.on = false; }
-        else { it.gen = gen; it.on = false; W.pull(i, id, mine ? 260 : 330, mine ? () => sound.plop(it.tier, combo) : null); }
+        else { it.gen = gen; it.on = false; W.pull(i, id, mine ? 260 : 330, mine ? () => sound.plop(it.tier) : null); }
       }
       for (const [i, gen, shiny] of e.f) { v.gens[i] = gen; waiting.delete(i); W.setItem(i, gen, !!shiny, true); }
       for (const [id, x, z, r] of e.p) {
@@ -121,13 +124,15 @@ export async function start(root, first, send, ui) {
       }
     } else if (e.k === 'sauger-buy') {
       const u = [...Z.UPGRADES, ...Z.PERKS].find(x => x.key === e.key);
-      sound.buy();
+      sound.buy(e.by === v.me);
+      const b = list.querySelector(`[data-buy="${e.key}"],[data-perk="${e.key}"]`);
+      if (b) { b.classList.remove('bought'); void b.offsetWidth; b.classList.add('bought'); }
       if (e.by !== v.me) say(`${ui?.name(e.by) ?? 'Jemand'}: ${u.name} auf Stufe ${e.key === 'size' ? e.level - s.place * Z.TIERS + 1 : e.level}`, 1800, true);
       else if (e.key === 'size') say('Ihr seid gewachsen!', 1800);
     } else if (e.k === 'sauger-turbo') {
       const m = W.men.get(e.id);
       if (m) m.turbo = e.ms / 1000;
-      if (e.id === v.me) { me.turbo = performance.now() + e.ms; cool('turbo', e.wait); sound.turbo(); }
+      if (e.id === v.me) { me.turbo = performance.now() + e.ms; cool('turbo', e.wait); sound.turbo(); W.shake(0.3); W.wave(me.x, me.z, 3.5 * W.scale, '#ff9d3f'); }
     } else if (e.k === 'sauger-magnet') {
       const m = W.men.get(e.id);
       if (m) W.wave(m.x, m.z, e.r, '#7fd6f0');
@@ -170,7 +175,7 @@ export async function start(root, first, send, ui) {
     say.t = setTimeout(() => { msg.className = 'saug-msg'; }, ms);
   }
   function float(text, x, y, z, cls = '') {
-    if (floatN > 9) return;
+    if (floatN > 13) return;
     const [l, t] = W.toScreen(x, y, z), b = document.createElement('b');
     b.textContent = text;
     b.className = cls;
@@ -210,13 +215,14 @@ export async function start(root, first, send, ui) {
     if (list.dataset.sig !== sig) { list.dataset.sig = sig; BUILD[tab](); }
     FILL[tab]();
   }
-  const row = (u, act) => html`<button class="saug-buy" data-${act}="${u.key}"><span><b>${u.name}</b><small>${u.text}</small></span><em></em><strong></strong></button>`;
+  const tile = n => html`<i class="saug-ico">${icon(n)}</i>`;
+  const row = (u, act) => html`<button class="saug-buy" data-${act}="${u.key}">${tile(PERK_ICONS[u.key] ?? u.key)}<span><b>${u.name}</b><small>${u.text}</small></span><em></em><strong></strong></button>`;
   const BUILD = {
     shop() {
       const next = s.done
         ? html`<div class="saug-goal"><h3>Alles eingesaugt!</h3><p>Ein neuer Urknall setzt Staub und Verbesserungen zurück. Dafür gibt es ${Z.goldFor(s)} Goldstaub für dauerhafte Boni. Das Album bleibt.</p>${v.host ? html`<button class="btn" id="sg-bang">Urknall auslösen</button>` : html`<p class="muted">Der Gastgeber löst ihn aus.</p>`}</div>`
-        : local() >= Z.TIERS - 1 ? html`<button class="saug-buy saug-main" id="sg-callboss"><span><b>Boss rufen</b><small>${Z.PLACES[s.place].boss} bewacht den Weg zum nächsten Ort</small></span><em></em><strong></strong></button>`
-        : html`<button class="saug-buy saug-main" data-buy="size"><span><b>Größerer Sauger</b><small id="sg-next"></small></span><em></em><strong></strong></button>`;
+        : local() >= Z.TIERS - 1 ? html`<button class="saug-buy saug-main" id="sg-callboss">${tile('ram')}<span><b>Boss rufen</b><small>${Z.PLACES[s.place].boss} bewacht den Weg zum nächsten Ort</small></span><em></em><strong></strong></button>`
+        : html`<button class="saug-buy saug-main" data-buy="size">${tile('size')}<span><b>Größerer Sauger</b><small id="sg-next"></small></span><em></em><strong></strong></button>`;
       const later = Z.UPGRADES.filter(u => !open(u));
       put(list, html`${next}<div class="saug-many"><span>Gemeinsame Kasse</span><div class="seg" role="group" aria-label="Wie viele kaufen?"><button data-many="1">1 ×</button><button data-many="10">10 ×</button></div></div>
         ${Z.UPGRADES.filter(u => u.key !== 'size' && open(u)).map(u => row(u, 'buy'))}${later.length ? html`<p class="saug-later">Im Garten kommen ${later.length} weitere dazu.</p>` : ''}`);
@@ -237,6 +243,8 @@ export async function start(root, first, send, ui) {
     set($('em', b), level);
     set($('strong', b), max ? 'Voll' : fmt(cost));
     b.classList.toggle('can', !max && purse >= cost && !v.watch);
+    b.classList.toggle('full', max);
+    b.style.setProperty('--p', max ? 1 : (Math.floor(Math.min(1, purse / (cost || 1)) * 50) / 50)); // Balken: wie viel schon gespart ist
     b.setAttribute('aria-disabled', String(max || purse < cost || v.watch));
   }
   const FILL = {
@@ -309,12 +317,13 @@ export async function start(root, first, send, ui) {
     if (b.id === 'sg-fresh') sure(b, () => send({ a: 'fresh' }));
     if (b.id === 'sg-open') openShop(!$('.saug-shop', root).classList.contains('open'));
     if (b.id === 'sg-close') { openShop(false); $('#sg-open', root).focus(); }
-    if (b.id === 'sg-ton') { sound.toggle(); drawTon(); }
+    if (b.id === 'sg-ton') sound.toggle();
     if (b.id === 'sg-full') { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); }
     if (b.id === 'sg-ok') { card.hidden = true; }
   });
   const drawTon = () => { const b = $('#sg-ton', root); put(b, icon(sound.on ? 'an' : 'aus')); b.setAttribute('aria-pressed', String(sound.on)); b.title = sound.on ? 'Ton aus' : 'Ton an'; };
   drawTon();
+  addEventListener('kellerkinder-ton', drawTon);
   $('#sg-full', root).hidden = !root.requestFullscreen;
 
   // ---- Steuerung ----
@@ -410,7 +419,7 @@ export async function start(root, first, send, ui) {
       if (it.mode !== 'idle' || it.tier > big || Math.hypot(it.x - nx, it.z - nz) > range + Z.RADIUS[it.tier] * 0.4) continue;
       const gen = it.gen;
       W.pull(i, v.me, Z.pullMs(s, it.tier - big + 3), () => {
-        sound.plop(it.tier, combo);
+        sound.plop(it.tier);
         if (it.gen !== gen) return; // schon gezählt
         pending.push([i, gen]);
         waiting.set(i, now + 2500);
@@ -450,7 +459,12 @@ export async function start(root, first, send, ui) {
       if (pending.length) send({ a: 'take', l: pending.splice(0, 40) });
     }
     for (const [i, end] of waiting) if (now > end) { waiting.delete(i); W.items[i].gen = -1; W.setItem(i, v.gens[i], false); } // nie bestätigt: wieder hinlegen
-    if (sumFloat && now - sumAt > 260) { float(`+${Z.short(sumFloat)}`, me.x, 2.4 * W.scale, me.z); sumFloat = 0; sumAt = now; }
+    if (sumFloat && now - sumAt > 130) { // direkt an der Düse, leicht versetzt, damit sich Zahlen nicht verdecken
+      const [x, z] = W.mouth(me);
+      float(`+${Z.short(sumFloat)}`, x + (Math.random() - 0.5) * 1.6, 1.1 * W.scale, z, bigFloat ? 'big' : '');
+      sumFloat = 0; sumAt = now; bigFloat = false;
+      if (!calm()) purse.animate([{ transform: 'scale(1.09)' }, { transform: 'none' }], 160);
+    }
     if (shownDust > dust * 2) shownDust = dust;
     shownDust += (dust - shownDust) * Math.min(1, dt * 12);
     if (now - hud > 90) {
@@ -477,6 +491,7 @@ export async function start(root, first, send, ui) {
     removeEventListener('keydown', onKey);
     removeEventListener('keyup', onUp);
     removeEventListener('blur', letGo);
+    removeEventListener('kellerkinder-ton', drawTon);
     clearTimeout(say.t);
     W.close();
   }

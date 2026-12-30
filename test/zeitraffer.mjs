@@ -131,6 +131,7 @@ for (const g of GAMES) for (let run = 0; run < 20; run++) {
       for (const k of ['size', 'bag', 'robot', 'turbo']) h.act('p1', { a: 'buy', k });
       if (now - t0 > 40e3) { h.act('p1', { a: 'end' }); await flush(); }
     }
+    if (g.id === 'farbe' && v?.phase === 'bereit' && !v.ready.includes('p1')) { h.act('p1', { a: 'ready' }); await flush(); }
     if (inside && g.id === 'stadt' && ['review', 'board'].includes(v?.phase)) { zora.act({ a: 'ready', r: v.round, i: v.at }); await flush(); }
     if (v?.phase === 'board') h.act('p1', { a: 'ready', r: v.round, i: v.at });
     // Mal wird die Uhr abgewartet, mal früher abgestimmt

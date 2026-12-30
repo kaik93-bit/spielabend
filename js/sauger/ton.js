@@ -27,13 +27,36 @@ function tone(from, to, len, vol, type = 'sine', wait = 0) {
   o.start(t);
   o.stop(t + len);
 }
-let lastPlop = 0;
+// Rauschen durch einen wandernden Filter: Swoosh
+let grain;
+function noise(from, to, len, vol, q = 1.2, wait = 0) {
+  if (!wake()) return;
+  if (!grain) {
+    grain = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = grain.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = ac.currentTime + wait, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = grain;
+  f.type = 'bandpass';
+  f.Q.value = q;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + len * 0.35);
+  g.gain.linearRampToValueAtTime(0.0001, t + len);
+  src.connect(f).connect(g).connect(out);
+  src.start(t, Math.random() * 0.3, len + 0.02);
+}
+const STAIR = [0, 2, 4, 7, 9]; // Tonleiter ohne schiefe Töne
+let lastPlop = 0, row = 0;
 export const sound = {
   get on() { return on; },
   toggle() {
     on = !on;
     try { localStorage.setItem(KEY, on ? 'an' : 'aus'); } catch { /* privates Fenster */ }
     if (!on) this.quiet(); else wake();
+    globalThis.dispatchEvent?.(new Event('kellerkinder-ton'));
     return on;
   },
   wake,
@@ -105,17 +128,35 @@ export const sound = {
   reel() { tone(1300, 700, 0.028, 0.16, 'square'); },
   land() { [523, 784, 1047].forEach((f, i) => tone(f, f, 0.28, 0.24, 'triangle', i * 0.07)); },
   buzzer() { tone(165, 150, 0.65, 0.42, 'sawtooth'); tone(172, 156, 0.65, 0.3, 'square'); },
-  // je größer das Ding, desto tiefer; im Rausch klettert der Ton
-  plop(tier, combo) {
+  // Weiches Plopp mit Swoosh: je größer das Ding, desto tiefer; in einer Serie klettert der Ton die Leiter hoch
+  plop(tier) {
     if (performance.now() - lastPlop < 45) return;
-    lastPlop = performance.now();
-    const f = (620 - tier * 75) * (1 + Math.min(combo, 40) * 0.012);
-    tone(f * 0.55, f * 1.5, 0.09 + tier * 0.025, 0.3, 'sine');
+    const now = performance.now();
+    row = now - lastPlop < 1100 ? row + 1 : 0;
+    lastPlop = now;
+    const n = row < 13 ? row : 8 + (row - 13) % 5, f = (330 - tier * 32) * 2 ** (Math.floor(n / 5) + STAIR[n % 5] / 12);
+    noise(500 + n * 60, 1700 + n * 130, 0.11 + tier * 0.03, 0.13);
+    tone(f * 0.6, f * 1.25, 0.1 + tier * 0.025, 0.3, 'sine', 0.02);
+    tone(f * 2.5, f * 2.5, 0.05, 0.05, 'sine', 0.06);
   },
   gold() { [880, 1175, 1568].forEach((f, i) => tone(f, f, 0.22, 0.22, 'triangle', i * 0.06)); },
-  buy() { tone(520, 540, 0.1, 0.25, 'triangle'); tone(780, 800, 0.16, 0.25, 'triangle', 0.07); },
+  // Kaufen: satter Schlag, dann klingelt die Kasse. Von Mitspielern nur leise.
+  buy(mine = true) {
+    const v = mine ? 1 : 0.35;
+    tone(170, 52, 0.2, 0.6 * v, 'sine');
+    noise(2600, 900, 0.07, 0.2 * v);
+    [523, 784, 1047].forEach((f, i) => tone(f, f, 0.3, 0.17 * v, 'triangle', 0.05 + i * 0.045));
+    tone(2093, 2093, 0.35, 0.07 * v, 'sine', 0.18);
+  },
   no() { tone(180, 130, 0.14, 0.2, 'square'); },
-  turbo() { tone(140, 900, 0.5, 0.25, 'sawtooth'); },
+  // Zünden, aufheulen, Luftstoß
+  turbo() {
+    tone(120, 45, 0.22, 0.6, 'sine');
+    tone(95, 520, 0.6, 0.16, 'sawtooth', 0.03);
+    tone(142, 780, 0.6, 0.1, 'sawtooth', 0.03);
+    noise(300, 4200, 0.75, 0.5, 0.8);
+    noise(3200, 700, 0.6, 0.2, 0.8, 0.6);
+  },
   magnet() { tone(900, 90, 0.6, 0.3, 'sawtooth'); },
   boss() { [0, 0.35, 0.7].forEach(w => tone(150, 85, 0.32, 0.4, 'sawtooth', w)); },
   hit() { tone(200, 40, 0.3, 0.5, 'square'); },

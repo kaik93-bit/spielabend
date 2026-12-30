@@ -157,8 +157,8 @@ export class Host {
     const p = this.players.find(q => q.id === pid);
     if (!p) return;
     if (m.me) return this.personal(p, m);
-    // Zuschauer spielen nicht. Ausnahme: Beim Malen dürfen sie das bisherige Bild abholen.
-    if (this.game && (!p.watch || (this.game.def.id === 'malen' && m.a === 'sync'))) this.game.run.act(pid, m);
+    // Zuschauer spielen nicht. Ausnahme: Das bisherige Bild und alte Farbkleckse dürfen sie abholen.
+    if (this.game && (!p.watch || (['malen', 'farbe'].includes(this.game.def.id) && m.a === 'sync'))) this.game.run.act(pid, m);
   }
 
   // Was jeder für sich selbst einstellen darf
@@ -296,6 +296,8 @@ export class Host {
       online: () => this.players.filter(playing).map(p => p.id),
       isOnline: id => this.players.some(p => p.id === id && playing(p)),
       name: id => this.players.find(p => p.id === id)?.name ?? 'Jemand',
+      isBot: id => !!this.players.find(p => p.id === id)?.bot,
+      fig: id => this.players.find(p => p.id === id)?.fig ?? null,
       score: (id, n) => { const p = this.players.find(q => q.id === id); if (p && !p.watch) p.score += n; },
       // Neue Phase mit Zeitlimit; alte Zeitgeber verfallen. ms=0: ohne Limit
       phase: (ms, fn) => {

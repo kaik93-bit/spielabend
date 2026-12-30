@@ -11,7 +11,7 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 3. Wer den Link öffnet, ist dabei (bis zu 12 Leute).
 4. Der Gastgeber wählt das Spiel und startet.
 
-## Die fünf Spiele
+## Die sechs Spiele
 
 | Spiel | Ab | Worum es geht |
 | --- | --- | --- |
@@ -20,8 +20,9 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 | Der Spion | 3 | Alle kennen das Wort, nur einer blufft. Geredet wird über Discord |
 | Blitzquiz | 2 | Vier Antworten, eine stimmt, schnell sein lohnt sich |
 | Staubsauger-Simulator | 1 | 3D: zusammen alles einsaugen, vom Krümel bis zum Planeten |
+| Keller-Farbchaos | 2 | 3D-Paintball: 90 Sekunden jeder gegen jeden, treffen und den Keller färben |
 
-Die ersten vier sind die Klassiker, der Staubsauger-Simulator steht hinter der Tür „Selfmade“.
+Die ersten vier sind die Klassiker, Staubsauger-Simulator und Keller-Farbchaos stehen hinter der Tür „Selfmade“.
 
 ### Staubsauger-Simulator
 
@@ -32,6 +33,13 @@ Die ersten vier sind die Klassiker, der Staubsauger-Simulator steht hinter der T
 - **Spielstand:** Er wird von selbst im Browser des Gastgebers gespeichert, es gibt drei Plätze. Eure Roboter sammeln weiter, wenn ihr weg seid.
 - Mitspieler bekommen eine Kopie. Ist der Gastgeber mal nicht da, kann ein anderer den Raum öffnen und im Reiter „Runde“ die Kopie übernehmen.
 - „Feierabend“ im Reiter „Runde“ beendet das Spiel und zeigt, wer am fleißigsten war.
+
+### Keller-Farbchaos
+
+- Eine Runde dauert 90 Sekunden. Treffer und Ausschalten geben Punkte, am Ende kommt ein Bonus für die gefärbte Fläche dazu. Wer erwischt wird, ist nach 2 Sekunden wieder da.
+- **Steuerung:** WASD laufen, Maus zielen, Klick schießen, R nachladen, Leertaste springen, Umschalt für den Dash, Esc für Pause. Am Handy gibt es Knöpfe auf dem Bildschirm.
+- Mit „Allein testen“ spielst du gegen drei Bots. Allein hält die Pause das ganze Spiel an, mit anderen läuft die Runde weiter.
+- Eigene 3D-Modelle (.glb) kommen nach `assets/farbe/`, dann in `js/farbe/modelle.js` bei `url` den Dateinamen eintragen.
 
 ## Figuren
 
@@ -108,4 +116,5 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 - `node test/zeitraffer.mjs` spielt alle Spiele mit den Testspielern im Zeitraffer durch.
 - `node test/rangliste.mjs` prüft die Rangliste.
 - `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator.
+- `node test/farbe.mjs` prüft Regeln, Bots und Abgleich vom Keller-Farbchaos.
 - `test/figuren.html` zeigt die Figuren (über den lokalen Server öffnen).

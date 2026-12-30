@@ -7,7 +7,7 @@ import { COLORS } from '../util.js';
 import * as Z from './zahlen.js';
 
 const LOOK = [
-  { sky: '#173a40', sun: '#fff0dc', power: 2.4, hemi: ['#f4f3f0', '#56605f', 1.9], dirt: '178,170,176', fog: [40, 75] },
+  { sky: '#173a40', sun: '#fff0dc', power: 2.4, hemi: ['#f4f3f0', '#56605f', 1.9], dirt: '176,158,142', fog: [40, 75] },
   { sky: '#9edbf5', sun: '#fff3d0', power: 3, hemi: ['#d9f3ff', '#5f8a4a', 1.5], dirt: '150,92,38', fog: [45, 95] },
   { sky: '#f0b48c', sun: '#ffecd6', power: 2.7, hemi: ['#f3ecf2', '#5a6480', 1.9], dirt: '34,31,42', fog: [42, 85] },
   { sky: '#a9e0fb', sun: '#fff6dc', power: 3, hemi: ['#e8f8ff', '#3f86a8', 1.5], dirt: '240,250,255', fog: [48, 100] },
@@ -116,12 +116,29 @@ function nameTag(name) {
   return s;
 }
 
+// Kellerdielen: Helligkeit angleichen und Fugen aufhellen, damit der Boden nicht mit den Sachen konkurriert
+function calmFloor(list) {
+  const plank = new THREE.Color('#7a6250'), c = new THREE.Color();
+  for (const [geo] of list) {
+    const p = geo.attributes.position, col = geo.attributes.color;
+    if (!col || geo.userData.calm) continue;
+    geo.userData.calm = true;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i);
+      if (y > 0.02) continue;
+      c.fromBufferAttribute(col, i).lerp(plank, 0.72);
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
+  }
+}
+
 export async function openWorld(canvas) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { throw new Error('webgl'); }
   const basis = await load('basis');
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   let ratio = Math.min(devicePixelRatio || 1, 1.75);
@@ -131,6 +148,8 @@ export async function openWorld(canvas) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 80 });
+  sun.shadow.intensity = 0.5; // weich und hell, damit der Boden ruhig bleibt
+  sun.shadow.radius = 4;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.04;
   scene.add(hemi, sun, sun.target);
@@ -140,6 +159,7 @@ export async function openWorld(canvas) {
   let place = -1, wanted = -1, stageSet = null, kinds = {}, boss = null, token = 0;
   let size = 0, scale = 1;
   const items = Array.from({ length: Z.SLOTS }, () => ({ gen: 1, on: false, mode: 'gone', t: 0 }));
+  const middle = {}, off = new THREE.Vector3(); // halbe Höhe je Ding, zum Drehen um die eigene Mitte
   const dummy = new THREE.Object3D(), GOLD = new THREE.Color(2.6, 1.7, 0.25), WHITE = new THREE.Color(1, 1, 1);
 
   function clearPlace() {
@@ -156,9 +176,11 @@ export async function openWorld(canvas) {
     clearPlace();
     place = i;
     stageSet = new THREE.Group();
+    if (i === 0) calmFloor(set.kulisse);
     const room = model(set.kulisse, false);
     stageSet.add(room);
     for (const [kind, , tier] of Z.PLACES[i].items) {
+      middle[kind] = Math.max(...set[kind].map(([geo]) => { geo.boundingBox ?? geo.computeBoundingBox(); return geo.boundingBox.max.y; })) / 2;
       const n = Z.SLOT_TIER.filter(t => t === tier).length;
       kinds[kind] = set[kind].map(([geo, mat]) => {
         const m = new THREE.InstancedMesh(geo, mat, n);
@@ -188,12 +210,17 @@ export async function openWorld(canvas) {
     // Den nächsten Ort schon im Hintergrund holen
     if (Z.PLACES[i + 1]) setTimeout(() => load(Z.PLACES[i + 1].id).catch(() => {}), 8000);
   }
-  function draw(i, x, y, z, s, turn, tilt = 0, sy = 1) {
+  function draw(i, x, y, z, s, turn, tilt = 0, roll = 0) {
     const it = items[i], list = kinds[it.kind];
     if (!list) return;
     dummy.position.set(x, y, z);
-    dummy.rotation.set(tilt, turn, 0);
-    dummy.scale.set(s, s * sy, s);
+    dummy.rotation.set(tilt, turn, roll);
+    dummy.scale.setScalar(s);
+    if (tilt || roll) {
+      const h = middle[it.kind] * s;
+      dummy.position.y += h;
+      dummy.position.sub(off.set(0, h, 0).applyEuler(dummy.rotation));
+    }
     dummy.updateMatrix();
     for (const m of list) { m.setMatrixAt(i - START[it.tier], dummy.matrix); m.instanceMatrix.needsUpdate = true; }
   }
@@ -235,19 +262,19 @@ export async function openWorld(canvas) {
     dirt.globalCompositeOperation = 'source-over';
     for (let i = 0; i < (all ? 420 : 5); i++) {
       const x = Math.random() * 384, y = Math.random() * 288, r = 8 + Math.random() * 30, g = dirt.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${LOOK[place].dirt},.17)`);
+      g.addColorStop(0, `rgba(${LOOK[place].dirt},.08)`);
       g.addColorStop(1, `rgba(${LOOK[place].dirt},0)`);
       dirt.fillStyle = g;
       dirt.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    for (let i = 0; i < (all ? 1500 : 12); i++) {
-      dirt.fillStyle = `rgba(${LOOK[place].dirt},${0.25 + Math.random() * 0.4})`;
+    for (let i = 0; i < (all ? 800 : 6); i++) {
+      dirt.fillStyle = `rgba(${LOOK[place].dirt},${0.1 + Math.random() * 0.2})`;
       dirt.fillRect(Math.random() * 384, Math.random() * 288, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
     }
     dirtDue = true;
   }
   function clean(x, z, r) {
-    const [u, v] = toDirt(x, z), k = r * 9.1, g = dirt.createRadialGradient(u, v, k * 0.55, u, v, k);
+    const [u, v] = toDirt(x, z), k = r * 11, g = dirt.createRadialGradient(u, v, k * 0.2, u, v, k);
     g.addColorStop(0, 'rgba(0,0,0,1)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     dirt.globalCompositeOperation = 'destination-out';
@@ -256,14 +283,19 @@ export async function openWorld(canvas) {
     dirtDue = true;
   }
 
-  // ---- Staubflocken im Sog ----
-  const PUFFS = 70, puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), PUFFS);
+  // ---- Staubflocken und Funken ----
+  const PUFFS = 220, puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), PUFFS);
+  const SPARKS = ['#ffcf5a', '#fff3c4', '#ff9d3f'].map(c => new THREE.Color(c)), DUST = new THREE.Color('#efe6dc');
+  for (let i = 0; i < PUFFS; i++) puffs.setColorAt(i, DUST);
   puffs.frustumCulled = false;
   const puff = Array.from({ length: PUFFS }, () => ({ t: 1 }));
   let puffAt = 0;
   scene.add(puffs);
-  function blow(x, y, z, to, ms = 380, burst = false) {
-    Object.assign(puff[puffAt++ % PUFFS], { x, y, z, to, ms, t: 0, burst, vx: (Math.random() - 0.5) * 9, vy: 3 + Math.random() * 5, vz: (Math.random() - 0.5) * 9, s: 0.6 + Math.random() });
+  function blow(x, y, z, to, ms = 380, burst = false, spark = false) {
+    const n = puffAt++ % PUFFS;
+    puffs.setColorAt(n, spark ? SPARKS[puffAt % 3] : DUST);
+    puffs.instanceColor.needsUpdate = true;
+    Object.assign(puff[n], { x, y, z, to, ms, t: 0, burst, vx: (Math.random() - 0.5) * 9, vy: 3 + Math.random() * 5, vz: (Math.random() - 0.5) * 9, s: 0.6 + Math.random() });
   }
 
   // ---- Sauger der Spieler ----
@@ -399,7 +431,7 @@ export async function openWorld(canvas) {
           const a = m.r + (Math.random() - 0.5) * 2, d = (1 + Math.random()) * scale;
           blow(x + Math.sin(a) * d, 0.1 + Math.random() * 0.3, z + Math.cos(a) * d, m);
         }
-        if (m.turbo && Math.random() < dt * 50) blow(m.x - Math.sin(m.r) * scale, 0.4, m.z - Math.cos(m.r) * scale, null, 350, true);
+        if (m.turbo && Math.random() < dt * 50) blow(m.x - Math.sin(m.r) * scale, 0.4, m.z - Math.cos(m.r) * scale, null, 350, true, Math.random() < 0.6);
       }
     }
     // Dinge
@@ -412,14 +444,19 @@ export async function openWorld(canvas) {
         if (k === 1) it.mode = 'idle';
       } else if (it.mode === 'pull') {
         it.t += dt * 1000 / it.ms;
-        const m = men.get(it.who), k = Math.min(1, it.t), e = k * k;
-        const [x, z] = m ? mouth(m) : [it.x, it.z];
-        draw(i, ease(it.x, x, e), Math.sin(k * Math.PI) * (0.35 + it.tier * 0.22), ease(it.z, z, e), it.size * (1 - e * 0.88), it.turn + e * 7, e * 1.2, 1 + Math.sin(k * Math.PI) * 0.35);
+        // Erst hebt es ab, dann trudelt es in einem Bogen in die Düse und wird kurz davor klein
+        const m = men.get(it.who), k = Math.min(1, it.t), e = k ** 2.2, spin = calm ? 1 : 1 + (i % 3) * 0.35;
+        const [x, z] = m ? mouth(m) : [it.x, it.z], arc = Math.sin(k * Math.PI), side = arc * (1 - k) * (i % 2 ? 1 : -1) * 0.9;
+        const dx = x - it.x, dz = z - it.z, d = Math.hypot(dx, dz) || 1, fx = ease(it.x, x, e) - dz / d * side, fz = ease(it.z, z, e) + dx / d * side;
+        const small = 1 - Math.max(0, (e - 0.35) / 0.65) ** 1.6 * 0.9;
+        draw(i, fx, arc * (0.55 + it.tier * 0.25) + e * 0.15 * scale, fz, it.size * small, it.turn + e * 8 * spin, e * 5 * spin, k * k * 4 * (i % 2 ? 1 : -1));
+        if (!calm && Math.random() < dt * (14 + it.tier * 8)) blow(fx, 0.2 + arc * 0.5, fz, m, 300);
         if (k === 1) {
           it.mode = 'gone';
           hide(i);
           if (m) m.gulp = 1;
           for (let q = 0; q < 2 + it.tier; q++) blow(x + (Math.random() - 0.5), 0.3, z + (Math.random() - 0.5), m, 260);
+          if (!calm) for (let q = 0; q < (m?.me ? 4 : 2) + it.tier * 2 + (it.shiny ? 8 : 0); q++) blow(x, 0.25 + Math.random() * 0.3, z, null, 380 + Math.random() * 220, true, true);
           it.done?.();
         }
       } else if (it.mode === 'shake') {
@@ -496,6 +533,8 @@ export async function openWorld(canvas) {
     eye.d = ease(eye.d, dist, 1 - Math.exp(-2 * dt));
     eye.shake = calm ? 0 : Math.max(0, eye.shake - dt * 1.4);
     const sx = (Math.random() - 0.5) * eye.shake, sz = (Math.random() - 0.5) * eye.shake;
+    const fov = ease(camera.fov, f.turbo && !calm ? 44 : 38, 1 - Math.exp(-7 * dt));
+    if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     camera.position.set(eye.x + sx, eye.d * 0.8, eye.z + eye.d * 0.66 + sz);
     camera.lookAt(eye.x + sx, 0.4, eye.z - eye.d * 0.03 + sz);
     sun.position.set(eye.x - 11, 24, eye.z + 9);

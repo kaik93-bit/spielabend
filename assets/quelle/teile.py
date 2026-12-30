@@ -172,3 +172,24 @@ k = fetch('keller.glb', ('sofa', 'socke', 'dose')); lay(k['sofa'], (.82, .3, 1.5
 w = fetch('weltall.glb', ('planet', 'ringplanet')); lay(w['ringplanet'], (-.25, .3, 1.42), (.1, .1, 0), .24)
 bpy.data.objects.remove(w['planet'])
 studio(); shoot('spiel-sauger', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+# Keller-Farbchaos: Farbblaster mit Tank, Kugeln und Farbklecksen
+clear(); import random; random.seed(4)
+e = bpy.data.objects.new('b', None); sc.collection.objects.link(e); e.location = (.08, 0, .72); e.rotation_euler = (.1, .3, -.4); e.scale = (1.08,) * 3
+dark, steel = mat('#2a2f3c', .32, coat=.5), mat('#b9c4cf', .22, metal=1); hot = mat('#ff6a2a', .16, coat=1); lime = mat('#4dff5e', .12, coat=1); gum = mat('#17181f', .8)
+def part(o): o.parent = e; return o
+part(box((.05, 0, 0), (1.05, .26, .3), hot, .07)); part(box((.1, 0, -.13), (.8, .29, .1), dark, .04)); part(box((-.62, 0, .02), (.4, .2, .2), dark, .05))
+def rod(x0, x1, z, r, m): part(tube([(x0 + (x1 - x0) * i / 3, 0, z) for i in range(4)], r, m))
+rod(-.8, -1.35, .02, .075, steel); rod(-1.3, -1.45, .02, .11, hot)
+for x in (-.95, -1.05, -1.15): rod(x, x - .03, .02, .092, dark)
+part(box((.28, 0, -.42), (.2, .2, .5), gum, .06)); part(box((-.3, 0, -.32), (.15, .16, .32), gum, .05)); part(tube([(.12, 0, -.2), (.05, 0, -.36), (-.1, 0, -.38), (-.16, 0, -.2)], .022, steel))
+rod(.55, 1.12, -.05, .13, steel); rod(1.1, 1.2, -.05, .07, dark); part(tube([(.9, 0, .1), (.7, -.2, .22), (.35, -.2, .1)], .025, gum))
+part(ball((-.02, 0, .42), .3, lime, (1.25, .85, .85))); part(ball((-.02, 0, .17), .13, dark, (1, 1, .8))); part(ball((-.02, 0, .69), .1, dark, (1.3, 1.1, .5)))
+part(box((.42, -.14, .04), (.24, .02, .12), mat('#0b2a2e', .2, coat=1), .01)); part(box((.42, -.152, .04), (.17, .015, .05), mat('#1ee8ff', .3), .005))
+def splat(x, y, z, r, c, n=11):
+    m = mat(c, .08, coat=1); ball((x, y, z), r, m, (1, .2, 1))
+    for i in range(n):
+        a = i / n * 6.28 + random.uniform(-.2, .2); d = r * random.uniform(.85, 1.45); ball((x + math.cos(a) * d, y, z + math.sin(a) * d), r * random.uniform(.16, .4), m, (1, .3, 1))
+splat(-1.0, 1.3, 1.42, .32, '#1ee8ff', 14); splat(1.0, 1.0, .3, .34, '#ff3fa4', 14); splat(-.62, .4, .02, .22, '#4dff5e', 12)
+for p, r, c in (((-1.08, -.35, .42), .13, '#ff8a2a'), ((.6, -.2, 1.5), .14, '#ffe02e'), ((1.1, 0, 1.05), .1, '#4dff5e'), ((-.25, -.3, 1.72), .08, '#ff3fa4')): ball(p, r, mat(c, .1, coat=1))
+studio(); shoot('spiel-farbe', 480, 480, CAM, AIM, lens=84, vivid=True)

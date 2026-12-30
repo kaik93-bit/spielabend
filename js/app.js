@@ -70,8 +70,10 @@ const speaker = () => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="
 function muteButton() {
   const b = $('#mute'), draw = () => { put(b, speaker()); b.setAttribute('aria-pressed', String(sound.on)); b.title = sound.on ? 'Ton aus' : 'Ton an'; };
   b.onclick = () => { if (sound.toggle()) sound.click(); draw(); };
+  b.redraw = draw;
   draw();
 }
+addEventListener('kellerkinder-ton', () => $('#mute')?.redraw?.()); // im Vollbild hat der Staubsauger einen eigenen Ton-Knopf
 // Klicks sind nur dort zu hören, wo auch der Ton-Knopf ist: auf der Startseite und im Raum vor dem Spiel
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button,.thumb');
@@ -229,12 +231,12 @@ const ui = {
 
 function frame() {
   put(app, html`<div class="room">
-    <header class="bar"><strong>Kellerkinder</strong><div class="hud" id="hudbar"><div id="hud"></div></div><div class="row">
+    <header class="bar"><button type="button" class="mute" id="sidebtn" aria-controls="side" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500ZM10 4v16"/><path class="arrow" d="m16.500 9.500-2.500 2.500 2.500 2.500"/></svg><i hidden></i></button><strong>Kellerkinder</strong><div class="hud" id="hudbar"><div id="hud"></div></div><div class="row">
       <button class="btn quiet" id="copy" title="Einladungslink kopieren"><em>Raum </em><b>${state.code}</b> <span>Link kopieren</span></button>
       <button class="btn quiet" id="chatbtn" aria-expanded="false" aria-controls="chat">Chat<i hidden></i></button>
       <button class="btn quiet" id="rank"><span>Rangliste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H3.500C3.500 9 5 10.500 7.500 11M17 5.500h3.500c0 3.500-1.500 5-4 5.500M12 14v4M8 20h8"/></svg></button>
       <button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button><button type="button" class="mute" id="mute" aria-label="Ton"></button></div></header>
-    <aside class="side"><ul id="players" aria-label="Mitspieler"></ul>
+    <aside class="side" id="side"><ul id="players" aria-label="Mitspieler"></ul>
       <div class="reacts" role="group" aria-label="Reagieren">${REACTIONS.map(([r, l], i) => html`<button data-r="${i}" aria-label="${l}" title="${l}">${r}</button>`)}</div>
       <div class="panel" id="panel"></div>
       <section class="chat" id="chat" aria-label="Chat"><div class="chat-top"><b>Chat</b><button type="button" class="kick" id="chatx" aria-label="Chat schließen">×</button></div>
@@ -250,6 +252,12 @@ function frame() {
   $('#joinin').onclick = () => link.act({ me: 'watch', on: false });
   $('#players').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) sure(b, () => link.act({ room: 'kick', id: b.dataset.kick }), '?'); };
   $('#chatbtn').onclick = () => openChat(!chatOpen());
+  $('#sidebtn').onclick = e => {
+    const on = !$('.room').classList.contains('folded');
+    try { localStorage.setItem(FOLD, on ? 'zu' : 'auf'); } catch { /* privates Fenster */ }
+    fold(on);
+    if (e.detail) e.currentTarget.blur(); // sonst klappt die Leertaste im Spiel die Spalte um
+  };
   $('#chatx').onclick = () => { openChat(false); $('#chatbtn').focus(); };
   $('#chatf').onsubmit = e => {
     e.preventDefault();
@@ -272,8 +280,18 @@ function frame() {
 // ---- Chat ----
 // Am großen Bildschirm immer sichtbar, am Handy ein Fenster hinter dem Knopf „Chat“
 const narrow = matchMedia('(max-width:900px)');
-const chatOpen = () => !narrow.matches || !!$('#chat')?.classList.contains('open');
+const chatOpen = () => !narrow.matches ? !$('.room.fold.folded') : !!$('#chat')?.classList.contains('open');
 narrow.addEventListener('change', () => drawChat(true));
+// Spiele mit fold: Spieler und Chat links lassen sich ganz einklappen
+const FOLD = 'kellerkinder-spalte';
+function fold(on) {
+  const b = $('#sidebtn');
+  $('.room').classList.toggle('folded', on);
+  b.setAttribute('aria-expanded', String(!on));
+  b.title = on ? 'Spieler und Chat zeigen' : 'Spieler und Chat einklappen';
+  b.setAttribute('aria-label', b.title);
+  drawChat(true);
+}
 function openChat(on) {
   $('#chat').classList.toggle('open', on);
   $('#chatbtn').setAttribute('aria-expanded', String(on));
@@ -284,10 +302,11 @@ function drawChat(down) {
   const box = $('#talk');
   if (!box) return;
   if (chatOpen()) unread = 0;
-  const badge = $('#chatbtn i');
-  badge.hidden = !unread;
-  badge.textContent = unread > 9 ? '9+' : unread;
-  badge.setAttribute('aria-label', `${unread} neue Nachrichten`);
+  for (const badge of document.querySelectorAll('#chatbtn i,#sidebtn i')) {
+    badge.hidden = !unread;
+    badge.textContent = unread > 9 ? '9+' : unread;
+    badge.setAttribute('aria-label', `${unread} neue Nachrichten`);
+  }
   down ||= box.scrollTop + box.clientHeight > box.scrollHeight - 40; // wer zurückblättert, bleibt da
   put(box, talk.length ? html`${talk.map((l, i) => html`<li class="${l.id === state?.you ? 'mine' : ''}">${talk[i - 1]?.id !== l.id && html`<b>${l.name}</b>`}<p>${l.t}</p></li>`)}`
     : html`<li class="quiet-note">Kein Mikro? Schreib hier mit.</li>`);
@@ -334,7 +353,7 @@ function fly(from, emoji) {
 function react({ id, r }) {
   const el = rows.get(id)?.el;
   if (!el || !REACTIONS[r]) return;
-  fly(id === state?.you && $(`.reacts [data-r="${r}"]`) || el, REACTIONS[r][0]);
+  fly(id === state?.you && $(`.reacts [data-r="${r}"]`) || (el.offsetParent ? el : $('#sidebtn')), REACTIONS[r][0]);
   $('.pop', el)?.remove();
   const pop = document.createElement('span');
   pop.className = 'pop';
@@ -348,12 +367,19 @@ function react({ id, r }) {
 // So überleben Reaktionen und der zweite Klick beim Entfernen.
 const rows = new Map();
 // Spiele mit fit füllen genau ein Fenster: Uhr wandert in die Kopfzeile, Reaktionen über das Spielfeld
-function fitted(on) {
+function fitted(on, folds) {
   const room = $('.room');
+  if (room.classList.contains('fold') !== !!folds) {
+    room.classList.toggle('fold', !!folds);
+    $('#sidebtn').hidden = !folds;
+    let was = null;
+    try { was = localStorage.getItem(FOLD); } catch { /* privates Fenster */ }
+    fold(folds && (folds === 'zu' || (was ? was === 'zu' : innerWidth < 1200 || innerHeight < 620))); // wenig Platz: erst einmal zu
+  }
   if (room.classList.contains('fit') === on) return;
   room.classList.toggle('fit', on);
   const clock = $('.clock'), reacts = $('.reacts');
-  if (on) { $('#hudbar').append(clock); $('#stage').before(reacts); } else { $('#stage').before(clock); $('#panel').before(reacts); }
+  if (on) { $('#hudbar').append(clock); if (!folds) $('#stage').before(reacts); } else { $('#stage').before(clock); $('#panel').before(reacts); }
 }
 function drawPlayers(s, isHost, playing) {
   const game = s.game && GAMES.find(g => g.id === s.game.id), marks = game?.marks?.(s.game.view);
@@ -400,7 +426,7 @@ function render(s) {
   const def = s.game && GAMES.find(g => g.id === s.game.id);
   // Nach einem Update hat mancher Browser noch die alte Seite im Zwischenspeicher
   if (s.game && !def) return failed('Bei dir läuft noch eine ältere Version der Seite. Lade sie neu (Strg + F5), dann klappt es.');
-  fitted(!!def?.fit);
+  fitted(!!def?.fit, def?.fold ?? false); // 'zu': startet immer eingeklappt
   const k = s.game ? s.game.id + s.game.view.key : s.podium ? 'podium' : 'lobby' + (isHost ? door + (door ? s.picked : '') : s.picked);
   ends = s.game && s.game.total ? performance.now() + s.game.left : 0;
   document.title = (def ? def.name : 'Raum ' + s.code) + ' | Kellerkinder';

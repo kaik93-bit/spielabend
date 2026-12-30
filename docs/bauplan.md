@@ -39,7 +39,7 @@ Jeder Browser speichert in localStorage unter `kellerkinder-rang` alle bekannten
 ### Spiel-Modul
 `export default { id, name, group:'klassiker'|'selfmade', color, min, desc, how, steps, settings, create(ctx, settings), mount(el, view, send, ui) }`
 
-Freiwillig: `fit: true` (Spiel füllt genau ein Fenster ohne Scrollen, Gestaltung in `css/shell.css`; `ui.hud` und `ui.panel` sind dann Plätze in der Kopfzeile und unter der Spielerliste), `hurry(view)` (letzte 10 Sekunden ticken, eine Zahl als Ergebnis verkürzt das), `marks(view)` (Abzeichen in der Spielerliste: `{ id: [Text, Klasse, zweites Abzeichen] }`), `unit` (Wort hinter der Punktzahl).
+Freiwillig: `fit: true` (Spiel füllt genau ein Fenster ohne Scrollen, Gestaltung in `css/shell.css`; `ui.hud` und `ui.panel` sind dann Plätze in der Kopfzeile und unter der Spielerliste), `fold: true` (mit `fit`: linke Spalte mit Spielern und Chat ist per Knopf ganz einklappbar), `hurry(view)` (letzte 10 Sekunden ticken, eine Zahl als Ergebnis verkürzt das), `marks(view)` (Abzeichen in der Spielerliste: `{ id: [Text, Klasse, zweites Abzeichen] }`), `unit` (Wort hinter der Punktzahl).
 - `steps`: genau drei Schritte `[[Symbol, Titel, Text], ...]` für die Spielauswahl, die Symbole stehen in `ICONS` in js/app.js. Farben: `.b-<id>` mit `--c` (Fläche) und `--g` (Licht) in css/style.css.
 - `mount` gibt `{ update(view), event(ev) }` zurück. Neu aufgebaut wird bei geändertem `view.key`.
 - `ui.fig(id, opts)` liefert die Figur eines Mitspielers als html-Raw, `ui.name(id)` seinen Namen. Dafür IDs in die `view` aufnehmen. Robust bleiben, falls `ui` fehlt: `ui?.fig(id)`.
@@ -71,11 +71,16 @@ Die Tür ist nur mit Kette und Schloss zu, solange kein Spiel mit `group:'selfma
 - Modelle neu bauen: `blender -b --factory-startup -P assets/quelle/sauger.py -- "<projekt>/assets/sauger"`
 - Three.js steht in der `importmap` von index.html mit Prüfsummen. Bei einer neuen Version die Adressen und alle Prüfsummen ändern.
 
+### Keller-Farbchaos
+- Aufbau, Dateien und Netzereignisse stehen in [farbe.md](farbe.md). Regeln und Zahlen: `js/farbe/basis.js`. Gastgeberlogik: `js/games/farbe.js`.
+- `fold: 'zu'` startet mit eingeklappter linker Spalte. `ctx.isBot(id)` und `ctx.fig(id)` gibt es für alle Spiele.
+- Allein wartet das Spiel ohne Uhr auf „Spielen“, mit mehreren Menschen startet es spätestens nach `R.ready`.
+
 ### Testspieler (js/bots.js)
 Lesen dieselben `view`-Felder. Wer eine `view` ändert, hält vorhandene Feldnamen stabil und nennt neue Schritte, die ein Bot können muss, im Bericht. `node test/zeitraffer.mjs` spielt alles durch.
 
 ### localStorage
-`kellerkinder-name`, `kellerkinder-fig`, `kellerkinder-key` (geheimer Schlüssel), `kellerkinder-rang`, `kellerkinder-sauger-1` bis `-3` (Spielstände), `kellerkinder-sauger-kopien` (Stände von Mitspielern), `kellerkinder-ton`. Alte `spielabend-name` einmal übernehmen.
+`kellerkinder-name`, `kellerkinder-fig`, `kellerkinder-key` (geheimer Schlüssel), `kellerkinder-rang`, `kellerkinder-sauger-1` bis `-3` (Spielstände), `kellerkinder-sauger-kopien` (Stände von Mitspielern), `kellerkinder-ton`, `kellerkinder-spalte` (linke Spalte zu/auf), `kellerkinder-farbe-maus` (Maus-Tempo). Alte `spielabend-name` einmal übernehmen.
 
 ## Wer hat welche Dateien
 | Wer | Dateien |
