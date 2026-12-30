@@ -52,6 +52,11 @@ const PLAY = {
   spion(v, mem, age, h) {
     mem.wait ??= rand(1500, 4000);
     if (v.phase === 'talk' && h.hostView().ready && mem.once('ready')) return [{ a: 'ready', r: v.round }];
+    if (v.phase === 'talk') { // Hinweis erst, wenn er an der Reihe ist
+      if (!v.people.some(p => p.me && p.turn)) return [];
+      mem.from ??= age;
+      if (age - mem.from < mem.wait) return [];
+    }
     if (age < mem.wait || !mem.once('go')) return [];
     if (v.phase === 'talk' && v.role !== 'watch') return [{ a: 'say', r: v.round, h: pick(HINTS) }];
     if (v.phase === 'vote' && v.role !== 'watch') return [{ a: 'vote', p: pick(v.people.filter(p => !p.me)).id }];

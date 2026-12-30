@@ -3,7 +3,7 @@
 /* Ganzer Raum in einem Fenster */
 .room.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-template:auto minmax(0,1fr)/264px minmax(0,1fr);gap:0 14px;padding:0 16px 14px}
 .hud,.panel{display:none}
-.fit .bar{flex-wrap:nowrap;padding:10px 0;gap:18px}.fit .bar strong{font-size:23px}.fit .bar .row{flex:none;flex-wrap:nowrap;gap:6px}
+.fit .bar{flex-wrap:nowrap;padding:10px 0;gap:18px}.fit .bar strong{font-size:23px;flex:none}.fit .bar .row{flex:none;flex-wrap:nowrap;gap:6px}
 .fit .bar .btn{min-height:40px;padding:4px 14px;font-size:15px}.fit .bar .mute{display:grid;width:40px;height:40px}.fit :is(#copy span,#rank){display:none}
 .fit .hud{display:flex;align-items:center;gap:16px;flex:1}
 #hud{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:1}
@@ -16,8 +16,11 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .fit .player b{font-size:15px}.fit .player small{font-size:13px;white-space:nowrap}
 .fit .player.turn{box-shadow:inset 0 0 0 2px var(--lamp)}
 .fit .kick{min-width:32px;height:40px;font-size:19px}
-.mark{flex:none;margin-right:5px;align-self:center;padding:3px 9px;border-radius:99px;font:700 12.500px/1.35 system-ui,sans-serif;background:var(--green);color:#fff}
-.mark.part{background:var(--glass-2);color:var(--text)}.mark.turn{background:var(--lamp);color:var(--ink)}
+.marks{flex:none!important;display:grid;gap:2px;justify-items:end;margin-right:5px;align-self:center}
+.mark{padding:3px 9px;border-radius:99px;font:700 12.500px/1.35 system-ui,sans-serif;background:var(--green);color:#fff}
+.mark.part{background:var(--glass-2);color:var(--text)}.mark.streak{background:#ff9d3f;color:var(--ink)}.mark.delta{animation:mark-pop .45s cubic-bezier(.3,1.6,.5,1) backwards}.mark.zero{background:var(--glass-2);color:var(--dim)}
+@keyframes mark-pop{from{opacity:0;transform:translateY(14px) scale(.4)}}
+.mark.spy{background:var(--red)}.mark.turn:not(.got){background:var(--lamp);color:var(--ink)}
 .fit .panel{display:flex;flex:1 1 220px;min-height:170px}.fit .chat{flex:1 1 220px;min-height:170px;max-height:none}
 @media(min-width:900.100px){.fit.hushed .chat,.fit:not(.hushed) .panel{display:none}}
 .fit main{margin:0;min-height:0}
@@ -42,6 +45,9 @@ body:has(.fit) #toast{bottom:auto;top:62px}
   .fit .reacts{position:static;display:flex;justify-content:space-around;box-shadow:none;padding:2px 6px 0}.fit .reacts button{flex:1;height:34px}
   .fit #stage{padding:2px 6px 6px}
 }
+.room:not(.fit) .pbody:has(.marks){gap:8px}.room:not(.fit) .marks+.kick{min-width:28px;margin-left:-4px}
+/* Ohne fit sind die Karten am Handy schmal: Abzeichen liegt in der Ecke, damit nichts springt */
+@media(max-width:900px){.room:not(.fit) .marks{position:absolute;left:3px;top:3px;margin:0;justify-items:start;width:auto}}
 /* Mit Tippliste: Spielfeld nach Breite, der Rest für die Tipps */
 @media(max-width:900px){.room.fit:has(.panel>*){grid-template-rows:auto auto minmax(0,calc(70vw + 104px)) minmax(112px,1fr)}.fit .panel:empty{display:none}}
 /* Handy quer: Blatt links, Tipps rechts */

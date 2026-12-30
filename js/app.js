@@ -356,7 +356,7 @@ function fitted(on) {
   if (on) { $('#hudbar').append(clock); $('#stage').before(reacts); } else { $('#stage').before(clock); $('#panel').before(reacts); }
 }
 function drawPlayers(s, isHost, playing) {
-  const marks = s.game && GAMES.find(g => g.id === s.game.id)?.marks?.(s.game.view);
+  const game = s.game && GAMES.find(g => g.id === s.game.id), marks = game?.marks?.(s.game.view);
   const box = $('#players');
   const list = playing ? [...s.players].sort((a, b) => !!a.watch - !!b.watch || b.score - a.score) : s.players;
   for (const [id, r] of rows) if (!list.some(p => p.id === id)) { r.el.remove(); rows.delete(id); }
@@ -367,11 +367,11 @@ function drawPlayers(s, isHost, playing) {
       put(el, html`<div class="pbody"></div>`);
       rows.set(p.id, r = { el, s: '' });
     }
-    const status = !p.online ? 'getrennt' : p.watch ? 'schaut zu' : playing ? `${p.score} ${p.score === 1 ? 'Punkt' : 'Punkte'}` : p.id === s.host ? 'Gastgeber' : p.bot ? 'Testspieler' : 'dabei';
+    const status = !p.online ? 'getrennt' : p.watch ? 'schaut zu' : playing ? `${p.score} ${game?.unit ?? (p.score === 1 ? 'Punkt' : 'Punkte')}` : p.id === s.host ? 'Gastgeber' : p.bot ? 'Testspieler' : 'dabei';
     const mark = marks?.[p.id];
-    const markup = html`${figure(p.fig, { crown: !!p.crown })}<div><b title="${p.name}">${p.name}</b><small>${status}${p.wins && !playing ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>${mark && html`<span class="mark ${mark[1]}">${mark[0]}</span>`}
+    const markup = html`${figure(p.fig, { crown: !!p.crown })}<div><b title="${p.name}">${p.name}</b><small>${status}${p.wins && !playing ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>${mark && html`<span class="marks"><span class="mark ${mark[1]}">${mark[0]}</span>${mark[2] && html`<span class="mark streak">${mark[2]}</span>`}</span>`}
       ${isHost && p.id !== s.host && html`<button class="kick" data-kick="${p.id}" aria-label="${p.name} entfernen">×</button>`}`;
-    r.el.className = `player ${p.online ? '' : 'off'} ${p.watch ? 'watch' : ''} ${p.id === s.you ? 'you' : ''} ${mark?.[1] === 'turn' ? 'turn' : ''}`;
+    r.el.className = `player ${p.online ? '' : 'off'} ${p.watch ? 'watch' : ''} ${p.id === s.you ? 'you' : ''} ${mark?.[1].includes('turn') ? 'turn' : ''}`;
     if (markup.s !== r.s) { r.s = markup.s; put($('.pbody', r.el), markup); }
     if (box.children[i] !== r.el) box.insertBefore(r.el, box.children[i] ?? null);
   });
@@ -430,7 +430,10 @@ setInterval(() => {
   c.classList.toggle('hot', left < 10000);
   const sec = Math.ceil(left / 1000);
   c.parentNode.dataset.s = sec;
-  if (sec !== ticked && sec > 0 && sec <= 10 && state?.game && GAMES.find(g => g.id === state.game.id)?.hurry?.(state.game.view)) sound.tick(sec);
+  // hurry: true tickt die letzten 10 Sekunden, eine Zahl entsprechend kürzer
+  const hurry = state?.game && GAMES.find(g => g.id === state.game.id)?.hurry?.(state.game.view);
+  if (sec !== ticked && sec > 0 && hurry && sec <= (hurry === true ? 10 : hurry)) sound.tick(sec);
+  c.parentNode.classList.toggle('last', !!hurry && left > 0 && left <= 5000);
   ticked = sec;
 }, 200);
 

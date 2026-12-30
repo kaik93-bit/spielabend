@@ -1,4 +1,5 @@
 import { html, put, $, shuffle } from '../util.js';
+import { sound } from '../sauger/ton.js';
 import { TOPICS, QUESTIONS } from './fragen.js';
 
 const TOPIC_MS = 2000, SOLVE_MS = 7000;
@@ -118,24 +119,37 @@ function mount(el, v, send, ui) {
       <span class="quiz-label"><svg viewBox="0 0 24 24" role="img" aria-label="${SHAPES[i][0]}"><path d="${SHAPES[i][1]}"/></svg><kbd aria-hidden="true">${i + 1}</kbd></span>
       <b>${o}</b><span class="quiz-tag"></span><span class="quiz-who"></span></button>`)}</div>
     <p class="quiz-status" aria-live="polite"></p><div class="quiz-people"></div></div>`);
-  el.onclick = e => { const b = e.target.closest('[data-i]'); if (b) send({ a: 'pick', n: v.n, i: +b.dataset.i }); };
+  el.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return;
+    // Sinkt sofort ein, auch wenn die Antwort noch zum Gastgeber unterwegs ist
+    b.classList.add('quiz-press');
+    setTimeout(() => b.classList.remove('quiz-press'), 400);
+    sound.lock();
+    send({ a: 'pick', n: v.n, i: +b.dataset.i });
+  };
   onKey = e => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea')) return;
     if (el.isConnected && /^[1-4]$/.test(e.key)) $(`[data-i="${e.key - 1}"]`, el)?.click();
   };
   document.addEventListener('keydown', onKey);
 
-  let shown = '';
+  let shown = '', phase = v.phase;
   return {
     update(v) {
       const open = v.phase === 'solve';
+      if (open && phase !== 'solve') {
+        sound.gong();
+        if (!v.watch) { if (v.mine === v.right) sound.right(); else sound.wrong(); }
+        if (v.n + 1 === v.of) setTimeout(() => sound.win(), 900);
+      }
+      phase = v.phase;
       el.querySelectorAll('.quiz-opt').forEach((b, i) => {
         const mine = v.mine === i, ok = open && v.right === i;
         b.disabled = v.watch || open || v.mine != null;
         b.setAttribute('aria-pressed', String(mine));
         b.classList.toggle('quiz-mine', mine);
         b.classList.toggle('quiz-right', ok);
-        b.classList.toggle('quiz-dim', open ? !ok : v.mine != null && !mine);
+        b.classList.toggle('quiz-wrong', open && !ok);
+        b.classList.toggle('quiz-dim', !open && v.mine != null && !mine);
         $('.quiz-tag', b).textContent = ok ? (mine ? 'Dein Treffer' : 'Richtig') : mine ? 'Deine Wahl' : '';
         put($('.quiz-who', b), html`${v.people.filter(p => p.pick === i).map(face)}`);
       });
@@ -166,5 +180,8 @@ export default {
     { key: 'count', label: 'Fragen', options: [[10, '10'], [15, '15'], [25, '25']], def: 10 },
     { key: 'time', label: 'Zeit pro Frage', options: [[10, '10 Sek.'], [20, '20 Sek.'], [30, '30 Sek.']], def: 20 },
   ],
+  hurry: v => v.phase === 'ask' && 5,
+  // Bei der Auflösung: Punkte dieser Frage und Serie an den Spielerkarten
+  marks: v => v.phase === 'solve' ? Object.fromEntries(v.people.map(p => [p.id, [`+${p.gain}`, p.gain ? 'delta' : 'delta zero', p.streak > 1 && html`<span title="${p.streak} richtige in Folge">🔥 ${p.streak}er</span>`]])) : null,
   create, mount,
 };

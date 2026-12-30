@@ -134,7 +134,8 @@ function create(ctx, s) {
           voted: !!vetos.get(i + '|' + r.id)?.has(pid), lobbed: lobs.get(pid) === i + '|' + r.id,
         }))),
       };
-      if (phase === 'review') return state;
+      // Eigene Punkte dieser Runde, nur aus den schon gezeigten Kategorien
+      if (phase === 'review') return { ...state, sofar: roundPoints(cats.slice(0, at + 1).map((_, i) => judge(i))).get(pid) ?? 0 };
       const sum = roundPoints(cats.map((_, i) => judge(i)));
       return {
         ...state,
@@ -174,8 +175,8 @@ const badge = l => html`<span class="stadt-letter" aria-label="Buchstabe ${l}">$
 
 function mount(el, v, send, ui) {
   const title = { draw: 'Buchstabe', write: 'Schreiben', review: 'Prüfen', board: 'Zwischenstand' }[v.phase];
-  put(ui.hud, html`<p class="hud-who"><small>Runde ${v.round} von ${v.rounds}</small><b>${title}</b></p>
-    ${v.phase === 'review' && html`<ol class="stadt-path" aria-hidden="true">${v.cats.map((c, i) => html`<li class="${i < v.at ? 'stadt-done' : i === v.at ? 'stadt-now' : ''}"></li>`)}</ol>`}`);
+  put(ui.hud, html`<p class="hud-who"><small>Runde ${v.round} von ${v.rounds}</small><b>${title}</b></p>`);
+  if (v.phase === 'review') sound.page();
   if (v.phase === 'draw') {
     put(el, html`<div class="stadt-draw"><h2>Welcher Buchstabe wird es?</h2>
       <div class="stadt-reel" aria-hidden="true"><div>${reel(v.letter).map(l => html`<span>${l}</span>`)}</div></div>
@@ -251,22 +252,27 @@ function mount(el, v, send, ui) {
     return html`<div class="row stadt-foot"><button type="button" class="btn big" id="ready" data-k="ready" ${v.ready ? 'disabled' : ''}>${v.ready ? `Warte auf die anderen (${v.count}/${v.of})` : `${next} (${v.count}/${v.of})`}</button>
       ${v.host && html`<button type="button" class="btn quiet" id="skip" data-k="skip">Für alle weiter</button>`}</div>`;
   };
-  const answer = (v, r) => html`<div class="stadt-ans ${r.ok ? '' : 'stadt-no'}">${avatar(ui, r.id)}
-    <div class="stadt-word"><small>${r.name}${r.me ? ' (du)' : ''}</small><b>${r.text || 'nichts'}</b>
-      ${r.lobs > 0 && html`<em class="stadt-lobs">${r.lobs} × Lob</em>`}</div>
-    <strong aria-label="${r.pts} Punkte">${r.pts}</strong>
-    ${r.text && html`<div class="stadt-acts">${!r.me && !v.watch
-      ? html`<button type="button" data-k="v${r.id}" data-veto="${r.id}" aria-pressed="${String(r.voted)}">Zweifel ${r.votes}/${r.need}</button>
-        <button type="button" class="stadt-lobbtn" data-k="l${r.id}" data-lob="${r.id}" aria-pressed="${String(r.lobbed)}">${r.lobbed ? 'Gelobt' : 'Lustig!'}</button>`
-      : r.votes > 0 && html`<span class="stadt-count">Zweifel ${r.votes}/${r.need}</span>`}</div>`}</div>`;
+  const answer = (v, r) => {
+    const match = first(r.text) === v.letter, votes = Math.min(r.votes, r.need); // mehr als nötig zählt nicht
+    return html`<div class="stadt-ans ${r.ok ? '' : 'stadt-no'} ${r.text ? '' : 'stadt-none'} ${r.me ? 'stadt-mine' : ''}">
+      <header>${avatar(ui, r.id)}<span>${r.name}${r.me ? ' (du)' : ''}</span><strong aria-label="${r.pts} Punkte für diese Antwort">+${r.pts}</strong></header>
+      <div class="stadt-word"><b>${r.text || 'keine Antwort'}</b>
+        <p>${r.text && html`<em class="${match ? 'stadt-hit' : 'stadt-miss'}">${match ? html`${CHECK}mit ${v.letter}` : `nicht mit ${v.letter}`}</em>`}
+          ${r.votes >= r.need && html`<em class="stadt-miss">abgelehnt</em>`}${r.lobs > 0 && html`<em class="stadt-lobs">${r.lobs} × Lob</em>`}</p></div>
+      ${r.text && html`<div class="stadt-acts">${!r.me && !v.watch
+        ? html`<button type="button" data-k="v${r.id}" data-veto="${r.id}" aria-pressed="${String(r.voted)}">Zweifel ${votes}/${r.need}</button>
+          <button type="button" class="stadt-lobbtn" data-k="l${r.id}" data-lob="${r.id}" aria-pressed="${String(r.lobbed)}">${r.lobbed ? 'Gelobt' : 'Lustig!'}</button>`
+        : r.votes > 0 && html`<span class="stadt-count">Zweifel ${votes}/${r.need}</span>`}</div>`}</div>`;
+  };
   const draw = () => {
     const v = last;
     const markup = v.phase === 'board'
       ? html`<div class="stadt-review"><header class="stadt-head"><div><h2>Zwischenstand</h2><p>Nach Runde ${v.round} von ${v.rounds}</p></div></header>
         <section class="stadt-board stadt-scroll"><ol>${v.standings.map(p => html`<li class="${p.me ? 'stadt-me' : ''}">${avatar(ui, p.id)}
           <span>${p.name}<small>${p.gone ? 'weg' : p.ready ? 'ist fertig' : 'schaut noch'}</small></span><em>+${p.round}</em><strong>${p.total}</strong></li>`)}</ol></section>${button(v)}</div>`
-      : html`<div class="stadt-review"><header class="stadt-head">${badge(v.letter)}<div><h2>${v.cats[v.at]}</h2><p>Kategorie ${v.at + 1} von ${v.cats.length}. Gilt etwas nicht? Zweifle es an. Ein Lob pro Runde hast du auch (+${LOB}).</p></div></header>
-        <div class="stadt-list stadt-scroll">${v.table[v.at].map(r => answer(v, r))}</div>${button(v)}</div>`;
+      : html`<div class="stadt-review"><header class="stadt-head">${badge(v.letter)}<div><h2>${v.cats[v.at]}</h2><p>Kategorie ${v.at + 1} von ${v.cats.length}<span class="stadt-hint">. Gilt etwas nicht? Zweifle es an. Ein Lob pro Runde hast du auch (+${LOB}).</span></p></div>${!v.watch && html`<p class="stadt-sofar"><small>Diese Runde</small><b>+${v.sofar}</b></p>`}</header>
+        <ol class="stadt-path" aria-hidden="true">${v.cats.map((c, i) => html`<li class="${i < v.at ? 'stadt-done' : i === v.at ? 'stadt-now' : ''}"></li>`)}</ol>
+        <div class="stadt-list stadt-scroll">${[...v.table[v.at]].sort((a, b) => b.me - a.me).map(r => answer(v, r))}</div>${button(v)}</div>`;
     if (markup.s === shown) return;
     shown = markup.s;
     const focus = el.contains(document.activeElement) && document.activeElement.dataset.k;
@@ -279,6 +285,8 @@ function mount(el, v, send, ui) {
     const b = e.target.closest('button');
     if (!b) return;
     const at = { r: last.round, i: last.at };
+    if (b.dataset.veto) sound.doubt();
+    if (b.dataset.lob) sound.praise();
     if (b.dataset.veto) send({ a: 'veto', ...at, p: b.dataset.veto });
     if (b.dataset.lob) send({ a: 'lob', ...at, p: b.dataset.lob });
     if (b.id === 'ready') send({ a: 'ready', ...at });
@@ -300,6 +308,7 @@ export default {
     { key: 'hard', label: 'Schwere Buchstaben Q, X, Y', options: [[0, 'Ohne'], [1, 'Mit']], def: 0 },
   ],
   fit: true,
+  unit: 'gesamt', // in der Spielerliste, damit es nicht mit den Rundenpunkten verwechselt wird
   hurry: v => v.phase === 'write',
   marks: v => Object.fromEntries(v.phase === 'write' ? Object.entries(v.filled).map(([id, n]) => [id, [`${n}/${v.cats.length}`, n === v.cats.length ? 'got' : 'part']])
     : (v.fine ?? []).map(id => [id, ['fertig', 'got']])),

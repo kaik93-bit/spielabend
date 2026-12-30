@@ -61,6 +61,19 @@ export const sound = {
     o.start(t);
     o.stop(t + len + 0.06);
   },
+  // Der Spion: Akte auf, Akte zu, Abstimmung beginnt. Für alle gleich, damit das Mikro niemanden verrät.
+  flip() { this.swish(); tone(150, 85, 0.1, 0.3, 'sine', 0.24); },
+  shut() { tone(420, 150, 0.09, 0.14, 'triangle'); tone(125, 55, 0.16, 0.42, 'sine', 0.06); },
+  ballot() { tone(196, 194, 0.9, 0.3, 'triangle'); tone(392, 390, 0.7, 0.2, 'sine'); tone(147, 145, 1.2, 0.34, 'triangle', 0.32); tone(294, 292, 1, 0.2, 'sine', 0.32); },
+  // Blitzquiz: Taste rastet ein, Frage vorbei, richtig, falsch
+  lock() { tone(190, 95, 0.07, 0.36, 'sine'); tone(740, 990, 0.09, 0.16, 'triangle', 0.03); },
+  gong() { tone(330, 326, 0.4, 0.22, 'triangle'); tone(660, 655, 0.3, 0.1, 'sine'); },
+  right() { [659, 880, 1319].forEach((f, i) => tone(f, f, 0.26, 0.24, 'triangle', 0.16 + i * 0.08)); },
+  wrong() { tone(233, 220, 0.2, 0.2, 'square', 0.16); tone(175, 150, 0.36, 0.22, 'square', 0.36); },
+  // Stadt Land Fluss, Prüfen: loben, anzweifeln, nächste Kategorie
+  praise() { [988, 1319, 1760].forEach((f, i) => tone(f, f, 0.16, 0.17, 'sine', i * 0.05)); },
+  doubt() { tone(300, 230, 0.13, 0.26, 'triangle'); tone(240, 165, 0.2, 0.26, 'triangle', 0.12); },
+  page() { this.swish(); tone(587, 587, 0.16, 0.14, 'triangle', 0.12); },
   // Karte wechseln: kurzes Rauschen wie eine gezogene Spielkarte, dann ein weiches Plopp
   swish() {
     if (!wake()) return;

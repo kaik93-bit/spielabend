@@ -1,5 +1,6 @@
 import { html, put, $, shuffle, pick, text, norm } from '../util.js';
 import { SPY_WORDS } from './woerter.js';
+import { sound } from '../sauger/ton.js';
 
 const OWN = 'Eure Wörter';   // neutrales Thema für eigene Wörter
 const VOTE_MS = 60000, GUESS_MS = 30000, REVEAL_MS = 14000, GONE_MS = 6000;
@@ -37,14 +38,14 @@ function deck(s) {
 
 function create(ctx, s) {
   const under = !!s.mode, { cards, note } = deck(s), id = Math.random().toString(36).slice(2, 7);
-  let round = 0, phase, cat, word, fake, spies, team, options, said, ready, votes, result, guesses, caught;
+  let round = 0, phase, cat, word, fake, spies, team, options, said, ready, votes, result, guesses, caught, turn;
 
   function next() {
     team = shuffle(ctx.online());
     if (++round > s.rounds || team.length < 3) return ctx.finish();
     [cat, word, fake] = cards[(round - 1) % cards.length];
     spies = shuffle(team).slice(0, s.spies === 2 && team.length >= TWO_FROM ? 2 : 1);
-    said = new Map(); ready = new Set(); options = []; votes = new Map(); result = null; guesses = new Map(); caught = [];
+    said = new Map(); ready = new Set(); options = []; votes = new Map(); result = null; guesses = new Map(); caught = []; turn = 0;
     // Besprochen wird über Discord. Hier laufen nur die Karte und die Uhr.
     phase = 'talk';
     ctx.phase(s.talk * 60000, ballot);
@@ -55,6 +56,11 @@ function create(ctx, s) {
   // Mehr als die Hälfte will abstimmen: dann muss niemand die Uhr abwarten
   const need = () => Math.floor(voters().length / 2) + 1;
   const enough = () => voters().filter(p => ready.has(p)).length >= need();
+  // Wer gibt gerade seinen Hinweis? Danach (null) wird frei geredet. Die Uhr läuft unabhängig davon.
+  const current = () => {
+    while (turn < team.length && !ctx.online().includes(team[turn])) turn++;
+    return team[turn] ?? null;
+  };
   const waiting = () => caught.filter(p => ctx.online().includes(p) && !guesses.has(p));
   // Geschnappt ist ein Spion nur, wenn er eindeutig unter den meistverdächtigten ist
   // (bei einem Spion: allein vorne, bei zwei: unter den ersten zwei). Gleichstand an der Grenze: entkommen.
@@ -92,6 +98,7 @@ function create(ctx, s) {
       if (phase === 'talk' && m.r === round && team.includes(pid)) {
         // Sprechblasen nutzen nur die Testspieler, denn die können nicht reden
         if (m.a === 'say' && !said.has(pid)) said.set(pid, text(m.h, 30));
+        if ((m.a === 'say' && pid === current()) || (m.a === 'pass' && m.p && m.p === current() && (pid === m.p || pid === ctx.hostId))) turn++;
         if (m.a === 'ready') ready.add(pid);
         if (enough() || (m.a === 'skip' && pid === ctx.hostId)) ballot();
       } else if (phase === 'vote' && m.a === 'vote' && team.includes(pid) && team.includes(m.p) && m.p !== pid) {
@@ -127,11 +134,11 @@ function create(ctx, s) {
         own: inside && isSpy(pid) && under && (over || caught.includes(pid)) ? fake : null,
         fake: over && under ? fake : null,
         mates: knows && !under && !over ? spies.filter(p => p !== pid).map(ctx.name) : [],
-        starter: phase === 'talk' ? ctx.name(voters()[0]) : null, host: pid === ctx.hostId,
+        now: phase === 'talk' && current() ? ctx.name(current()) : null, nowId: phase === 'talk' ? current() : null, host: pid === ctx.hostId,
         ready: ready.has(pid), count: voters().filter(p => ready.has(p)).length, need: need(),
         people: team.map(p => ({
           id: p, name: ctx.name(p), said: said.get(p) ?? null,
-          me: p === pid, my: votes.get(pid) === p, starts: phase === 'talk' && p === voters()[0],
+          me: p === pid, my: votes.get(pid) === p, turn: phase === 'talk' && p === current(), ready: phase === 'talk' && ready.has(p),
           done: votes.has(p), gone: !ctx.online().includes(p), spy: exposed.includes(p),
           by: over ? [...votes].filter(([, to]) => to === p).map(([from]) => ctx.name(from)) : null,
           byIds: over ? [...votes].filter(([, to]) => to === p).map(([from]) => from) : null,
@@ -148,8 +155,9 @@ function create(ctx, s) {
 
 const avatar = (ui, id) => html`<span class="spion-av">${ui?.fig(id)}</span>`;
 
-// Überlebt den Neuaufbau zwischen den Zügen: welche Runde schon aufgedeckt wurde und ob die Karte zu ist
-let dealt = null, covered = false;
+// Überlebt den Neuaufbau zwischen den Phasen: ob die Akte offen ist und wen ich verdächtige.
+// Der Verdacht bleibt in diesem Browser und wird nie verschickt.
+let dealt = null, open = false, suspects = new Set();
 
 function results(v) {
   const two = v.spyCount > 1;
@@ -163,91 +171,102 @@ function results(v) {
 }
 
 function face(v) {
-  const theme = html`<small>Thema: ${v.cat}</small>`;
   if (v.role === 'spy') return v.mode === 'under'
-    ? html`${theme}<b>Du warst der Spion!</b><span>Dein Wort war „${v.own}“. Die anderen hatten ein ähnliches.</span>`
-    : html`${theme}<b>Du bist Spion!</b><span>${v.mates.length ? `Dein Mitspion: ${v.mates.join(', ')}. ` : ''}Lass dir nichts anmerken und finde das Wort heraus.</span>`;
-  return html`${theme}<b>${v.word}</b><span>${v.mode === 'under'
+    ? html`<small>Enttarnt</small><b>Du warst der Spion!</b><span>Dein Wort war „${v.own}“. Die anderen hatten ein ähnliches.</span>`
+    : html`<small>Alarm</small><b>Du bist Spion!</b><span>${v.mates.length ? `Dein Mitspion: ${v.mates.join(', ')}. ` : ''}Lass dir nichts anmerken und finde das Wort heraus.</span>`;
+  return html`<small>Euer Wort</small><b>${v.word}</b><span>${v.mode === 'under'
     ? `Nicht alle haben dieses Wort. ${v.spyCount > 1 ? 'Zwei haben' : 'Einer hat'} ein ähnliches. Vielleicht du?`
     : `${v.spyCount > 1 ? 'Zwei von euch kennen' : 'Einer von euch kennt'} dieses Wort nicht.`}</span>`;
 }
+const FLAG = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 function mount(el, v, send, ui) {
-  const flip = v.deal !== dealt;
-  if (flip) { dealt = v.deal; covered = false; }
-  const head = html`<p class="spion-head">Runde ${v.round} von ${v.rounds}${v.spyCount > 1 ? ', zwei Spione' : ''}</p>
-    ${v.note && html`<p class="spion-note">${v.note}</p>`}`;
+  if (v.deal !== dealt) { dealt = v.deal; open = false; suspects = new Set(); }
+  if (v.mode === 'under' && v.role === 'spy') open = true; // die Akte hat sich geändert
+  if (v.phase === 'vote') sound.ballot();
+  put(ui.hud, html`<p class="hud-who"><small>Runde ${v.round} von ${v.rounds}</small><b>${{ talk: 'Besprechen', vote: 'Abstimmen', guess: 'Letzte Chance', reveal: 'Auflösung' }[v.phase]}</b></p>
+    <p class="spion-theme"><small>Thema${v.spyCount > 1 ? ' · zwei Spione' : ''}</small><b>${v.cat}</b></p>`);
   const top = v.phase === 'reveal'
     ? html`<div class="spion-result ${v.result === 'escaped' || v.result === 'stolen' || v.result === 'half' ? 'spion-bad' : ''}" role="status">
-        <small>Das Wort war „${v.word}“${v.fake ? `, das ähnliche „${v.fake}“` : ''}</small>
-        <small>${v.spyCount > 1 ? 'Die Spione waren' : 'Der Spion war'} <strong>${v.spy}</strong></small>
+        <small>Das Wort war „${v.word}“${v.fake ? `, das ähnliche „${v.fake}“` : ''}. ${v.spyCount > 1 ? 'Die Spione waren' : 'Der Spion war'} <strong>${v.spy}</strong>.</small>
         <b>${results(v)[0]}</b><span>${v.guess ? `Geraten wurde „${v.guess}“. ` : ''}${results(v)[1]}</span></div>`
-    : v.role === 'watch'
-      ? html`<div class="spion-result"><small>Thema: ${v.cat}</small><b>Du schaust zu</b><span>${v.watch ? 'Das Wort siehst du bei der Auflösung.' : 'In der nächsten Runde bist du dabei.'}</span></div>`
-      : html`<div class="spion-deal">
-          <div class="spion-card ${flip ? 'spion-flip' : ''} ${covered ? 'spion-covered' : ''}">
-            <div class="spion-back" aria-hidden="${String(!covered)}"><b>Geheim</b><span>Zugedeckt</span></div>
-            <div class="spion-front ${v.role === 'spy' ? 'spion-isspy' : ''}" aria-hidden="${String(covered)}">${face(v)}</div></div>
-          <button type="button" class="btn quiet" id="cover" aria-pressed="${String(covered)}">${covered ? 'Karte aufdecken' : 'Karte zudecken'}</button></div>`;
-  put(el, html`<div class="spion-game">${head}${top}
-    ${v.phase === 'talk' && v.role !== 'watch' && html`<div class="row spion-go"><button type="button" class="btn big" id="ready"></button>${v.host && html`<button type="button" class="btn quiet" id="skip">Sofort abstimmen</button>`}</div>`}
+    : html`${v.role === 'watch' ? '' : html`<button type="button" id="file" class="spion-file">
+          <span class="spion-cover"><i>Streng geheim</i><b>Deine Akte</b><small>Antippen zum Öffnen</small></span>
+          <span class="spion-page ${v.role === 'spy' ? 'spion-alarm' : ''}">${face(v)}<em>Antippen zum Zudecken</em></span></button>`}
+        <div class="spion-side" id="side"></div>`;
+  put(el, html`<div class="spion-game">${v.note && v.phase === 'talk' && html`<p class="spion-note">${v.note}</p>`}<div class="spion-top">${top}</div>
     ${v.canGuess && html`<div class="spion-options" role="group" aria-label="Welches Wort war es?">${v.options.map((w, i) => html`<button type="button" class="btn quiet" data-w="${i}">${w}</button>`)}</div>`}
-    <div id="board"></div></div>`);
+    <div class="spion-seats" id="board"></div></div>`);
 
-  const cover = $('#cover', el);
-  if (cover) cover.onclick = () => {
-    covered = !covered;
-    const card = $('.spion-card', el);
-    card.classList.remove('spion-flip');
-    card.classList.toggle('spion-covered', covered);
-    $('.spion-back', el).setAttribute('aria-hidden', String(!covered));
-    $('.spion-front', el).setAttribute('aria-hidden', String(covered));
-    cover.setAttribute('aria-pressed', String(covered));
-    cover.textContent = covered ? 'Karte aufdecken' : 'Karte zudecken';
+  const file = $('#file', el), side = $('#side', el), board = $('#board', el), choose = $('.spion-options', el);
+  const paint = () => {
+    file.classList.toggle('spion-open', open);
+    file.setAttribute('aria-expanded', String(open));
+    $('.spion-cover', file).setAttribute('aria-hidden', String(open));
+    $('.spion-page', file).setAttribute('aria-hidden', String(!open));
   };
-  const go = $('#ready', el), skip = $('#skip', el), choose = $('.spion-options', el);
-  if (go) go.onclick = () => send({ a: 'ready', r: v.round });
-  if (skip) skip.onclick = () => send({ a: 'skip', r: v.round });
+  if (file) {
+    paint();
+    file.onclick = () => { open = !open; if (open) sound.flip(); else sound.shut(); paint(); };
+  }
+  let last = v;
+  if (side) side.onclick = e => {
+    const k = e.target.closest('button')?.dataset.k;
+    if (k === 'ready') send({ a: 'ready', r: last.round });
+    if (k === 'skip') send({ a: 'skip', r: last.round });
+    if (k === 'pass') send({ a: 'pass', r: last.round, p: last.nowId });
+  };
   if (choose) choose.onclick = e => { const b = e.target.closest('[data-w]'); if (b) send({ a: 'guess', g: v.options[b.dataset.w] }); };
-  const board = $('#board', el);
-  board.onclick = e => { const b = e.target.closest('[data-p]'); if (b) send({ a: 'vote', p: b.dataset.p }); };
-
-  let shown = '';
-  return {
-    update(v) {
-      const status = {
-        talk: `Redet miteinander! ${v.starter} fängt an.`,
-        vote: `Wer ist ${v.spyCount > 1 ? 'ein' : 'der'} Spion? (${v.voted}/${v.of} Stimmen)`,
-        guess: v.canGuess ? 'Erwischt! Tippe das richtige Wort an und rette dich' : `${v.spy} ist enttarnt. Jetzt wird geraten.`,
-        reveal: 'So habt ihr abgestimmt',
-      }[v.phase];
-      const canVote = v.phase === 'vote' && v.role !== 'watch';
-      if (go) {
-        go.disabled = v.ready;
-        go.textContent = `${v.ready ? 'Warte auf die anderen' : 'Bereit zum Abstimmen'} (${v.count}/${v.need})`;
-      }
-      const seat = p => html`<div data-seat="${p.id}" class="spion-seat ${p.starts ? 'spion-turn' : ''} ${p.spy ? 'spion-caught' : ''} ${p.gone ? 'spion-gone' : ''}">
-        <div class="spion-bubbles">${p.said && html`<p>${p.said}</p>`}</div>
-        ${avatar(ui, p.id)}
-        <h3>${p.name}${p.me ? ' (du)' : ''}</h3>
-        ${p.starts && html`<span class="spion-badge">fängt an</span>`}
-        ${p.spy && html`<span class="spion-badge spion-red">Spion</span>`}
-        ${v.phase === 'vote' && p.done && html`<span class="spion-badge spion-ok">hat gewählt</span>`}
-        ${p.byIds && p.byIds.length > 0 && html`<div class="spion-votes" aria-label="Verdächtigt von ${p.by.join(', ')}">${p.byIds.map((from, i) => html`<span style="animation-delay:${0.4 + i * 0.35}s">${avatar(ui, from)}<small>${p.by[i]}</small></span>`)}</div>
-          <b class="spion-num">${p.byIds.length} ${p.byIds.length === 1 ? 'Stimme' : 'Stimmen'}</b>`}
-        ${canVote && !p.me && html`<button type="button" class="btn quiet" data-p="${p.id}" aria-pressed="${String(p.my)}">${p.my ? 'Dein Verdacht' : 'Verdächtigen'}</button>`}</div>`;
-      const half = Math.ceil(v.people.length / 2);
-      const markup = html`<div class="spion-room">
-        <div class="spion-seats">${v.people.slice(0, half).map(seat)}</div>
-        <div class="spion-table"><h2 role="status">${status}</h2></div>
-        <div class="spion-seats">${v.people.slice(half).map(seat)}</div></div>`;
-      if (markup.s === shown) return;
-      shown = markup.s;
-      const focus = board.contains(document.activeElement) && document.activeElement.dataset.p;
-      put(board, markup);
-      if (focus) board.querySelector(`[data-p="${focus}"]`)?.focus({ preventScroll: true });
-    },
+  board.onclick = e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.p) send({ a: 'vote', p: b.dataset.p });
+    if (b?.dataset.s) {
+      if (!suspects.delete(b.dataset.s)) suspects.add(b.dataset.s);
+      sound.click();
+      draw();
+    }
   };
+
+  const shown = new Map();
+  // Nur neu schreiben, was sich geändert hat, und den Fokus behalten
+  const fill = (box, markup) => {
+    if (!box || shown.get(box) === markup.s) return;
+    shown.set(box, markup.s);
+    const focus = box.contains(document.activeElement) && document.activeElement.dataset.k;
+    put(box, markup);
+    if (focus) box.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
+  };
+  const draw = () => {
+    const v = last, inside = v.role !== 'watch', mine = v.people.some(p => p.me && p.turn);
+    const [title, line] = {
+      talk: mine ? ['Du bist dran!', 'Gib über Discord einen Hinweis zum Wort, aber verrate nicht zu viel.']
+        : v.now ? [`${v.now} ist dran`, 'Hört auf den Hinweis. Ihr redet über Discord.']
+          : ['Freie Diskussion', 'Alle Hinweise sind raus. Wer klang verdächtig?'],
+      vote: [`Wer ist ${v.spyCount > 1 ? 'ein' : 'der'} Spion?`, `${v.voted} von ${v.of} haben abgestimmt.`],
+      guess: v.canGuess ? ['Erwischt!', 'Tippe das richtige Wort an und rette dich.'] : [`${v.spy} ist enttarnt`, 'Jetzt wird das Wort geraten.'],
+      reveal: ['', ''],
+    }[v.phase];
+    fill(side, html`<h2 role="status">${title}</h2><p>${inside || v.phase !== 'talk' ? line : v.watch ? 'Du schaust zu. Das Wort siehst du bei der Auflösung.' : 'In der nächsten Runde bist du dabei.'}</p>
+      ${v.phase === 'talk' && inside && html`<div class="row">
+        ${mine && html`<button type="button" class="btn" data-k="pass">Hinweis gegeben</button>`}
+        <button type="button" class="btn ${mine ? 'quiet' : ''}" data-k="ready" ${v.ready ? 'disabled' : ''}>${v.ready ? 'Du bist bereit' : 'Bereit zum Abstimmen'} (${v.count}/${v.need})</button>
+        ${v.host && !mine && v.now && html`<button type="button" class="btn quiet" data-k="pass">Nächster</button>`}
+        ${v.host && html`<button type="button" class="btn quiet" data-k="skip">Sofort abstimmen</button>`}</div>`}`);
+    const canVote = v.phase === 'vote' && inside, canMark = inside && v.phase !== 'reveal';
+    fill(board, html`${v.people.map(p => {
+      const sus = suspects.has(p.id);
+      const tags = [p.turn && ['dran', 'spion-now'], p.ready && ['bereit', 'spion-ok'], p.spy && ['Spion', 'spion-red'], v.phase === 'vote' && p.done && ['hat gewählt', 'spion-ok']].filter(Boolean);
+      return html`<div data-seat="${p.id}" class="spion-seat ${p.turn ? 'spion-turn' : ''} ${p.spy ? 'spion-caught' : ''} ${p.gone ? 'spion-gone' : ''} ${sus && !p.me ? 'spion-sus' : ''}">
+        ${avatar(ui, p.id)}
+        <div class="spion-who"><b>${p.name}${p.me ? ' (du)' : ''}</b>
+          <p>${tags.map(([t, c]) => html`<span class="spion-badge ${c}">${t}</span>`)}${p.said && html`<q>${p.said}</q>`}
+            ${p.byIds && html`<strong>${p.byIds.length} ${p.byIds.length === 1 ? 'Stimme' : 'Stimmen'}</strong>`}</p></div>
+        ${canMark && !p.me && html`<button type="button" class="spion-eye" data-k="s${p.id}" data-s="${p.id}" aria-pressed="${String(sus)}" aria-label="${p.name} verdächtig" title="${sus ? 'Verdacht zurücknehmen' : 'Verdächtig? Siehst nur du.'}">${FLAG}</button>`}
+        ${p.byIds && p.byIds.length > 0 && html`<div class="spion-votes" aria-label="Verdächtigt von ${p.by.join(', ')}">${p.byIds.map((from, i) => html`<span style="animation-delay:${0.4 + i * 0.35}s" title="${p.by[i]}">${avatar(ui, from)}</span>`)}</div>`}
+        ${canVote && !p.me && html`<button type="button" class="btn quiet spion-vote" data-k="v${p.id}" data-p="${p.id}" aria-pressed="${String(p.my)}">${p.my ? 'Deine Stimme' : 'Abstimmen'}</button>`}</div>`;
+    })}`);
+  };
+  return { update(v) { last = v; draw(); } };
 }
 
 export default {
@@ -262,5 +281,8 @@ export default {
     { key: 'spies', label: 'Spione', options: [[1, 'Einer'], [2, `Zwei (ab ${TWO_FROM})`]], def: 1 },
     { key: 'words', label: 'Eigene Wörter (mit Komma, Paare wie Cola/Pepsi)', text: true, secret: true, def: '' },
   ],
+  fit: true,
+  hurry: v => v.phase === 'talk' || v.phase === 'vote',
+  marks: v => Object.fromEntries(v.people.map(p => [p.id, p.spy ? ['Spion', 'spy'] : p.ready ? ['bereit', p.turn ? 'got turn' : 'got'] : p.turn ? ['dran', 'turn'] : v.phase === 'vote' && p.done ? ['gewählt', 'got'] : null])),
   create, mount,
 };
