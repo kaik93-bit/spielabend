@@ -4,28 +4,47 @@
 .stadt-chiplist li{background:var(--glass);border-radius:99px;padding:5px 16px;font-weight:600;overflow-wrap:anywhere}
 
 /* Auslosen */
-.stadt-draw,.stadt-watch{flex:1;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
-.stadt-reel{--h:150px;height:var(--h);width:180px;overflow:hidden;border-radius:32px;background:linear-gradient(#0008,transparent 30% 70%,#0008),var(--blue);color:#fff;box-shadow:0 0 0 7px var(--raise-2),0 30px 60px -20px #000}
+.stadt-draw{flex:1;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center}
+.stadt-reel{--h:128px;height:var(--h);width:150px;overflow:hidden;border-radius:32px;background:linear-gradient(#0008,transparent 30% 70%,#0008),var(--blue);color:#fff;box-shadow:0 0 0 7px var(--raise-2),0 30px 60px -20px #000}
 .stadt-reel div{transform:translateY(calc(-17 * var(--h)));animation:stadt-roll 2.3s cubic-bezier(.12,.6,.18,1) backwards}
-.stadt-reel span{display:grid;place-items:center;height:var(--h);font:800 110px/1 var(--display)}
+.stadt-reel span{display:grid;place-items:center;height:var(--h);font:800 94px/1 var(--display)}
 @keyframes stadt-roll{from{transform:translateY(0)}}
 .stadt-result{font-size:22px;animation:stadt-in .2s 2.3s backwards}.stadt-result b{font:800 30px var(--display)}
 @keyframes stadt-in{from{opacity:0}}
 
-/* Schreiben */
-.stadt-write{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px;flex:1}
-.stadt-letter{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--blue) 78%,#fff),var(--blue) 70%);color:#fff;border-radius:var(--r-l);box-shadow:inset 0 1px 0 #ffffff40;display:grid;place-items:center;font:800 clamp(90px,17vw,230px)/1 var(--display);min-height:120px;aspect-ratio:1;align-self:start}
-.stadt-watch .stadt-letter{padding:0 48px;font-size:120px}
-.stadt-form{display:grid;gap:12px;align-content:center}.stadt-form .btn{justify-self:start}
-.stadt-form label{overflow-wrap:anywhere}.stadt-form input{font-size:16px}
-.stadt-form input.stadt-bad{border-color:var(--rose);background:color-mix(in srgb,var(--red) 26%,var(--field))}
+/* Kopf aller Phasen: kleiner Buchstabe, Titel, eine Zeile Text */
+.stadt-head{flex:none;display:flex;align-items:center;gap:14px}.stadt-head>div{flex:1}
+.stadt-head h2{font-size:27px;overflow-wrap:anywhere}.stadt-head p{color:var(--dim);line-height:1.35}
+.stadt-letter{flex:none;width:60px;height:60px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(color-mix(in srgb,var(--blue) 78%,#fff),var(--blue) 70%);color:#fff;box-shadow:inset 0 1px 0 #ffffff59,0 8px 20px -10px var(--blue);font:800 38px/1 var(--display)}
+
+/* Schreiben: Karten teilen sich die Höhe */
+.stadt-write,.stadt-review{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.stadt-cards{--min:84px;flex:1 1 0;min-height:calc(var(--rows)*(var(--min) + 12px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(var(--min),170px));align-content:center;gap:12px}
+.stadt-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:10px;padding:10px 20px;border-radius:20px;background:var(--raise);box-shadow:inset 0 0 0 1.500px transparent;transition:box-shadow .2s,background .2s}
+.stadt-card b{font:800 21px/1.15 var(--display);overflow-wrap:anywhere}
+.stadt-card input{grid-column:1/-1;margin:0;height:50px;font-size:18px}
+.stadt-card:focus-within{box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--lamp) 60%,transparent)}
+.stadt-state{display:flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;background:var(--glass);color:var(--dim);font-size:13px;font-weight:600;white-space:nowrap}
+.stadt-state svg{width:15px;fill:none;stroke:currentColor;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}.stadt-state i{font-style:normal}
+[data-s=ok]{background:color-mix(in srgb,var(--green) 26%,var(--raise))}[data-s=ok] .stadt-state{background:var(--green);color:#fff}
+[data-s=bad] .stadt-state{background:var(--red);color:#fff}[data-s=bad] input{border-color:var(--rose)}
+.stadt-stop{flex:none;align-self:center;display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,520px);min-height:66px;padding:6px 26px;border:0;border-radius:22px;background:linear-gradient(#f4574b,#c9281f);color:#fff;box-shadow:inset 0 1px 0 #ffffff80,0 0 34px -4px #f0483e;transition:transform .16s;animation:stadt-beat 1.1s infinite}
+.stadt-stop svg{width:30px;fill:#fff3;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.stadt-stop b{font:800 27px/1 var(--display)}.stadt-stop small{font-weight:600}
+.stadt-stop:active:not(:disabled){transform:scale(.96)}
+.stadt-stop:disabled{background:var(--glass);color:var(--dim);box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--red) 65%,transparent);animation:none}
+@keyframes stadt-beat{50%{box-shadow:inset 0 1px 0 #ffffff80,0 0 54px 4px #f0483e}}
+/* Countdown nach Stopp: liegt über dem Blatt, lässt aber Klicks durch */
+.room main:has(.stadt-count-over){position:relative}
+.stadt-count-over{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 4px var(--sofa),inset 0 0 90px #f0483e80}
+.stadt-count-over p{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:92%;padding:8px 24px;border-radius:99px;background:#c9281f;color:#fff;font:800 22px/1.2 var(--display);text-align:center;box-shadow:0 10px 30px -8px #000;animation:stadt-in .15s}
+.stadt-count-over strong{font:800 min(46vh,300px)/1 var(--display);color:#fff;text-shadow:0 0 50px #f0483e,0 6px 30px #000;opacity:.16;animation:stadt-num .9s ease-out}
+@keyframes stadt-num{0%{transform:scale(1.5);opacity:0}18%{transform:none;opacity:.95}45%{opacity:.8}100%{opacity:.16}}
 
 /* Auswertung */
-.stadt-review{display:grid;gap:14px}
-.stadt-tag{display:inline-block;background:var(--blue);color:#fff;border-radius:12px;padding:0 14px}
+.stadt-scroll{flex:1 1 0;min-height:0;overflow:auto;align-content:start;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent}
+.stadt-foot{flex:none}
 .stadt-path{display:flex;gap:6px;margin:0;padding:0;list-style:none}
 .stadt-path li{flex:1;height:6px;border-radius:99px;background:var(--glass-2)}.stadt-path .stadt-done{background:var(--edge)}.stadt-path .stadt-now{background:var(--lamp)}
-.stadt-cat{font-size:clamp(28px,5vw,44px);overflow-wrap:anywhere}.stadt-cat span:first-child{font-size:.6em;color:var(--dim)}
 .stadt-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;animation:stadt-in .25s}
 .stadt-ans{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--raise);border-radius:20px;padding:12px 14px}
 .stadt-word{overflow-wrap:anywhere}.stadt-word small,.stadt-word b{display:block;line-height:1.25}.stadt-word small{color:var(--dim)}.stadt-word b{font-size:19px}
@@ -47,7 +66,16 @@
 .stadt-board em{font-style:normal;font-weight:800;color:var(--mint)}
 .stadt-board strong{font:800 22px var(--display);min-width:44px;text-align:right}
 
-@media(max-width:700px){
-  .stadt-write{grid-template-columns:minmax(0,1fr);gap:16px}.stadt-write .stadt-letter{font-size:84px;aspect-ratio:auto}
+@media(max-height:720px){.stadt-write{gap:9px}.stadt-cards{--min:72px;gap:8px;min-height:calc(var(--rows)*(var(--min) + 8px))}.stadt-card{padding-block:4px;gap:4px}.stadt-card input{height:42px}.stadt-stop{min-height:56px}}
+@media(max-width:900px){
+  .stadt-write,.stadt-review{gap:8px}.stadt-head{gap:10px}.stadt-head h2{font-size:21px}.stadt-head p{font-size:14px}
+  .stadt-letter{width:46px;height:46px;border-radius:14px;font-size:29px}
+  .stadt-cards{--min:66px;gap:6px;min-height:calc(var(--rows)*(var(--min) + 6px));grid-template-rows:repeat(var(--rows),minmax(var(--min),130px))}
 }
-@media(min-width:1000px){.stadt-form{grid-template-columns:repeat(2,minmax(0,1fr))}.stadt-form p{grid-column:1/-1}}
+@media(max-width:600px){
+  .stadt-card{padding:4px 9px;gap:3px 5px;border-radius:16px}.stadt-card b{font-size:16px}.stadt-card input{height:40px;font-size:16px;padding:0 11px}
+  .stadt-state{padding:1px 7px;font-size:12px}[data-s=ok] .stadt-state{padding:3px}.stadt-state i,[data-s=""] .stadt-state{display:none}.stadt-card b{hyphens:auto}
+  .stadt-stop{min-height:54px;border-radius:18px}.stadt-stop b{font-size:22px}
+  .stadt-foot .btn.big{min-height:50px;flex:1;padding:6px 16px;font-size:17px}
+  .stadt-count-over p{font-size:18px;white-space:nowrap}
+}

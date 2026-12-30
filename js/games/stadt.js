@@ -1,4 +1,5 @@
 import { html, put, $, shuffle, pick, text, norm } from '../util.js';
+import { sound } from '../sauger/ton.js';
 
 const LETTERS = [...'ABDEFGHIJKLMNOPRSTUVWZ'];
 const HARD = ['Q', 'X', 'Y'];
@@ -50,6 +51,7 @@ function create(ctx, s) {
   const sheet = pid => { if (!answers.has(pid)) answers.set(pid, cats.map(() => '')); return answers.get(pid); };
   const get = (pid, i) => answers.get(pid)?.[i] ?? '';
   const fits = (pid, i) => norm(get(pid, i)).length > 1 && first(get(pid, i)) === letter;
+  const filled = pid => cats.filter((_, i) => fits(pid, i)).length;
   const doubts = (pid, i) => {
     const on = ctx.online();
     const votes = [...vetos.get(i + '|' + pid) ?? []].filter(id => on.includes(id)).length;
@@ -88,7 +90,11 @@ function create(ctx, s) {
       if (!ctx.online().includes(pid)) return;
       if (phase === 'write') {
         if (m.r !== round) return;
-        if (m.a === 'ans' && Number.isInteger(m.i) && m.i >= 0 && m.i < cats.length) sheet(pid)[m.i] = text(m.v, 40);
+        if (m.a === 'ans' && Number.isInteger(m.i) && m.i >= 0 && m.i < cats.length) {
+          const before = filled(pid);
+          sheet(pid)[m.i] = text(m.v, 40);
+          if (filled(pid) !== before) ctx.update(); // die anderen sehen nur die Anzahl
+        }
         if (m.a === 'stop' && !stopper && cats.every((_, i) => fits(pid, i))) {
           stopper = pid;
           ctx.phase(Math.max(1, Math.min(6000, ctx.left())), review);
@@ -119,9 +125,9 @@ function create(ctx, s) {
       const v = { key: phase[0] + round + (phase === 'review' ? '-' + at : '') + (watch ? 'z' : ''), phase, at, round, rounds: s.rounds, letter, cats, watch };
       // table bleibt beim Auslosen leer, damit Testspieler nicht stolpern
       if (phase === 'draw') return { ...v, table: [], ready: false };
-      if (phase === 'write') return { ...v, mine: cats.map((_, i) => get(pid, i)), stopper: stopper && ctx.name(stopper) };
+      if (phase === 'write') return { ...v, mine: cats.map((_, i) => get(pid, i)), stopper: stopper && ctx.name(stopper), filled: Object.fromEntries(on.map(id => [id, filled(id)])) };
       const state = {
-        ...v, host: pid === ctx.hostId, ready: ready.has(pid), count: on.filter(id => ready.has(id)).length, of: on.length,
+        ...v, host: pid === ctx.hostId, ready: ready.has(pid), fine: on.filter(id => ready.has(id)), count: on.filter(id => ready.has(id)).length, of: on.length,
         // Was noch kommt, bleibt leer und damit auch in der Konsole geheim
         table: cats.map((_, i) => i !== at ? [] : judge(i).map(r => ({
           ...r, name: ctx.name(r.id), text: get(r.id, i), me: r.id === pid,
@@ -151,39 +157,90 @@ function reel(letter) {
   return [...strip, letter];
 }
 
+// Wann rückt die Walze weiter? Gleiche Kurve wie stadt-roll im CSS: cubic-bezier(.12,.6,.18,1), 2,3 s
+function reelTimes() {
+  const out = [];
+  let cell = 0, last = -1;
+  for (let t = 0; t <= 1; t += 0.002) {
+    const u = 1 - t, x = 3 * u * u * t * 0.12 + 3 * u * t * t * 0.18 + t ** 3, y = 3 * u * u * t * 0.6 + 3 * u * t * t + t ** 3;
+    if (Math.floor(y * 17 + 0.5) <= cell) continue;
+    cell = Math.floor(y * 17 + 0.5);
+    if (x * 2300 - last >= 45) out.push(last = x * 2300);
+  }
+  return out;
+}
+const CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>`;
+const badge = l => html`<span class="stadt-letter" aria-label="Buchstabe ${l}">${l}</span>`;
+
 function mount(el, v, send, ui) {
+  const title = { draw: 'Buchstabe', write: 'Schreiben', review: 'Prüfen', board: 'Zwischenstand' }[v.phase];
+  put(ui.hud, html`<p class="hud-who"><small>Runde ${v.round} von ${v.rounds}</small><b>${title}</b></p>
+    ${v.phase === 'review' && html`<ol class="stadt-path" aria-hidden="true">${v.cats.map((c, i) => html`<li class="${i < v.at ? 'stadt-done' : i === v.at ? 'stadt-now' : ''}"></li>`)}</ol>`}`);
   if (v.phase === 'draw') {
-    put(el, html`<div class="stadt-draw"><p>Runde ${v.round} von ${v.rounds}</p><h2>Welcher Buchstabe wird es?</h2>
+    put(el, html`<div class="stadt-draw"><h2>Welcher Buchstabe wird es?</h2>
       <div class="stadt-reel" aria-hidden="true"><div>${reel(v.letter).map(l => html`<span>${l}</span>`)}</div></div>
       <p class="stadt-result" role="status">Es ist das <b>${v.letter}</b>!</p>
       <ul class="stadt-chiplist">${v.cats.map(c => html`<li>${c}</li>`)}</ul></div>`);
+    const play = (ms, fn) => setTimeout(() => { if (el.isConnected) fn(); }, ms);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) play(0, () => sound.land());
+    else { reelTimes().forEach(ms => play(ms, () => sound.reel())); play(2300, () => sound.land()); }
     return { update() {} };
   }
   if (v.phase === 'write') {
-    if (v.watch) {
-      put(el, html`<div class="stadt-watch"><div class="stadt-letter">${v.letter}</div><p>Runde ${v.round} von ${v.rounds}. Du schaust zu.</p>
-        <ul class="stadt-chiplist">${v.cats.map(c => html`<li>${c}</li>`)}</ul><p class="muted" id="info"></p></div>`);
-      return { update(v) { $('#info', el).textContent = v.stopper ? `${v.stopper} hat Stopp gerufen!` : 'Gleich siehst du alle Antworten.'; } };
-    }
-    put(el, html`<div class="stadt-write"><div class="stadt-letter" aria-label="Buchstabe ${v.letter}">${v.letter}</div>
-      <form id="sf" class="stadt-form"><p>Runde ${v.round} von ${v.rounds}. Alles mit <b>${v.letter}</b>!</p>
-        ${v.cats.map((c, i) => html`<label for="a${i}">${c}<input id="a${i}" data-i="${i}" maxlength="40" autocomplete="off" value="${v.mine[i]}"></label>`)}
-        <button class="btn big" id="stop">Stopp!</button><p id="info" class="muted" role="status"></p></form></div>`);
-    const inputs = [...el.querySelectorAll('input')], stop = $('#stop', el), info = $('#info', el);
-    const full = () => inputs.every(i => norm(i.value).length > 1 && first(i.value) === v.letter);
+    const n = v.cats.length;
+    put(el, html`<form id="sf" class="stadt-write" autocomplete="off">
+      <header class="stadt-head">${badge(v.letter)}<div><h2>Alles mit ${v.letter}</h2>${v.watch ? html`<p>Du schaust zu. Links siehst du, wie weit alle sind.</p>` : html`<p id="done"></p>`}</div></header>
+      <div class="stadt-cards" style="--rows:${Math.ceil(n / 2)}">${v.cats.map((c, i) => v.watch ? html`<div class="stadt-card"><b>${c}</b></div>`
+        : html`<label class="stadt-card" for="a${i}"><b>${c}</b><span class="stadt-state"></span><input id="a${i}" data-i="${i}" maxlength="40" placeholder="${v.letter} …" autocomplete="off" enterkeyhint="next" value="${v.mine[i]}"></label>`)}</div>
+      ${!v.watch && html`<button class="stadt-stop" id="stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8Z"/></svg><b>Stopp!</b><small id="info"></small></button>`}
+      </form><div class="stadt-count-over" id="over" hidden><p role="status"></p><strong aria-hidden="true"></strong></div>`);
+    const inputs = [...el.querySelectorAll('input')], stop = $('#stop', el), info = $('#info', el), over = $('#over', el);
+    const fits = i => norm(i.value).length > 1 && first(i.value) === v.letter;
+    const full = () => inputs.every(fits);
+    let called = v.stopper;
     const check = () => {
-      stop.disabled = !full();
-      inputs.forEach(i => i.classList.toggle('stadt-bad', !!i.value.trim() && first(i.value) !== v.letter));
+      if (v.watch) return;
+      const open = inputs.filter(i => !fits(i)).length;
+      inputs.forEach(i => {
+        const wrong = !!i.value.trim() && first(i.value) !== v.letter, ok = fits(i), card = i.parentNode, s = ok ? 'ok' : wrong ? 'bad' : '';
+        if (card.dataset.s === s) return;
+        card.dataset.s = s;
+        put(card.querySelector('.stadt-state'), ok ? html`${CHECK}<i>erledigt</i>` : wrong ? html`nicht mit ${v.letter}` : html`offen`);
+      });
+      $('#done', el).textContent = open ? `${n - open} von ${n} erledigt` : 'Alles erledigt!';
+      stop.disabled = !!called || open > 0;
+      info.textContent = called ? 'Schnell fertig schreiben!' : open ? `Noch ${open} ${open === 1 ? 'Feld' : 'Felder'} offen` : 'Runde beenden';
     };
     el.oninput = e => { send({ a: 'ans', r: v.round, i: +e.target.dataset.i, v: e.target.value }); check(); };
     $('#sf', el).onsubmit = e => {
       e.preventDefault();
-      if (document.activeElement === stop || full()) return send({ a: 'stop', r: v.round });
-      inputs.find(i => !i.value.trim())?.focus();
+      if (v.watch || called) return;
+      if (full()) return send({ a: 'stop', r: v.round });
+      (inputs.slice(inputs.indexOf(document.activeElement) + 1).find(i => !fits(i)) ?? inputs.find(i => !fits(i)))?.focus();
     };
-    if (matchMedia('(pointer:fine)').matches) inputs[0].focus();
-    check();
-    return { update(v) { info.textContent = v.stopper ? `${v.stopper} hat Stopp gerufen! Noch ein paar Sekunden.` : 'Sobald alle Felder passen, kannst du Stopp rufen.'; } };
+    // Letzte Sekunden groß über dem Blatt. Tippen geht darunter weiter.
+    let shown = 0;
+    const count = () => {
+      if (!el.isConnected) return clearInterval(timer);
+      const s = Math.ceil(ui.left() / 1000);
+      if (!called || s === shown) return;
+      shown = s;
+      const old = $('strong', over), num = old.cloneNode();
+      num.textContent = s || '';
+      old.replaceWith(num); // neues Element, damit die Animation neu startet
+    };
+    const timer = setInterval(count, 100);
+    if (!v.watch && matchMedia('(pointer:fine)').matches) inputs.find(i => !fits(i))?.focus();
+    const show = () => {
+      over.hidden = !called;
+      if (called) $('p', over).textContent = `${called} ruft Stopp!`;
+      check();
+      count();
+    };
+    show();
+    return { update(v) {
+      if (v.stopper && !called) { called = v.stopper; sound.buzzer(); show(); }
+    } };
   }
 
   // Auswertung: immer nur eine Kategorie, danach der Zwischenstand
@@ -191,7 +248,7 @@ function mount(el, v, send, ui) {
   const button = v => {
     if (v.watch) return html`<p class="muted">Du schaust zu (${v.count}/${v.of} fertig).</p>`;
     const next = v.phase === 'board' ? 'Weiter' : v.table[v.at].some(r => r.voted) ? 'Fertig gezweifelt' : 'Passt alles';
-    return html`<div class="row"><button type="button" class="btn big" id="ready" data-k="ready" ${v.ready ? 'disabled' : ''}>${v.ready ? `Warte auf die anderen (${v.count}/${v.of})` : `${next} (${v.count}/${v.of})`}</button>
+    return html`<div class="row stadt-foot"><button type="button" class="btn big" id="ready" data-k="ready" ${v.ready ? 'disabled' : ''}>${v.ready ? `Warte auf die anderen (${v.count}/${v.of})` : `${next} (${v.count}/${v.of})`}</button>
       ${v.host && html`<button type="button" class="btn quiet" id="skip" data-k="skip">Für alle weiter</button>`}</div>`;
   };
   const answer = (v, r) => html`<div class="stadt-ans ${r.ok ? '' : 'stadt-no'}">${avatar(ui, r.id)}
@@ -205,18 +262,17 @@ function mount(el, v, send, ui) {
   const draw = () => {
     const v = last;
     const markup = v.phase === 'board'
-      ? html`<div class="stadt-review"><h2>Zwischenstand nach Runde ${v.round} von ${v.rounds}</h2>
-        <section class="stadt-board"><ol>${v.standings.map(p => html`<li class="${p.me ? 'stadt-me' : ''}">${avatar(ui, p.id)}
+      ? html`<div class="stadt-review"><header class="stadt-head"><div><h2>Zwischenstand</h2><p>Nach Runde ${v.round} von ${v.rounds}</p></div></header>
+        <section class="stadt-board stadt-scroll"><ol>${v.standings.map(p => html`<li class="${p.me ? 'stadt-me' : ''}">${avatar(ui, p.id)}
           <span>${p.name}<small>${p.gone ? 'weg' : p.ready ? 'ist fertig' : 'schaut noch'}</small></span><em>+${p.round}</em><strong>${p.total}</strong></li>`)}</ol></section>${button(v)}</div>`
-      : html`<div class="stadt-review"><ol class="stadt-path" aria-hidden="true">${v.cats.map((c, i) => html`<li class="${i < v.at ? 'stadt-done' : i === v.at ? 'stadt-now' : ''}"></li>`)}</ol>
-        <p class="muted">Kategorie ${v.at + 1} von ${v.cats.length}</p>
-        <h2 class="stadt-cat">${v.cats[v.at]} <span>mit</span> <span class="stadt-tag">${v.letter}</span></h2>
-        <p class="muted">Gilt etwas nicht? Zweifle es an. Ein Lob pro Runde hast du auch (+${LOB} Punkte).</p>
-        <div class="stadt-list">${v.table[v.at].map(r => answer(v, r))}</div>${button(v)}</div>`;
+      : html`<div class="stadt-review"><header class="stadt-head">${badge(v.letter)}<div><h2>${v.cats[v.at]}</h2><p>Kategorie ${v.at + 1} von ${v.cats.length}. Gilt etwas nicht? Zweifle es an. Ein Lob pro Runde hast du auch (+${LOB}).</p></div></header>
+        <div class="stadt-list stadt-scroll">${v.table[v.at].map(r => answer(v, r))}</div>${button(v)}</div>`;
     if (markup.s === shown) return;
     shown = markup.s;
     const focus = el.contains(document.activeElement) && document.activeElement.dataset.k;
+    const top = $('.stadt-scroll', el)?.scrollTop ?? 0;
     put(el, markup);
+    $('.stadt-scroll', el).scrollTop = top;
     if (focus) el.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
   };
   el.onclick = e => {
@@ -235,6 +291,7 @@ export default {
   id: 'stadt', name: 'Stadt Land Fluss', group: 'klassiker', color: 1, min: 2,
   desc: 'Ein Buchstabe, viele Kategorien, wenig Zeit.',
   how: '20 Punkte, wenn nur du etwas hast. 10 für eine einmalige Antwort, 5 für doppelte. Danach schaut ihr euch eine Kategorie nach der anderen an: Seltsames könnt ihr gemeinsam anzweifeln, die lustigste bekommt ein Lob.',
+  steps: [['stift', 'Schreiben', 'Ein Buchstabe, viele Kategorien'], ['lupe', 'Prüfen', 'Eine Kategorie nach der anderen'], ['stern', 'Punkten', 'Einmaliges zählt mehr']],
   settings: [
     { key: 'rounds', label: 'Runden', options: [[3, '3'], [5, '5'], [8, '8']], def: 5 },
     { key: 'time', label: 'Zeit pro Runde', options: [[60, '60 Sek.'], [90, '90 Sek.'], [150, '150 Sek.']], def: 90 },
@@ -242,5 +299,9 @@ export default {
     { key: 'cats', label: 'Eigene Kategorien dazu (mit Komma, zusammen höchstens 8)', text: true, def: '' },
     { key: 'hard', label: 'Schwere Buchstaben Q, X, Y', options: [[0, 'Ohne'], [1, 'Mit']], def: 0 },
   ],
+  fit: true,
+  hurry: v => v.phase === 'write',
+  marks: v => Object.fromEntries(v.phase === 'write' ? Object.entries(v.filled).map(([id, n]) => [id, [`${n}/${v.cats.length}`, n === v.cats.length ? 'got' : 'part']])
+    : (v.fine ?? []).map(id => [id, ['fertig', 'got']])),
   create, mount,
 };

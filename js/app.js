@@ -67,10 +67,15 @@ const medal = got => html`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx
 
 // ---- Startseite ----
 const speaker = () => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500Z"/><path d="${sound.on ? 'M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11' : 'm16 9.500 5 5m0-5-5 5'}"/></svg>`;
-// Klicks sind nur auf der Startseite und in ihren Fenstern zu hören, denn nur dort ist der Ton-Knopf
+function muteButton() {
+  const b = $('#mute'), draw = () => { put(b, speaker()); b.setAttribute('aria-pressed', String(sound.on)); b.title = sound.on ? 'Ton aus' : 'Ton an'; };
+  b.onclick = () => { if (sound.toggle()) sound.click(); draw(); };
+  draw();
+}
+// Klicks sind nur dort zu hören, wo auch der Ton-Knopf ist: auf der Startseite und im Raum vor dem Spiel
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button,.thumb');
-  if (b && !b.disabled && b.id !== 'mute' && $('.start') && (!b.matches('.thumb') || e.target.matches('input'))) sound.click(b.matches('.play,#mk-ok'));
+  if (b && !b.disabled && b.id !== 'mute' && !b.matches('.door,.picks .box') && $('.start,.room:not(.ingame)') && (!b.matches('.thumb') || e.target.matches('input'))) sound.click(b.matches('.play,#mk-ok'));
 }, true);
 function home(error) {
   sessionStorage.removeItem('kellerkinder-in');
@@ -103,9 +108,7 @@ function home(error) {
       ${GAMES.map(g => html`<li class="b-${g.id}">${art(g)}<b>${g.name}</b><small>${g.min > 1 ? `Ab ${g.min} Spielern` : 'Auch allein'}</small></li>`)}</ul></section>
     <footer><p>Ohne Anmeldung und ohne Installation. Eure Browser verbinden sich direkt miteinander, dabei sind technisch die IP-Adressen der Mitspieler sichtbar. Spielt also mit Leuten, denen ihr vertraut.</p></footer></div>`);
   tilt($('.games'));
-  const mute = $('#mute'), drawMute = () => { put(mute, speaker()); mute.setAttribute('aria-pressed', String(sound.on)); mute.title = sound.on ? 'Ton aus' : 'Ton an'; };
-  mute.onclick = () => { if (sound.toggle()) sound.click(); drawMute(); };
-  drawMute();
+  muteButton();
   $('#rank').onclick = showRanks;
   if (name) $('#me').onclick = editMe;
   if (code) $('#own').onclick = () => { history.replaceState(null, '', location.pathname); home(); };
@@ -218,22 +221,28 @@ const ui = {
   fig: (id, opts) => { const p = known.get(id); return p ? figure(p.fig, { crown: !!p.crown, ...opts }) : ''; },
   name: id => known.get(id)?.name ?? 'Jemand',
   who: id => known.get(id), // Rohdaten der Figur für 3D-Spiele
+  // Nur bei Spielen mit fit: Platz in der Kopfzeile und unter der Spielerliste
+  get hud() { return $('#hud'); },
+  left: () => ends ? Math.max(0, ends - performance.now()) : 0, // Restzeit der Phase in ms
+  get panel() { return $('#panel'); },
 };
 
 function frame() {
   put(app, html`<div class="room">
-    <header class="bar"><strong>Kellerkinder</strong><div class="row">
+    <header class="bar"><strong>Kellerkinder</strong><div class="hud" id="hudbar"><div id="hud"></div></div><div class="row">
       <button class="btn quiet" id="copy" title="Einladungslink kopieren"><em>Raum </em><b>${state.code}</b> <span>Link kopieren</span></button>
       <button class="btn quiet" id="chatbtn" aria-expanded="false" aria-controls="chat">Chat<i hidden></i></button>
-      <button class="btn quiet" id="rank">Rangliste</button>
-      <button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button></div></header>
+      <button class="btn quiet" id="rank"><span>Rangliste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H3.500C3.500 9 5 10.500 7.500 11M17 5.500h3.500c0 3.500-1.500 5-4 5.500M12 14v4M8 20h8"/></svg></button>
+      <button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button><button type="button" class="mute" id="mute" aria-label="Ton"></button></div></header>
     <aside class="side"><ul id="players" aria-label="Mitspieler"></ul>
       <div class="reacts" role="group" aria-label="Reagieren">${REACTIONS.map(([r, l], i) => html`<button data-r="${i}" aria-label="${l}" title="${l}">${r}</button>`)}</div>
+      <div class="panel" id="panel"></div>
       <section class="chat" id="chat" aria-label="Chat"><div class="chat-top"><b>Chat</b><button type="button" class="kick" id="chatx" aria-label="Chat schließen">×</button></div>
         <ol id="talk" role="log" tabindex="0"></ol>
         <form id="chatf"><input id="chati" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Nachricht schreiben" placeholder="Schreib was"><button class="btn" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 21 3l-7 18-3-7.500Z" fill="currentColor"/></svg></button></form></section></aside>
     <main><div class="watching" id="watching" hidden><span>Du schaust zu</span><button class="btn quiet" id="joinin">Mitspielen</button></div>
       <div class="clock" style="display:none"><i id="clock"></i></div><div id="stage"></div></main></div>`);
+  muteButton();
   $('#copy').onclick = copy;
   $('#rank').onclick = showRanks;
   $('#leave').onclick = e => sure(e.currentTarget, leave);
@@ -298,9 +307,34 @@ async function copy() {
   const url = location.origin + location.pathname + '#' + state.code;
   try { await navigator.clipboard.writeText(url); toast('Link kopiert. Ab damit in den Discord-Chat!'); } catch { toast(url); }
 }
+const rnd = (a, b) => a + Math.random() * (b - a);
+// Emojis steigen über den Bildschirm: eigene vom Knopf aus, fremde vom Mitspieler aus
+function fly(from, emoji) {
+  if (document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  let sky = $('#fly');
+  if (!sky) {
+    sky = document.createElement('div');
+    sky.id = 'fly';
+    sky.setAttribute('aria-hidden', 'true');
+    document.body.append(sky);
+  }
+  const b = from.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.min(b.top + b.height / 2, innerHeight - 30);
+  const many = $('.room.ingame') ? 2 : 7; // im Spiel sparsam, damit nichts verdeckt wird
+  for (let i = 0; i < many && sky.childElementCount < 60; i++) {
+    const p = document.createElement('span'), size = i ? rnd(22, 40) : 58, side = rnd(-14, 14);
+    const dx = (i ? rnd(0.02, 0.62) : 0.24) * innerWidth * (x > innerWidth * 0.6 ? -1 : 1), up = y + 80;
+    p.textContent = emoji;
+    p.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;font-size:${size}px`;
+    sky.append(p);
+    const at = (k, s, o) => ({ transform: `translate(${dx * k ** 0.7 + Math.sin(k * 9 + i) * 16}px,${-up * k}px) rotate(${side * Math.sin(k * 7 + i)}deg) scale(${s})`, opacity: o });
+    p.animate([at(0, 0.3, 0), at(0.08, 1.15, 1), at(0.3, 1, 1), at(0.55, 1, 1), at(0.8, 0.95, 0.8), at(1, 0.8, 0)],
+      { duration: rnd(2400, 3600), delay: i * 70, easing: 'cubic-bezier(.3,.3,.6,1)', fill: 'both' }).onfinish = () => p.remove();
+  }
+}
 function react({ id, r }) {
   const el = rows.get(id)?.el;
   if (!el || !REACTIONS[r]) return;
+  fly(id === state?.you && $(`.reacts [data-r="${r}"]`) || el, REACTIONS[r][0]);
   $('.pop', el)?.remove();
   const pop = document.createElement('span');
   pop.className = 'pop';
@@ -313,7 +347,16 @@ function react({ id, r }) {
 // Je Mitspieler ein Element, das nur bei Änderung neu gezeichnet wird.
 // So überleben Reaktionen und der zweite Klick beim Entfernen.
 const rows = new Map();
+// Spiele mit fit füllen genau ein Fenster: Uhr wandert in die Kopfzeile, Reaktionen über das Spielfeld
+function fitted(on) {
+  const room = $('.room');
+  if (room.classList.contains('fit') === on) return;
+  room.classList.toggle('fit', on);
+  const clock = $('.clock'), reacts = $('.reacts');
+  if (on) { $('#hudbar').append(clock); $('#stage').before(reacts); } else { $('#stage').before(clock); $('#panel').before(reacts); }
+}
 function drawPlayers(s, isHost, playing) {
+  const marks = s.game && GAMES.find(g => g.id === s.game.id)?.marks?.(s.game.view);
   const box = $('#players');
   const list = playing ? [...s.players].sort((a, b) => !!a.watch - !!b.watch || b.score - a.score) : s.players;
   for (const [id, r] of rows) if (!list.some(p => p.id === id)) { r.el.remove(); rows.delete(id); }
@@ -324,10 +367,11 @@ function drawPlayers(s, isHost, playing) {
       put(el, html`<div class="pbody"></div>`);
       rows.set(p.id, r = { el, s: '' });
     }
-    const status = !p.online ? 'getrennt' : p.watch ? 'schaut zu' : playing ? `${p.score} Punkte` : p.id === s.host ? 'Gastgeber' : p.bot ? 'Testspieler' : 'dabei';
-    const markup = html`${figure(p.fig, { crown: !!p.crown })}<div><b title="${p.name}">${p.name}</b><small>${status}${p.wins && !playing ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>
+    const status = !p.online ? 'getrennt' : p.watch ? 'schaut zu' : playing ? `${p.score} ${p.score === 1 ? 'Punkt' : 'Punkte'}` : p.id === s.host ? 'Gastgeber' : p.bot ? 'Testspieler' : 'dabei';
+    const mark = marks?.[p.id];
+    const markup = html`${figure(p.fig, { crown: !!p.crown })}<div><b title="${p.name}">${p.name}</b><small>${status}${p.wins && !playing ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>${mark && html`<span class="mark ${mark[1]}">${mark[0]}</span>`}
       ${isHost && p.id !== s.host && html`<button class="kick" data-kick="${p.id}" aria-label="${p.name} entfernen">×</button>`}`;
-    r.el.className = `player ${p.online ? '' : 'off'} ${p.watch ? 'watch' : ''} ${p.id === s.you ? 'you' : ''}`;
+    r.el.className = `player ${p.online ? '' : 'off'} ${p.watch ? 'watch' : ''} ${p.id === s.you ? 'you' : ''} ${mark?.[1] === 'turn' ? 'turn' : ''}`;
     if (markup.s !== r.s) { r.s = markup.s; put($('.pbody', r.el), markup); }
     if (box.children[i] !== r.el) box.insertBefore(r.el, box.children[i] ?? null);
   });
@@ -344,6 +388,7 @@ function render(s) {
   $('#watching').hidden = !(s.game && me?.watch);
   $('.room').classList.toggle('ingame', !!s.game);
   $('.room main').classList.toggle('play', !!s.game);
+  $('.room').classList.toggle('hushed', !!s.mute);
   drawPlayers(s, isHost, playing);
   const chati = $('#chati');
   if (chati.disabled !== !!s.mute) {
@@ -355,6 +400,7 @@ function render(s) {
   const def = s.game && GAMES.find(g => g.id === s.game.id);
   // Nach einem Update hat mancher Browser noch die alte Seite im Zwischenspeicher
   if (s.game && !def) return failed('Bei dir läuft noch eine ältere Version der Seite. Lade sie neu (Strg + F5), dann klappt es.');
+  fitted(!!def?.fit);
   const k = s.game ? s.game.id + s.game.view.key : s.podium ? 'podium' : 'lobby' + (isHost ? door + (door ? s.picked : '') : s.picked);
   ends = s.game && s.game.total ? performance.now() + s.game.left : 0;
   document.title = (def ? def.name : 'Raum ' + s.code) + ' | Kellerkinder';
@@ -363,6 +409,8 @@ function render(s) {
     key = k;
     const old = $('#stage'), stage = old.cloneNode(false); // räumt alle alten Klick-Funktionen weg
     old.replaceWith(stage);
+    put($('#hud'), '');
+    put($('#panel'), '');
     view = null;
     if (def) view = def.mount(stage, s.game.view, m => link?.act(m), ui);
     else if (s.podium) podium(stage, s, isHost);
@@ -372,6 +420,7 @@ function render(s) {
   }
   view?.update?.(s.game ? s.game.view : s);
 }
+let ticked = 0;
 setInterval(() => {
   const c = $('#clock');
   if (!c) return;
@@ -379,7 +428,10 @@ setInterval(() => {
   c.parentNode.style.display = ends ? '' : 'none';
   c.style.width = Math.min(100, left / total * 100) + '%';
   c.classList.toggle('hot', left < 10000);
-  c.parentNode.dataset.s = Math.ceil(left / 1000);
+  const sec = Math.ceil(left / 1000);
+  c.parentNode.dataset.s = sec;
+  if (sec !== ticked && sec > 0 && sec <= 10 && state?.game && GAMES.find(g => g.id === state.game.id)?.hurry?.(state.game.view)) sound.tick(sec);
+  ticked = sec;
 }, 200);
 
 // ---- Lobby ----
@@ -393,24 +445,64 @@ const lacking = (def, s) => {
   return n > 0 ? `Es ${n === 1 ? 'fehlt noch 1 Mitspieler' : `fehlen noch ${n} Mitspieler`}.` : '';
 };
 
+// Ablauf in drei Schritten: def.steps = [[Symbol, Titel, Text], ...]
+const ICONS = {
+  pinsel: 'M20 4c-5 2-9 6-11 9l3 3c3-2 7-7 8-12ZM8 14c-3 0-3 3-5 5 4 1.500 8 0 7.500-3',
+  stift: 'm4 20 1-5L16 4l4 4L9 19ZM14 6l4 4',
+  rede: 'M4 5h16v11h-9l-5 4v-4H4ZM8 9h8M8 12.500h5',
+  stern: 'm12 3 2.700 5.800 6.300.800-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.600l6.300-.800Z',
+  lupe: 'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13ZM15.500 15.500 20.500 20.500',
+  uhr: 'M12 4a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17ZM12 8v4.500l3 2M9.500 1.500h5',
+  wahl: 'M4 12v8h16v-8M4 12l3-3M20 12l-3-3M8 13V3h8v10M2.500 13h19M10 7.500l1.500 1.500 2.500-3',
+  frage: 'M8 9a4 4 0 1 1 6 3.500c-1.500.800-2 1.500-2 3M12 19.500v.100',
+  blitz: 'M13 2 5 13.500h6L10 22l9-12.500h-6.500Z',
+  flamme: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2.500 1.500-4 2.500-5 .200 2 1 3 2 3.500C10.500 9 10.500 6 12 3Z',
+  sog: 'M12 12a2 2 0 1 1 2 2c-3 0-5-2-5-4.500S11 5 14 5s6.500 2.500 6.500 6.500S17 20 12.500 20 4 16.500 4 12',
+  hoch: 'M12 20V5M5.500 11.500 12 5l6.500 6.500',
+  krone: 'm4 18-1-11 5.500 4L12 4l3.500 7L21 7l-1 11Z',
+};
+const about = def => html`<div><h2>${def.name}</h2><p>${def.how}</p></div>
+  <ol class="steps" aria-label="So läuft es ab">${def.steps.map(([icon, t, d]) => html`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg><div><b>${t}</b><small>${d}</small></div></li>`)}</ol>`;
+// Einstellungen in zwei Spalten; Breites und was allein übrig bliebe, bekommt eine ganze Zeile
+function options(def, s) {
+  const big = f => f.text || f.multi || f.options.length > 4;
+  let open = false;
+  return def.settings.map((f, i, all) => {
+    const wide = big(f) || (!open && (!all[i + 1] || big(all[i + 1])));
+    open = !wide && !open;
+    const cls = wide ? big(f) ? 'opt wide' : 'opt wide line' : 'opt';
+    return f.text
+      ? html`<label class="${cls}" for="s-${f.key}">${f.label}<input id="s-${f.key}" data-key="${f.key}" maxlength="200" autocomplete="off" value="${s.settings[f.key]}"></label>`
+      : html`<fieldset class="${cls}"><legend>${f.label}</legend><div class="seg">${f.options.map(([, l], j) => html`<button type="button" data-key="${f.key}" data-i="${j}">${l}</button>`)}</div></fieldset>`;
+  });
+}
+const lamp = () => html`<svg class="lamp" viewBox="0 0 100 74" aria-hidden="true"><rect x="41" y="0" width="18" height="24" rx="5" fill="#26393d"/><path d="M50 12v18" stroke="#3b5358" stroke-width="7" stroke-linecap="round"/><circle class="bulb" cx="50" cy="60" r="11"/><path d="M50 24c-20 0-33 14-36 34h72c-3-20-16-34-36-34Z" fill="#1c2c30"/><path d="M50 24c-20 0-33 14-36 34h9c3-17 11-29 27-34Z" fill="#fff" opacity=".13"/><path class="rim" d="M13 58h74" stroke-width="4" stroke-linecap="round"/></svg>`;
+let knocked = 0;
 function lobby(el, s, isHost) {
   if (!isHost) return guestLobby(el, s);
   const go = d => { door = d; render(state); $('#stage h2')?.focus(); };
   if (!door) {
     put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>
-      <div class="doors">${DOORS.map(([id, name]) => { const n = inGroup(id).length; return html`<button class="door ${id === 'selfmade' ? 'self' : ''} ${n ? '' : 'locked'}" data-door="${id}" aria-disabled="${String(!n)}">${part('tuer-rahmen', 'frame')}${part(id === 'selfmade' ? 'tuer-gruen' : 'tuer-holz', 'leaf')}
+      <div class="doors"><div class="cellar" aria-hidden="true"><i class="wall"></i><i class="floor"></i></div>${DOORS.map(([id, name]) => { const n = inGroup(id).length; return html`<button class="door ${id === 'selfmade' ? 'self' : ''} ${n ? '' : 'locked'}" data-door="${id}" aria-disabled="${String(!n)}"><i class="glow"></i><i class="pool"></i>${lamp()}${part('tuer-rahmen', 'frame')}${part(id === 'selfmade' ? 'tuer-gruen' : 'tuer-holz', 'leaf')}
         <span class="plate"><b>${name}</b><small>${n ? n === 1 ? '1 Spiel' : `${n} Spiele` : 'Kommt später'}</small></span>${!n && html`${part('kette', 'chains')}${part('schloss', 'chains padlock')}`}</button>`; })}</div></div>`);
     $('#myfig', el).onclick = editMe;
     el.querySelectorAll('.door').forEach(b => {
+      b.onpointerenter = e => {
+        if (e.pointerType !== 'mouse' || performance.now() - knocked < 250 || $('.door.open', el)) return;
+        knocked = performance.now();
+        sound.knock();
+      };
       b.onclick = () => {
         if ($('.door.open', el)) return;
         if (b.classList.contains('locked')) {
           b.classList.remove('rattle');
           void b.offsetWidth; // Rütteln von vorn beginnen
           b.classList.add('rattle');
+          sound.no();
           return toast('Abgeschlossen! Eure eigenen Spiele kommen später.');
         }
         b.classList.add('open');
+        sound.creak();
         setTimeout(() => { if (b.isConnected) go(b.dataset.door); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
       };
     });
@@ -420,17 +512,18 @@ function lobby(el, s, isHost) {
   const head = html`<div class="lobby-head"><button class="btn quiet" id="back">Zu den Türen</button><h2 tabindex="-1">${DOORS.find(d => d[0] === door)[1]}</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>`;
   put(el, html`<div class="lobby">${head}
       <div class="picks">${games.map(g => html`<button class="box b-${g.id}" data-id="${g.id}" aria-pressed="${String(g === def)}">${art(g)}<b>${g.name}</b></button>`)}</div>
-      ${def ? html`<section class="rules"><div><h2>${def.name}</h2><p>${def.how}</p></div>
-      <div>${def.settings.map(f => f.text
-        ? html`<label for="s-${f.key}">${f.label}<input id="s-${f.key}" data-key="${f.key}" maxlength="200" autocomplete="off" value="${s.settings[f.key]}"></label>`
-        : html`<fieldset><legend>${f.label}</legend><div class="seg">${f.options.map(([, l], i) => html`<button type="button" data-key="${f.key}" data-i="${i}">${l}</button>`)}</div></fieldset>`)}</div></section>
-      <div class="go"><button class="btn big" id="go">Spiel starten</button><button class="btn quiet" id="bots"></button><p id="need" role="status"></p></div>` : html`<p>Such dir ein Spiel aus.</p>`}</div>`);
+      ${def ? html`<section class="rules b-${def.id} ${def.settings.length < 2 ? 'single' : ''}"><div class="about">${about(def)}
+        <div class="launch"><button class="play" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500Z"/></svg>Spiel starten</button><div><p id="need" role="status"></p><button class="btn quiet" id="bots"></button></div></div></div>
+      <div class="opts">${options(def, s)}</div></section>` : html`<p>Such dir ein Spiel aus.</p>`}</div>`);
   $('#back', el).onclick = () => go(null);
   $('#myfig', el).onclick = editMe;
   el.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.id) link.act({ room: 'pick', id: b.dataset.id });
+    if (b.dataset.id) {
+      if (b.dataset.id !== state.picked) sound.swish();
+      link.act({ room: 'pick', id: b.dataset.id });
+    }
     if (b.dataset.i) {
       const f = def.settings.find(x => x.key === b.dataset.key), v = f.options[b.dataset.i][0], now = state.settings[f.key];
       if (!f.multi) return link.act({ room: 'set', key: f.key, value: v });
@@ -461,7 +554,7 @@ function guestLobby(el, s) {
   const def = GAMES.find(g => g.id === s.picked) ?? GAMES[0];
   put(el, html`<div class="lobby"><div class="lobby-head"><h2>Der Gastgeber sucht ein Spiel aus</h2><button class="btn quiet" id="myfig">Figur ändern</button><button class="btn quiet" id="watch"></button></div>
     <div class="guest"><div class="box b-${def.id}">${art(def)}<b>${def.name}</b></div>
-      <section class="rules"><div><h2>${def.name}</h2><p>${def.how}</p></div><dl class="facts"></dl></section></div>
+      <section class="rules b-${def.id}"><div class="about">${about(def)}</div><dl class="facts"></dl></section></div>
     <p id="need" role="status"></p></div>`);
   $('#myfig', el).onclick = editMe;
   $('#watch', el).onclick = () => link.act({ me: 'watch', on: !state.players.find(p => p.id === state.you)?.watch });
@@ -479,7 +572,7 @@ function guestLobby(el, s) {
 function podium(el, s, isHost) {
   const { name, list, coop } = s.podium, won = list[0]?.score > 0;
   const place = p => 1 + list.filter(q => q.score > p.score).length; // gleiche Punkte, gleicher Platz
-  const colors = ['--lamp', '--sofa', '--text', '--blue', '--rose'], rnd = (a, b) => a + Math.random() * (b - a);
+  const colors = ['--lamp', '--sofa', '--text', '--blue', '--rose'];
   put(el, html`<div class="end"><p>${name}</p><h2>${!won ? 'Diesmal gewinnt niemand' : list[1]?.score === list[0].score ? 'Gleichstand an der Spitze!' : coop ? `${list[0].name} war am fleißigsten!` : `${list[0].name} gewinnt!`}</h2>
     <div class="podium">${list.slice(0, 3).map((p, i) => html`<div class="step r${i}"><b>${p.name}</b>${figure(p.fig, { crown: !!p.crown, cls: won && !i ? 'hop' : '' })}<div>${place(p)}.<small>${p.score} Punkte</small></div></div>`)}</div>
     ${list.length > 3 && html`<ul class="others">${list.slice(3).map(p => html`<li>${place(p)}. ${p.name}: ${p.score}</li>`)}</ul>`}

@@ -330,6 +330,7 @@ export default {
   coop: true, // alle zusammen: keine Siege und Niederlagen
   desc: 'Erst Krümel, dann Sofas, irgendwann Planeten: Saugt gemeinsam alles weg.',
   how: 'Fahrt über kleine Sachen, um sie einzusaugen. Vom Staub kauft ihr zusammen Verbesserungen, bis auch Häuser und Berge in den Beutel passen. Am Ende jedes Orts wartet ein Boss. Der Spielstand bleibt erhalten, und eure Saugroboter arbeiten weiter, wenn ihr weg seid. Fahren mit WASD, Pfeiltasten oder gedrückter Maus, am Handy mit dem Finger.',
+  steps: [['sog', 'Einsaugen', 'Erst klein, dann riesig'], ['hoch', 'Verbessern', 'Vom gemeinsamen Staub'], ['krone', 'Boss', 'Weiter zum nächsten Ort']],
   settings: [{ key: 'slot', label: 'Spielstand', options: [[1, 'Keller 1'], [2, 'Keller 2'], [3, 'Keller 3']], def: 1 }],
   create, mount,
 };

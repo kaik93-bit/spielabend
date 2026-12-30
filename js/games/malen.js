@@ -1,12 +1,14 @@
 import { html, put, $, shuffle, text, norm, distance } from '../util.js';
 import { DRAW_WORDS } from './woerter.js';
+import { sound } from '../sauger/ton.js';
 
 // Zwei Reihen: oben kräftig, unten hell. Die Stelle in der Liste ist die Farbnummer im Netz.
 const INKS = ['#1b1a24', '#6b6b76', '#b42318', '#e8600c', '#e0a100', '#15803d', '#0d7f8c', '#1f4fbf', '#6d28a8', '#7a4a21',
   '#ffffff', '#c2c3cb', '#f0483e', '#ff9a2e', '#ffdc2e', '#5cc24a', '#33c4c4', '#5bb4f5', '#f27fb6', '#f5c9a0'];
 const INK_NAMES = ['Schwarz', 'Grau', 'Dunkelrot', 'Dunkelorange', 'Gold', 'Dunkelgrün', 'Petrol', 'Dunkelblau', 'Violett', 'Braun',
   'Weiß', 'Hellgrau', 'Rot', 'Orange', 'Gelb', 'Hellgrün', 'Türkis', 'Hellblau', 'Rosa', 'Hautfarbe'];
-const SIZES = [4, 10, 22, 44];
+const SIZES = [5, 14, 36];
+const QUICK = [0, 10, 12, 13, 14, 15, 7, 9]; // Farben direkt in der Leiste, alle anderen im Farbfenster
 const PEN = 0, MARKER = 1, RUBBER = 2;
 const SHAPES = ['line', 'rect', 'oval'];
 const W = 1000, H = 700, TOL = 48;
@@ -401,7 +403,7 @@ function create(ctx, s) {
         can: here && !mine && phase === 'draw' && !guessed.has(pid),
         log: log.filter(l => !l.near || l.id === pid).slice(-40).map(l => ({ id: l.id, name: ctx.name(l.id), g: l.g, ok: l.ok, near: l.near })),
         gains: phase === 'reveal' ? [...[...guessed].map(([id, p]) => gain(id, p, false)), ...(earned ? [gain(drawer, earned, true)] : [])] : null,
-        likes: liked.size, liked: liked.has(pid), canLike: here && !mine && phase !== 'pick' && !liked.has(pid),
+        me: pid, got: [...guessed.keys()], likes: liked.size, liked: liked.has(pid), canLike: here && !mine && phase !== 'pick' && !liked.has(pid),
       };
     },
   };
@@ -423,21 +425,28 @@ const ICON_UNDO = icon(html`<path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/>`);
 const ICON_REDO = icon(html`<path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/>`);
 const ICON_CLEAR = icon(html`<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>`);
 const ICON_THUMB = icon(html`<path d="M7 11v9H3v-9zM7 11l5-8c2 0 3 1.500 2 4l-.500 2H19c2 0 2.500 1.500 2 3l-2 7c-.300 1-1 1.500-2 1.500H7"/>`);
-const PANELS = [['tool', 'Werkzeug'], ['color', 'Farbe'], ['size', 'Strichstärke']];
+const PANELS = [['tool', 'Werkzeug'], ['size', 'Strichstärke']];
 const prefs = { tool: 'pen', c: 0, w: 1, recent: [] }; // bleibt von Bild zu Bild
 
+const ink = (c, label = '') => html`<button type="button" class="malen-ink" data-c="${c}" style="--i:${INKS[c]}" title="${INK_NAMES[c]}" aria-label="${label}${INK_NAMES[c]}"></button>`;
+
+// Eine flache Leiste. Ist sie schmal, klappen Werkzeuge und Stärken nach oben auf.
 function toolbar() {
-  return html`<div class="malen-tools" id="malen-tools" data-open="">
+  return html`<div class="malen-tools" id="malen-tools" data-open="" role="toolbar" aria-label="Malwerkzeuge">
     ${PANELS.map(([p, l]) => html`<button type="button" class="malen-b malen-toggle" data-panel="${p}" aria-label="${l} wählen" aria-expanded="false"></button>`)}
-    <div class="malen-acts">
+    <div class="malen-group malen-kinds" data-p="tool">${TOOLS.map(([id, l, k, svg]) => html`<button type="button" class="malen-b" data-tool="${id}" title="${l} (${k.toUpperCase()})" aria-label="${l}">${svg}</button>`)}</div>
+    <div class="malen-group malen-sizes" data-p="size">${SIZES.map((w, i) => html`<button type="button" class="malen-b" data-w="${i}" title="${['Dünn', 'Mittel', 'Dick'][i]} (${i + 1})" aria-label="Strichstärke ${['dünn', 'mittel', 'dick'][i]}"><i class="malen-dot malen-d${i}"></i></button>`)}</div>
+    <div class="malen-group malen-acts">
       <button type="button" class="malen-b" data-do="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">${ICON_UNDO}</button>
       <button type="button" class="malen-b" data-do="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen">${ICON_REDO}</button>
       <button type="button" class="malen-b" data-do="clear" title="Alles löschen (lässt sich rückgängig machen)" aria-label="Alles löschen">${ICON_CLEAR}</button>
     </div>
-    <div class="malen-panel malen-kinds" data-p="tool">${TOOLS.map(([id, l, k, svg]) => html`<button type="button" class="malen-b" data-tool="${id}" title="${l} (${k.toUpperCase()})" aria-label="${l}">${svg}</button>`)}</div>
-    <div class="malen-panel malen-sizes" data-p="size">${SIZES.map((w, i) => html`<button type="button" class="malen-b" data-w="${i}" title="Strichstärke ${i + 1} (Taste ${i + 1})" aria-label="Strichstärke ${i + 1}"><i class="malen-dot malen-d${i}"></i></button>`)}</div>
-    <div class="malen-panel malen-colors" data-p="color">
-      <div class="malen-inks">${INKS.map((c, i) => html`<button type="button" class="malen-ink" data-c="${i}" style="background:${c}" title="${INK_NAMES[i]}" aria-label="${INK_NAMES[i]}"></button>`)}</div>
+    <div class="malen-group malen-paint">
+      <button type="button" class="malen-b malen-more" data-panel="color" title="Alle Farben" aria-label="Alle Farben zeigen" aria-expanded="false"></button>
+      <div class="malen-quick">${QUICK.map(c => ink(c))}</div>
+    </div>
+    <div class="malen-colors" data-p="color">
+      <div class="malen-inks">${INKS.map((c, i) => ink(i))}</div>
       <div class="malen-recent" id="malen-recent" aria-label="Zuletzt benutzte Farben"></div>
     </div>
   </div>`;
@@ -445,29 +454,29 @@ function toolbar() {
 
 function mount(el, v, send, ui) {
   const fig = id => ui?.fig?.(id, { cls: 'malen-fig' });
+  put(ui.hud, html`<p id="malen-who" class="hud-who"></p><div id="malen-word" class="malen-word"></div>`);
+  const who = v => html`<small>Runde ${v.round} von ${v.rounds}</small><b>${v.mine ? 'Du malst' : `${v.drawer} malt`}</b>`;
   if (v.phase === 'pick') {
+    put($('#malen-who'), who(v));
+    put(ui.panel, html`<div class="malen-chat"><div class="malen-log"><p class="muted">${v.mine ? 'Hier siehst du gleich, was die anderen tippen.' : 'Hier rätst du gleich mit.'}</p></div></div>`);
     put(el, v.mine
       ? html`<div class="center"><h2>Was willst du malen?</h2><div class="row">${v.choices.map((w, i) => html`<button class="btn big malen-word-btn" data-i="${i}">${w}</button>`)}</div></div>`
       : html`<div class="center">${v.drawerId && fig(v.drawerId)}<h2>${v.drawer} sucht sich ein Wort aus</h2><p>Gleich geht es los.</p></div>`);
     el.onclick = e => { const b = e.target.closest('[data-i]'); if (b) send({ a: 'pick', i: +b.dataset.i }); };
     return {};
   }
-  put(el, html`
-    <div class="malen-top"><p id="malen-who" class="malen-who"></p><div id="malen-word" class="malen-word"></div></div>
-    <div class="malen-grid">
-      <div class="malen-main">
-        <div class="malen-easel"><div class="malen-sheet">
-          <canvas id="malen-cv" width="${W}" height="${H}" aria-label="Zeichenfläche"></canvas>
-          ${v.mine && html`<canvas id="malen-over" class="malen-over" width="${W}" height="${H}" aria-hidden="true"></canvas><i id="malen-cursor" class="malen-cursor" hidden></i>`}
-          <div id="malen-gains" class="malen-gains" hidden></div>
-        </div></div>
-        ${v.mine ? html`${toolbar()}<p id="malen-likes" class="malen-likes" aria-live="polite"></p>`
-          : html`<div class="malen-likebar"><button type="button" id="malen-like" class="btn quiet">${ICON_THUMB} Daumen hoch</button><p id="malen-likes" class="malen-likes" aria-live="polite"></p></div>`}
-      </div>
-      <div class="malen-chat">
-        ${!v.mine && html`<form id="malen-form" class="malen-form"><input id="malen-guess" maxlength="60" autocomplete="off" placeholder="Dein Tipp" aria-label="Dein Tipp"><button class="btn">Raten</button></form>`}
-        <div id="malen-log" class="malen-log" role="log" aria-live="polite"></div>
-      </div>
+  put(el, html`<div class="malen-main">
+      <div class="malen-easel"><div class="malen-sheet">
+        <canvas id="malen-cv" width="${W}" height="${H}" aria-label="Zeichenfläche"></canvas>
+        ${v.mine && html`<canvas id="malen-over" class="malen-over" width="${W}" height="${H}" aria-hidden="true"></canvas><i id="malen-cursor" class="malen-cursor" hidden></i>`}
+        <div id="malen-gains" class="malen-gains" hidden></div>
+      </div></div>
+      <div class="malen-dock">${v.mine ? toolbar()
+        : html`<button type="button" id="malen-like" class="btn quiet">${ICON_THUMB} Daumen hoch</button>`}<p id="malen-likes" class="malen-likes" aria-live="polite"></p></div>
+    </div>`);
+  put(ui.panel, html`<div class="malen-chat">
+      <div id="malen-log" class="malen-log" role="log" aria-live="polite" aria-label="Tipps"></div>
+      ${!v.mine && html`<form id="malen-form" class="malen-form"><input id="malen-guess" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Dein Tipp" aria-label="Dein Tipp"><button class="btn">Raten</button></form>`}
     </div>`);
 
   const cv = $('#malen-cv', el);
@@ -500,7 +509,7 @@ function mount(el, v, send, ui) {
       prefs.recent = [c, ...prefs.recent.filter(x => x !== c)].slice(0, 5);
       recent();
     };
-    const recent = () => put($('#malen-recent', el), html`${prefs.recent.length > 0 && html`<small>Zuletzt</small>`}${prefs.recent.map(c => html`<button type="button" class="malen-ink" data-c="${c}" style="background:${INKS[c]}" title="${INK_NAMES[c]}" aria-label="Zuletzt benutzt: ${INK_NAMES[c]}" aria-pressed="${String(c === prefs.c)}"></button>`)}`);
+    const recent = () => put($('#malen-recent', el), html`${prefs.recent.length > 0 && html`<small>Zuletzt</small>`}${prefs.recent.map(c => ink(c, 'Zuletzt benutzt: '))}`);
 
     // Glättung: Kurven durch die Mitten der Mauspunkte, verschickt wird schon die fertige Linie
     const smooth = p => {
@@ -574,10 +583,10 @@ function mount(el, v, send, ui) {
       tools.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === prefs.tool)));
       tools.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c === prefs.c)));
       tools.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === prefs.w)));
-      const [, label, , svg] = TOOLS.find(t => t[0] === prefs.tool);
-      put($('[data-panel=tool]', el), html`${svg}<small>${label}</small>`);
-      put($('[data-panel=color]', el), html`<i class="malen-swatch" style="background:${INKS[prefs.c]}"></i><small>Farbe</small>`);
-      put($('[data-panel=size]', el), html`<i class="malen-dot malen-d${prefs.w}"></i><small>Stärke</small>`);
+      const [, , , svg] = TOOLS.find(t => t[0] === prefs.tool);
+      put($('[data-panel=tool]', el), svg);
+      put($('[data-panel=color]', el), html`<i class="malen-swatch" style="--i:${INKS[prefs.c]}"></i>`);
+      put($('[data-panel=size]', el), html`<i class="malen-dot malen-d${prefs.w}"></i>`);
     };
     const choose = tool => {
       finish();
@@ -595,6 +604,7 @@ function mount(el, v, send, ui) {
       if (!open) return;
       finish();
       if (what === 'undo' && !sheet.ops.length || what === 'redo' && !sheet.redo.length) return;
+      if (what === 'clear') sound.wipe(); else sound.tool();
       sheet.apply({ k: what, n });
       send({ a: what, n });
       n++;
@@ -663,6 +673,7 @@ function mount(el, v, send, ui) {
         b.setAttribute('aria-expanded', String(!!want));
         return;
       }
+      if (d.tool || d.c || d.w) sound.tool();
       if (d.tool) choose(d.tool);
       if (d.c) { finish(); color(+d.c); }
       if (d.w) { finish(); prefs.w = +d.w; mark(); }
@@ -680,8 +691,9 @@ function mount(el, v, send, ui) {
         return step(k === 'y' || e.shiftKey ? 'redo' : 'undo');
       }
       const tool = TOOLS.find(t => t[2] === k);
-      if (tool) choose(tool[0]);
-      else if (k >= '1' && k <= String(SIZES.length)) { finish(); prefs.w = +k - 1; mark(); }
+      if (e.key === 'Escape') shut();
+      if (tool) { sound.tool(); choose(tool[0]); }
+      else if (k >= '1' && k <= String(SIZES.length)) { sound.tool(); finish(); prefs.w = +k - 1; mark(); }
     };
     addEventListener('keydown', key);
     recent();
@@ -689,40 +701,43 @@ function mount(el, v, send, ui) {
     cursor();
     buttons();
   } else {
-    $('#malen-form', el).onsubmit = e => {
+    $('#malen-form').onsubmit = e => {
       e.preventDefault();
-      const i = $('#malen-guess', el);
+      const i = $('#malen-guess');
       if (i.value.trim()) send({ a: 'guess', g: i.value });
       i.value = '';
       i.focus();
     };
     $('#malen-like', el).onclick = () => send({ a: 'like' });
-    if (!v.watch && matchMedia('(pointer:fine)').matches) $('#malen-guess', el).focus();
+    if (!v.watch && matchMedia('(pointer:fine)').matches) $('#malen-guess').focus();
   }
 
   // Nur neu schreiben, was sich geändert hat, sonst flackert die Liste und Screenreader lesen alles doppelt
   const seen = {};
-  const set = (id, markup) => { if (seen[id] !== markup.s) { seen[id] = markup.s; put($('#' + id, el), markup); return true; } return false; };
+  let hits = null;
+  const set = (id, markup) => { if (seen[id] !== markup.s) { seen[id] = markup.s; put($('#' + id), markup); return true; } return false; };
 
   return {
     update(v) {
       if (open && v.phase !== 'draw') { open = false; finish(); }
       open = v.phase === 'draw';
-      set('malen-who', html`Runde ${v.round} von ${v.rounds}: <b>${v.mine ? 'Du malst' : `${v.drawer} malt`}</b>`);
+      if (hits && v.got.length > hits.length) sound.ping(v.got.some(id => id === v.me && !hits.includes(id)));
+      hits = v.got;
+      set('malen-who', who(v));
       set('malen-word', v.word ? html`<b>${v.word}</b>`
         : html`${v.mask.map(c => c === ' ' ? html`<i class="malen-gap"></i>` : html`<i>${c === '_' ? '' : c}</i>`)}<small>${v.mask.filter(c => c !== ' ').length} Zeichen</small>`);
       const changed = set('malen-log', v.log.length ? html`${v.log.map(l => l.ok
         ? html`<p class="malen-ok">${l.id && fig(l.id)}<span><b>${l.name}</b> hat es erraten!</span></p>`
         : html`<p class="${l.near ? 'malen-near' : ''}">${l.id && fig(l.id)}<span><b>${l.name}</b> ${l.g}${l.near && html`<small>Ganz nah! Nur du siehst das.</small>`}</span></p>`)}`
         : html`<p class="muted">${v.watch ? 'Du schaust zu.' : 'Hier stehen gleich die Tipps.'}</p>`);
-      if (changed) { const log = $('#malen-log', el); log.scrollTop = log.scrollHeight; }
+      if (changed) { const log = $('#malen-log'); log.scrollTop = log.scrollHeight; }
 
       if (v.mine) {
         $('#malen-tools', el).hidden = !open;
-        set('malen-likes', html`${v.likes ? `${v.likes} mal Daumen hoch für dein Bild` : ''}`);
+        set('malen-likes', v.likes ? html`${ICON_THUMB}<b>${v.likes}</b><span class="sr"> mal Daumen hoch</span>` : html``);
       } else {
-        $('#malen-form', el).hidden = !!v.watch;
-        const i = $('#malen-guess', el);
+        $('#malen-form').hidden = !!v.watch;
+        const i = $('#malen-guess');
         i.disabled = !v.can;
         i.placeholder = v.can ? 'Dein Tipp' : v.phase === 'draw' ? 'Erraten!' : 'Vorbei';
         const like = $('#malen-like', el);
@@ -749,6 +764,7 @@ export default {
   id: 'malen', name: 'Montagsmaler', group: 'klassiker', color: 0, min: 2,
   desc: 'Einer malt, alle anderen raten um die Wette.',
   how: 'Wer malt, sucht sich ein Wort aus. Je schneller ihr es erratet, desto mehr Punkte gibt es. Der Maler bekommt 25 Punkte je richtigem Tipp und 5 je Daumen hoch.',
+  steps: [['pinsel', 'Malen', 'Einer malt sein Wort'], ['rede', 'Raten', 'Alle tippen um die Wette'], ['stern', 'Punkten', 'Schnell sein bringt mehr']],
   settings: [
     { key: 'rounds', label: 'Runden', options: [[1, '1'], [2, '2'], [3, '3']], def: 2 },
     { key: 'time', label: 'Zeit zum Malen', options: [[50, '50 Sek.'], [80, '80 Sek.'], [120, '120 Sek.']], def: 80 },
@@ -757,6 +773,9 @@ export default {
     { key: 'words', label: 'Eigene Wörter (mit Komma trennen)', text: true, secret: true, def: '' },
     { key: 'only', label: 'Nur eigene Wörter', options: [[0, 'Nein'], [1, 'Ja']], def: 0 },
   ],
+  fit: true, // passt immer in ein Fenster, ohne Scrollen
+  hurry: v => v.phase === 'draw', // letzte Sekunden ticken
+  marks: v => ({ ...Object.fromEntries((v.got ?? []).map(id => [id, ['erraten', 'got']])), [v.drawerId]: [v.phase === 'pick' ? 'wählt' : 'malt', 'turn'] }),
   // Im Chat könnte jemand das Wort verraten. Tipps haben ihr eigenes Feld.
   mute: v => v.phase !== 'reveal',
   create, mount,

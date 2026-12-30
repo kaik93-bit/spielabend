@@ -1,19 +1,17 @@
 /* Montagsmaler: Staffelei im Hobbykeller. Die Malfarben selbst stehen in js/games/malen.js. */
-.malen-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px}
-.malen-who{color:var(--dim)}.malen-who b{color:var(--text)}
-.malen-word{display:flex;flex-wrap:wrap;align-items:end;gap:5px;font:800 24px/1.2 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
-.malen-word i{font-style:normal;min-width:20px;height:32px;border-bottom:4px solid var(--lamp);text-align:center}
-.malen-word .malen-gap{border:0;min-width:10px}
-.malen-word small{font:600 14px/1.3 system-ui;text-transform:none;color:var(--dim);margin-left:6px}
+.malen-word{display:flex;align-items:end;justify-content:center;gap:4px;font:800 23px/1.2 var(--display);text-transform:uppercase}
+.malen-word>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.malen-word i{font-style:normal;flex:0 1 20px;min-width:7px;height:31px;border-bottom:3px solid var(--lamp);text-align:center}
+.malen-word .malen-gap{border:0;flex-basis:10px;min-width:5px}
+.malen-word small{font:600 13px/1.6 system-ui;text-transform:none;color:var(--dim);margin-left:6px;white-space:nowrap}
 .malen-word-btn{overflow-wrap:anywhere}
 .malen-fig{display:block;flex:none;width:28px;height:auto}
 .center>.malen-fig{width:90px}
 
-.malen-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(212px,24%,320px);gap:12px}
-.malen-main{display:grid;gap:12px;align-content:start}
-/* Leuchtendes Blatt */
-.malen-easel{position:relative;padding:6px;background:var(--raise-2);border-radius:22px;box-shadow:0 20px 50px -20px #000}
-.malen-sheet{position:relative;overflow:hidden;border-radius:17px;background:#fff}
+.malen-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;container-type:inline-size}
+/* Leuchtendes Blatt: so groß, wie Breite und Höhe es zulassen */
+.malen-easel{flex:1 1 0;min-height:0;padding:5px;container-type:size;display:grid;place-items:center}
+.malen-sheet{position:relative;overflow:hidden;width:min(100cqw,100cqh*10/7);aspect-ratio:10/7;border-radius:17px;background:#fff;box-shadow:0 0 0 5px var(--raise-2),0 20px 50px -20px #000}
 .malen-sheet canvas{display:block;width:100%;aspect-ratio:10/7}
 .malen-sheet .malen-over{position:absolute;inset:0;height:100%;pointer-events:none}
 .malen-sheet .malen-mine{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -31,41 +29,51 @@
 .malen-gains li small{grid-column:2}
 .malen-gains li b{grid-column:2}
 
-/* Werkzeuge */
-.malen-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tool tool" "size acts" "color color";gap:10px}
-.malen-toggle{display:none!important}
-.malen-b{min-width:44px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;border-radius:15px;background:var(--glass);transition:background .15s,transform .16s}
-@media(hover:hover){.malen-b:hover:not(:disabled):not([aria-pressed=true]){background:var(--glass-2)}}
-.malen-b:active:not(:disabled){transform:scale(.93)}
-.malen-b svg{width:24px;height:24px}
-.malen-b small{font-size:11px;line-height:1}
-.malen-b:disabled{background:none;color:var(--edge)}
-.malen-b[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
-.malen-kinds{grid-area:tool;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.malen-kinds .malen-b,.malen-sizes .malen-b{min-width:0}
-.malen-sizes{grid-area:size;display:grid;grid-template-columns:repeat(4,minmax(0,56px));gap:4px}
-.malen-acts{grid-area:acts;display:flex;gap:4px}.malen-acts .malen-b{width:48px}
+/* Werkzeuge: eine flache Leiste */
+.malen-dock{flex:none;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px}
+.malen-tools{display:flex;align-items:center;gap:4px;padding:6px;border-radius:20px;background:var(--raise);box-shadow:inset 0 1px 0 var(--hair)}
+.malen-group{display:flex;align-items:center;gap:2px}
+.malen-group+.malen-group{border-left:1px solid var(--edge);padding-left:6px;margin-left:2px}
+.malen-b{width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:13px;background:none;transition:background .15s,transform .16s,box-shadow .16s}
+@media(hover:hover){.malen-b:hover:not(:disabled){box-shadow:0 0 16px -2px color-mix(in srgb,var(--lamp) 70%,transparent),inset 0 0 0 1.500px color-mix(in srgb,var(--lamp) 60%,transparent)}.malen-b:hover:not(:disabled):not([aria-pressed=true],[aria-expanded=true]){background:var(--glass-2)}}
+.malen-b:active:not(:disabled){transform:scale(.92)}
+.malen-b svg{width:22px;height:22px}
+.malen-b:disabled{color:var(--edge)}
+.malen-b:is([aria-pressed=true],[aria-expanded=true]){background:var(--lamp);color:var(--ink)}
+.malen-toggle{display:none}
+.malen-sizes .malen-b{width:36px}
 .malen-dot{display:block;background:currentColor;border-radius:50%}
-.malen-d0{width:4px;height:4px}.malen-d1{width:9px;height:9px}.malen-d2{width:17px;height:17px}.malen-d3{width:26px;height:26px}
-.malen-colors{grid-area:color;display:grid;gap:8px}
-.malen-inks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
-.malen-ink{height:44px;border:0;border-radius:13px;padding:0;box-shadow:inset 0 0 0 1.5px #ffffff40;transition:transform .16s}
-@media(hover:hover){.malen-ink:hover{transform:scale(1.08)}}
-.malen-ink[aria-pressed=true]{outline:3px solid var(--text);outline-offset:-1px;box-shadow:inset 0 0 0 5px var(--panel)}
-.malen-recent{display:flex;align-items:center;gap:4px;min-height:44px}.malen-recent small{color:var(--dim);margin-right:4px}
-.malen-recent .malen-ink{width:44px;flex:0 1 44px}
-.malen-swatch{display:block;width:24px;height:20px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #ffffff80}
-
-.malen-likebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.malen-likebar .btn{display:flex;align-items:center;gap:8px}.malen-likebar svg{width:24px;height:24px}
-.malen-likebar .btn[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
-.malen-likes{color:var(--dim);font-weight:600}.malen-likes:empty{display:none}
+.malen-d0{width:5px;height:5px}.malen-d1{width:11px;height:11px}.malen-d2{width:21px;height:21px}
+.malen-swatch{display:block;width:28px;height:28px;border-radius:9px;background:var(--i);box-shadow:inset 0 0 0 2px #ffffffb3}
+.malen-quick{display:flex;gap:4px;padding:0 4px}
+.malen-ink{width:28px;height:28px;flex:none;border:0;border-radius:9px;padding:0;background:var(--i);box-shadow:inset 0 0 0 1.500px #ffffff40;transition:transform .16s,box-shadow .16s}
+@media(hover:hover){.malen-ink:hover{transform:scale(1.12);box-shadow:inset 0 0 0 1.500px #ffffff80,0 0 14px var(--i)}}
+.malen-ink[aria-pressed=true]{outline:2.500px solid var(--text);outline-offset:1px}
+.malen-colors{display:none;position:absolute;z-index:4;right:0;bottom:calc(100% + 8px);padding:12px;border-radius:20px;background:var(--raise);box-shadow:0 0 0 1px var(--edge),0 20px 50px -10px #000;animation:rise .18s}
+[data-open=color] .malen-colors{display:grid;gap:10px}
+.malen-inks{display:grid;grid-template-columns:repeat(10,36px);gap:6px}.malen-colors .malen-ink{width:36px;height:36px}
+.malen-recent{display:flex;align-items:center;gap:6px}.malen-recent:empty{display:none}.malen-recent small{color:var(--dim);margin-right:4px}
+@container(max-width:930px){.malen-quick .malen-ink:nth-child(n+5){display:none}}
+@container(max-width:830px){.malen-quick{display:none}}
+/* Schmal: Werkzeug und Stärke klappen über die Leiste auf */
+@container(max-width:670px){
+  .malen-tools{width:100%;justify-content:space-between}
+  .malen-b{width:44px;height:44px}.malen-toggle{display:grid}
+  .malen-group:is(.malen-kinds,.malen-sizes){display:none;position:absolute;z-index:4;left:0;bottom:calc(100% + 8px);padding:8px;margin:0;border:0;border-radius:20px;background:var(--raise);box-shadow:0 0 0 1px var(--edge),0 20px 50px -10px #000;animation:rise .18s}
+  [data-open=tool] .malen-kinds{display:grid!important;grid-template-columns:repeat(4,52px);gap:4px}[data-open=size] .malen-sizes{display:flex!important}
+  .malen-kinds .malen-b,.malen-sizes .malen-b{width:52px;height:46px}
+  .malen-acts{gap:6px}
+  .malen-colors{padding:10px}.malen-inks{grid-template-columns:repeat(7,40px);gap:5px}.malen-colors .malen-ink{width:40px;height:40px}
+}
+.malen-dock .btn{display:flex;align-items:center;gap:8px}.malen-dock .btn svg{width:22px}
+.malen-dock .btn[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
+.malen-likes{display:flex;align-items:center;gap:5px;color:var(--dim);font-weight:600;white-space:nowrap}.malen-likes:empty{display:none}.malen-likes svg{width:20px;color:var(--lamp)}
 
 /* Rate-Chat */
-.malen-chat{display:flex;flex-direction:column;gap:10px}
-.malen-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;order:2}
-.malen-form .btn{padding:4px 14px}.malen-form input{padding:0 14px}
-.malen-log{flex:1 1 0;min-height:200px;overflow:auto;display:flex;flex-direction:column;gap:6px;background:var(--field);border-radius:20px;padding:10px;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent;overflow-wrap:anywhere}
+.malen-chat{flex:1;display:flex;flex-direction:column;gap:8px}
+.malen-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.malen-form .btn{min-height:46px;padding:4px 15px}.malen-form input{height:46px;padding:0 14px;font-size:16px}
+.malen-log{flex:1 1 0;min-height:0;font-size:15px;overflow:auto;display:flex;flex-direction:column;gap:6px;background:var(--field);border-radius:20px;padding:10px;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent;overflow-wrap:anywhere}
 .malen-log p:not(.muted){display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--raise);border-radius:14px;line-height:1.3;flex:none}
 .malen-log .muted{color:var(--dim)}
 .malen-log p.malen-ok{background:var(--green);color:#fff;font-weight:600}
@@ -75,20 +83,10 @@
 /* Von anderen Spielen mitbenutzt */
 .inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 
-@media(max-width:740px){
-  .malen-grid{grid-template-columns:minmax(0,1fr);gap:12px}
-  .malen-easel{margin-left:-10px;margin-right:-10px;padding:4px}
-  .malen-form{order:0}
-  .malen-log{flex:none;height:170px;min-height:0}
-  /* Eine Zeile: drei Klappen und drei Aktionen */
-  .malen-tools{display:flex;flex-wrap:wrap;gap:4px}
-  .malen-toggle{display:flex!important;flex:1 1 0}
-  .malen-toggle[aria-expanded=true]{background:var(--lamp);color:var(--ink)}
-  .malen-acts{flex:3 1 0}.malen-acts .malen-b{flex:1;width:auto;min-width:0}
-  .malen-panel{display:none;width:100%}
-  .malen-tools[data-open=tool] .malen-kinds,.malen-tools[data-open=size] .malen-sizes,.malen-tools[data-open=color] .malen-colors{display:grid}
-  .malen-kinds{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .malen-sizes{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .malen-inks{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(max-width:900px){
+  .malen-word{gap:3px;font-size:20px}.malen-word i{height:28px}.malen-word small{display:none}
+  .fit:has(.malen-word) .clock{flex:none;width:40px;padding:0}.fit:has(.malen-word) .clock i,.fit:has(.malen-word) .clock::before{display:none} /* Platz für lange Wörter */
+  .malen-main{gap:6px}
+  .malen-log{border-radius:16px;padding:7px}
+  .malen-gains{padding:6px;font-size:15px}.malen-gains ul{gap:4px;margin-top:4px}.malen-gains li{padding:3px 8px;grid-template-columns:auto auto auto}.malen-gains li .malen-fig{display:none}.malen-gains li :is(b,strong){grid-column:auto}.malen-gains li small{grid-column:1/-1;font-size:12.500px}
 }
-.malen-tools[hidden]{display:none}

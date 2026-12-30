@@ -1,0 +1,53 @@
+/* Gemeinsame Hülle für Spiele mit fit: Kopfzeile mit Uhr, links Spieler und Chat, alles in einem Fenster */
+.hud-who{line-height:1.2;white-space:nowrap;overflow:hidden}.hud-who small{display:block;font-size:13px;color:var(--dim)}.hud-who b{display:block;overflow:hidden;text-overflow:ellipsis}
+/* Ganzer Raum in einem Fenster */
+.room.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-template:auto minmax(0,1fr)/264px minmax(0,1fr);gap:0 14px;padding:0 16px 14px}
+.hud,.panel{display:none}
+.fit .bar{flex-wrap:nowrap;padding:10px 0;gap:18px}.fit .bar strong{font-size:23px}.fit .bar .row{flex:none;flex-wrap:nowrap;gap:6px}
+.fit .bar .btn{min-height:40px;padding:4px 14px;font-size:15px}.fit .bar .mute{display:grid;width:40px;height:40px}.fit :is(#copy span,#rank){display:none}
+.fit .hud{display:flex;align-items:center;gap:16px;flex:1}
+#hud{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:1}
+.fit .clock{margin:0;width:clamp(96px,13vw,190px);padding-right:44px}.fit .clock::before{right:44px}
+body:has(.fit) #toast{bottom:auto;top:62px}
+.fit .clock:has(.hot)::after{color:var(--sofa)}
+.fit .side{padding:0;height:auto;min-height:0;position:static;align-self:stretch;gap:10px}
+.fit #players{flex:0 1 auto;min-height:104px;gap:5px}
+.fit .pbody{min-height:50px;padding:3px 4px 0 10px;gap:9px}.fit .player{border-radius:15px;overflow:hidden}.fit .player .fig{width:32px}
+.fit .player b{font-size:15px}.fit .player small{font-size:13px;white-space:nowrap}
+.fit .player.turn{box-shadow:inset 0 0 0 2px var(--lamp)}
+.fit .kick{min-width:32px;height:40px;font-size:19px}
+.mark{flex:none;margin-right:5px;align-self:center;padding:3px 9px;border-radius:99px;font:700 12.500px/1.35 system-ui,sans-serif;background:var(--green);color:#fff}
+.mark.part{background:var(--glass-2);color:var(--text)}.mark.turn{background:var(--lamp);color:var(--ink)}
+.fit .panel{display:flex;flex:1 1 220px;min-height:170px}.fit .chat{flex:1 1 220px;min-height:170px;max-height:none}
+@media(min-width:900.100px){.fit.hushed .chat,.fit:not(.hushed) .panel{display:none}}
+.fit main{margin:0;min-height:0}
+.fit .reacts{display:flex;justify-content:center;gap:2px;padding:4px 8px 0;border-radius:0;background:none;flex:none}
+.fit .reacts button{width:46px;height:36px;font-size:21px;border-radius:12px}
+.fit .watching{flex:none;padding:4px 8px 4px 18px}.fit .watching .btn{min-height:36px}
+.fit #stage{min-height:0;overflow:auto;padding:6px 14px 12px;gap:0}
+
+@media(max-width:1200px){.fit .bar strong{display:none}}
+/* Handy und Tablet hochkant: Kopf, Spieler, Blatt, Tipps untereinander */
+@media(max-width:900px){
+  .room.fit{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);gap:6px;padding:0 8px max(8px,env(safe-area-inset-bottom))}
+  .fit .bar{flex-wrap:wrap;padding:8px 0 0;gap:6px}.fit .bar .row{width:100%}.fit .bar .btn{padding:4px 11px}
+  .fit .hud{order:2;flex:1 0 100%;gap:10px}#hud{gap:10px}
+  body:has(.fit) #toast{top:134px}
+  .fit .clock{width:auto;flex:0 1 130px}
+  .hud-who b{font-size:15px}.fit:has(.malen-word) .hud-who b{max-width:104px}
+  .fit #players{min-height:0;padding:0;gap:6px;scroll-snap-type:x proximity}
+  .fit .player{width:auto;min-width:112px}.fit .pbody{flex-direction:row;min-height:44px;padding:2px 8px 0;text-align:left;gap:7px}.fit .pbody>div{width:auto;flex:1}.fit .player .fig{width:28px;align-self:end}
+  .fit .kick{position:static;min-width:26px;margin-right:-6px}
+  .room.fit main{grid-row:3;margin:0;border-radius:20px}.fit .panel{grid-row:4;min-height:0}
+  .fit .reacts{position:static;display:flex;justify-content:space-around;box-shadow:none;padding:2px 6px 0}.fit .reacts button{flex:1;height:34px}
+  .fit #stage{padding:2px 6px 6px}
+}
+/* Mit Tippliste: Spielfeld nach Breite, der Rest für die Tipps */
+@media(max-width:900px){.room.fit:has(.panel>*){grid-template-rows:auto auto minmax(0,calc(70vw + 104px)) minmax(112px,1fr)}.fit .panel:empty{display:none}}
+/* Handy quer: Blatt links, Tipps rechts */
+@media(max-width:900px) and (max-height:500px){
+  .room.fit,.room.fit:has(.panel>*){grid-template:auto minmax(0,1fr)/minmax(0,1fr) 216px}
+  .fit .bar{grid-column:1/-1;flex-wrap:nowrap}.fit .bar .row{width:auto}.fit .hud{order:0;flex:1}
+  .fit :is(#players,.reacts){display:none}
+  .room.fit main{grid-row:2;grid-column:1/-1}.fit:has(.panel>*) main{grid-column:1}.fit .panel{grid-row:2;grid-column:2}
+}

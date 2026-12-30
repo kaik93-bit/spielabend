@@ -254,6 +254,7 @@ export default {
   id: 'spion', name: 'Der Spion', group: 'klassiker', color: 3, min: 3,
   desc: 'Alle kennen das Wort, nur einer blufft.',
   how: 'Redet über Discord: Reihum gibt jeder einen Hinweis zum geheimen Wort, dann wird diskutiert. Der Spion kennt nur das Thema. Ist die Zeit um, stimmt ihr hier ab, wer es ist. Bei „Ähnliches Wort“ weiß der Spion selbst nicht, dass er einer ist.',
+  steps: [['rede', 'Hinweise', 'Reihum über Discord'], ['uhr', 'Diskutieren', 'Bis die Zeit um ist'], ['wahl', 'Abstimmen', 'Wer ist der Spion?']],
   settings: [
     { key: 'rounds', label: 'Runden', options: [[3, '3'], [5, '5'], [8, '8']], def: 3 },
     { key: 'talk', label: 'Zeit zum Reden', options: [[1, '1 Min.'], [2, '2 Min.'], [3, '3 Min.'], [5, '5 Min.']], def: 3 },

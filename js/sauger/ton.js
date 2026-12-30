@@ -37,12 +37,61 @@ export const sound = {
     return on;
   },
   wake,
+  // Zweimal leise auf Holz klopfen
+  knock() { for (const [w, v] of [[0, 0.34], [0.12, 0.24]]) { tone(210, 95, 0.075, v, 'sine', w); tone(900, 300, 0.018, v * 0.3, 'triangle', w); } },
+  // Klinke, dann knarrt die Tür: ein ruckelnder, gefilterter Sägezahn
+  creak() {
+    if (!wake()) return;
+    tone(1500, 500, 0.03, 0.2, 'triangle');
+    tone(260, 120, 0.06, 0.25, 'sine', 0.03);
+    const t = ac.currentTime + 0.07, len = 0.62, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth';
+    f.type = 'bandpass';
+    f.Q.value = 7;
+    f.frequency.setValueAtTime(620, t);
+    f.frequency.linearRampToValueAtTime(1350, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    for (let i = 0; i <= 15; i++) {
+      const at = t + len * i / 15;
+      o.frequency.linearRampToValueAtTime(58 + i * 4.5 + Math.random() * 26, at + 0.001);
+      g.gain.linearRampToValueAtTime((i % 2 ? 0.5 : 0.2) * Math.sin(Math.PI * (i + 0.6) / 16.2), at + 0.001);
+    }
+    g.gain.linearRampToValueAtTime(0.0001, t + len + 0.05);
+    o.connect(f).connect(g).connect(out);
+    o.start(t);
+    o.stop(t + len + 0.06);
+  },
+  // Karte wechseln: kurzes Rauschen wie eine gezogene Spielkarte, dann ein weiches Plopp
+  swish() {
+    if (!wake()) return;
+    const len = Math.round(ac.sampleRate * 0.16), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) ** 2;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+    src.buffer = buf;
+    f.type = 'bandpass';
+    f.Q.value = 1.4;
+    f.frequency.setValueAtTime(700, t);
+    f.frequency.exponentialRampToValueAtTime(3200, t + 0.15);
+    g.gain.value = 0.4;
+    src.connect(f).connect(g).connect(out);
+    src.start(t);
+    tone(300, 520, 0.09, 0.2, 'sine', 0.1);
+  },
   // Leiser Klick für Knöpfe; strong für die wichtigen. Beim allerersten Klick muss der Ton erst anlaufen.
   click(strong) {
     if (!on) return;
     const play = () => { if (strong) { tone(330, 350, 0.09, 0.2, 'triangle'); tone(495, 520, 0.14, 0.2, 'triangle', 0.06); } else tone(620, 420, 0.05, 0.16, 'triangle'); };
     if (wake()) play(); else ac?.resume().then(play, () => {});
   },
+  // Montagsmaler: Werkzeug wechseln, Blatt abwischen, Treffer (mine: selbst erraten), letzte Sekunden
+  tool() { tone(880, 1180, 0.05, 0.13, 'triangle'); },
+  wipe() { this.swish(); tone(520, 130, 0.22, 0.16, 'triangle', 0.02); },
+  ping(mine) { (mine ? [784, 1047, 1568] : [1047, 1568]).forEach((f, i) => tone(f, f, 0.3, mine ? 0.26 : 0.18, 'sine', i * 0.08)); },
+  tick(left) { const f = left <= 3 ? 1150 : 820; tone(f, f * 0.8, 0.05, left <= 3 ? 0.26 : 0.15, 'square'); },
+  // Stadt Land Fluss: Walze rastet weiter, Buchstabe steht fest, Stopp
+  reel() { tone(1300, 700, 0.028, 0.16, 'square'); },
+  land() { [523, 784, 1047].forEach((f, i) => tone(f, f, 0.28, 0.24, 'triangle', i * 0.07)); },
+  buzzer() { tone(165, 150, 0.65, 0.42, 'sawtooth'); tone(172, 156, 0.65, 0.3, 'square'); },
   // je größer das Ding, desto tiefer; im Rausch klettert der Ton
   plop(tier, combo) {
     if (performance.now() - lastPlop < 45) return;

@@ -33,9 +33,11 @@ const PLAY = {
 
   stadt(v, mem, age, h) {
     if (v.phase === 'write') {
-      return age > 2500 && mem.once('write')
-        ? v.cats.map((_, i) => ({ a: 'ans', r: v.round, i, v: Math.random() < 0.15 ? '' : v.letter + pick(['abumm', 'ingsda', 'uselfix', 'otteria', 'amalama']) }))
-        : [];
+      // Eine Kategorie nach der anderen, damit man den Fortschritt sieht
+      mem.n ??= 0;
+      mem.pace ??= rand(1800, 4500);
+      if (age < 2000 || mem.n >= v.cats.length || !mem.every('ans', mem.pace)) return [];
+      return [{ a: 'ans', r: v.round, i: mem.n++, v: Math.random() < 0.15 ? '' : v.letter + pick(['abumm', 'ingsda', 'uselfix', 'otteria', 'amalama']) }];
     }
     // Zweifelt mit, wenn der Gastgeber zweifelt. Sonst ließe sich allein nichts überstimmen.
     const boss = h.hostView().table, out = [];

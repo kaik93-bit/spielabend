@@ -160,6 +160,7 @@ export default {
   id: 'quiz', name: 'Blitzquiz', group: 'klassiker', color: 4, min: 2,
   desc: 'Vier Antworten, eine stimmt. Schnell sein lohnt sich.',
   how: 'Alle antworten gleichzeitig. Richtig bringt 50 bis 100 Punkte, je schneller, desto mehr. Serien geben bis zu 40 Extra, die letzte Frage zählt doppelt. Am PC gehen die Tasten 1 bis 4.',
+  steps: [['frage', 'Frage', 'Vier Antworten, eine stimmt'], ['blitz', 'Antworten', 'Alle gleichzeitig'], ['flamme', 'Serie', 'Mehrmals richtig gibt Extra']],
   settings: [
     { key: 'topics', label: 'Themen', multi: true, options: TOPICS, def: TOPICS.map(t => t[0]) },
     { key: 'count', label: 'Fragen', options: [[10, '10'], [15, '15'], [25, '25']], def: 10 },

@@ -37,7 +37,10 @@ Jeder Browser speichert in localStorage unter `kellerkinder-rang` alle bekannten
 - Ranghöchster (für die Krone) = Platz 1 bei `pts`. Bots zählen nie.
 
 ### Spiel-Modul
-`export default { id, name, group:'klassiker'|'selfmade', color, min, desc, how, settings, create(ctx, settings), mount(el, view, send, ui) }`
+`export default { id, name, group:'klassiker'|'selfmade', color, min, desc, how, steps, settings, create(ctx, settings), mount(el, view, send, ui) }`
+
+Freiwillig: `fit: true` (Spiel füllt genau ein Fenster ohne Scrollen, Gestaltung in `css/shell.css`; `ui.hud` und `ui.panel` sind dann Plätze in der Kopfzeile und unter der Spielerliste), `hurry(view)` (letzte 10 Sekunden ticken), `marks(view)` (Abzeichen in der Spielerliste: `{ id: [Text, Klasse] }`).
+- `steps`: genau drei Schritte `[[Symbol, Titel, Text], ...]` für die Spielauswahl, die Symbole stehen in `ICONS` in js/app.js. Farben: `.b-<id>` mit `--c` (Fläche) und `--g` (Licht) in css/style.css.
 - `mount` gibt `{ update(view), event(ev) }` zurück. Neu aufgebaut wird bei geändertem `view.key`.
 - `ui.fig(id, opts)` liefert die Figur eines Mitspielers als html-Raw, `ui.name(id)` seinen Namen. Dafür IDs in die `view` aufnehmen. Robust bleiben, falls `ui` fehlt: `ui?.fig(id)`.
 - Einstellungen: `{ key,label,options:[[wert,text]],def }`, `{ key,label,text:true,def }` oder neu `{ key,label,multi:true,options:[[wert,text]],def:[werte] }` (Mehrfachauswahl, Wert ist ein Array).
