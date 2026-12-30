@@ -1,30 +1,95 @@
-# Spielabend
+# Kellerkinder
 
-Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne eigenen Server.
+Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Installation, ohne eigenen Server.
 
-**So geht's:** Raum öffnen, Link kopieren, in Discord schicken. Wer den Link öffnet, ist dabei (bis zu 12 Spieler).
+**Hier spielen:** https://kaik93-bit.github.io/spielabend/
+
+## So geht's
+
+1. Namen eingeben und deine Figur zusammenstellen.
+2. Raum öffnen, Link kopieren, in Discord schicken.
+3. Wer den Link öffnet, ist dabei (bis zu 12 Leute).
+4. Der Gastgeber wählt das Spiel und startet.
+
+## Die fünf Spiele
 
 | Spiel | Ab | Worum es geht |
 | --- | --- | --- |
-| Montagsmaler | 2 | Einer malt, alle anderen raten |
-| Stadt Land Fluss | 2 | Eigene Kategorien, Antworten gemeinsam anzweifeln |
-| Der Spion | 3 | Alle kennen das Wort, nur einer blufft |
-| Blitzquiz | 2 | Vier Antworten, schnell sein lohnt sich |
+| Montagsmaler | 2 | Einer malt, alle anderen raten um die Wette |
+| Stadt Land Fluss | 2 | Ein Buchstabe, eigene Kategorien, Antworten gemeinsam anzweifeln |
+| Der Spion | 3 | Alle kennen das Wort, nur einer blufft. Geredet wird über Discord |
+| Blitzquiz | 2 | Vier Antworten, eine stimmt, schnell sein lohnt sich |
+| Staubsauger-Simulator | 1 | 3D: zusammen alles einsaugen, vom Krümel bis zum Planeten |
 
-## Allein testen
+Die ersten vier sind die Klassiker, der Staubsauger-Simulator steht hinter der Tür „Selfmade“.
 
-Auf der Startseite „Allein testen“ wählen oder im Raum „Testspieler dazuholen“. Drei Computer-Mitspieler machen dann in jedem Spiel mit. Malt ein Bot, wird dir das Wort eingeblendet, denn er kritzelt nur.
+### Staubsauger-Simulator
 
-## Gut zu wissen
+- Alle fahren gleichzeitig durch dieselbe 3D-Welt und füllen eine gemeinsame Kasse. Davon kauft ihr Verbesserungen.
+- Fünf Orte: Keller, Garten, Stadt, die ganze Welt, Weltall. Am Ende jedes Ortes wartet ein Boss. Raus aus den roten Kreisen!
+- Danach könnt ihr mit einem Urknall neu anfangen und bekommt Goldstaub für dauerhafte Boni.
+- **Steuerung:** WASD, Pfeiltasten oder gedrückte Maus, am Handy mit dem Finger ziehen. Leertaste ist Turbo, E der Magnet (beides erst kaufen).
+- **Spielstand:** Er wird von selbst im Browser des Gastgebers gespeichert, es gibt drei Plätze. Eure Roboter sammeln weiter, wenn ihr weg seid.
+- Mitspieler bekommen eine Kopie. Ist der Gastgeber mal nicht da, kann ein anderer den Raum öffnen und im Reiter „Runde“ die Kopie übernehmen.
+- „Feierabend“ im Reiter „Runde“ beendet das Spiel und zeigt, wer am fleißigsten war.
 
+## Figuren
+
+Jeder baut sich seine Figur aus Farbe, Gesicht, Hut, Oberteil und Extra (zum Beispiel Brille oder Schnurrbart). Wer in der Rangliste bei den Punkten ganz oben steht, darf die Krone tragen.
+
+## Zuschauer und Reaktionen
+
+- Wer mitten im Spiel dazukommt, schaut erst zu. Er kann sofort einsteigen oder bis zur nächsten Runde warten. Beim Staubsauger-Simulator fährt er gleich mit.
+- In der Lobby kann jeder außer dem Gastgeber zwischen Mitspielen und Zuschauen wechseln.
+- Zuschauer bekommen keine Punkte und zählen nicht für Mindestzahl, Podium oder Rangliste.
+- Alle, auch Zuschauer, können mit 😂 🔥 👏 😱 🤔 💀 ❤️ 🤡 reagieren.
+
+## Chat
+
+Für alle ohne Mikro gibt es im Raum einen Chat (am Handy über den Knopf „Chat“). Er geht über den Gastgeber direkt an die Mitspieler, wird nirgends gespeichert und ist weg, sobald der Raum zu ist. Beim Malen macht er Pause, damit niemand das Wort verrät.
+
+## Rangliste und Abzeichen
+
+Die Rangliste liegt online bei Google Firebase (kostenloser Tarif, Frankfurt), dazu eine Kopie in jedem Browser. Ohne Netz zu Firebase gleichen sich die Listen ab, wenn ihr zusammen spielt.
+
+- Gezählt werden unter anderem Spielzeit, Punkte, Siege, Niederlagen und Spieltage.
+- Testspieler zählen nicht. Allein mit Testspielern wird nichts gewertet.
+- Die Liste ist **nicht fälschungssicher**: Wer sich auskennt, kann seinen eigenen Eintrag schönen. Regeln in der Datenbank bremsen das (Punkte je Spiel, Spielzeit nach der Uhr) und schützen die Einträge der anderen. Sie ist zum Spaß da.
+- Abzeichen wie „Erster Sieg“, „Pechvogel“ oder „Zehn Abende dabei“ werden aus diesen Zahlen berechnet.
+- Deine Einträge hängen an deinem Browser. Löschst du die Browserdaten oder wechselst du das Gerät, fängst du neu an.
+
+## Testmodus
+
+Auf der Startseite „Allein testen“ wählen oder im Raum „Testspieler dazuholen“. Drei Computer-Mitspieler machen dann in jedem Spiel mit. Malt ein Testspieler, wird dir das Wort eingeblendet, denn er kritzelt nur.
+
+## Datenschutz und Technik
+
+- **IP-Adressen:** Die Browser verbinden sich direkt (WebRTC). Dabei sind die IP-Adressen der Mitspieler technisch sichtbar. Spielt nur mit Leuten, denen ihr vertraut.
+- Den ersten Kontakt vermittelt der kostenlose öffentliche Server von [PeerJS](https://peerjs.com).
+- **Online-Rangliste:** Sobald du einen Namen gespeichert hast, bekommt dein Browser bei Firebase ein anonymes Konto, ohne E-Mail und Passwort. Nach dem ersten gewerteten Spiel stehen dort Name, Figur und Spielzahlen, **öffentlich lesbar**. Nimm einen Spitznamen.
+- **Löschen:** „Alles auf diesem Gerät löschen“ im Figurenfenster entfernt auch deinen Online-Eintrag. Kopien in den Browsern der Mitspieler können bleiben.
+- Die 3D-Technik ([Three.js](https://threejs.org)) und PeerJS lädt dein Browser vom Dienst unpkg.com. Der sieht dabei deine IP-Adresse.
+- **Speicherung im Browser:** Name, Figur, die Zugangsschlüssel, die Rangliste und die Spielstände vom Staubsauger-Simulator liegen im lokalen Speicher deines Browsers. Die Schlüssel gehen nie an Mitspieler.
+- **Weitergabe:** Mitspieler bekommen beim Spielen deine Kopie der Rangliste, also auch Namen und Zahlen anderer.
 - Das Spiel läuft im Browser des Gastgebers. Schließt er den Tab, ist der Raum zu. Lädt er neu, kommt der Raum samt Mitspielern zurück, ein laufendes Spiel aber nicht.
-- Die Browser verbinden sich direkt (WebRTC). Dabei sind die IP-Adressen der Mitspieler technisch sichtbar. Den Kontakt vermittelt der kostenlose öffentliche Server von [PeerJS](https://peerjs.com).
 - Manche Firmen-, Schul- und Mobilfunknetze blockieren direkte Verbindungen. Dann hilft ein anderes Netz.
 
 ## Eigene Inhalte
 
-- Wörter für Montagsmaler und Spion: `js/games/woerter.js`
-- Quizfragen: `js/games/fragen.js`
+- Wörter für Montagsmaler (`DRAW_WORDS`) und Spion (`SPY_WORDS`): `js/games/woerter.js`
+- Quizfragen: `js/games/fragen.js`, eine Zeile je Frage:
+
+```js
+['natur', 'Wie viele Beine hat ein Insekt?', 'Sechs', 'Vier', 'Acht', 'Zehn'],
+```
+
+Zuerst das Thema, dann die Frage, die richtige und drei falsche Antworten. Die Themen stehen in `TOPICS` in derselben Datei. Die Antworten werden beim Spielen gemischt.
+
+## Neues Spiel bauen
+
+Datei in `js/games/` anlegen und in `js/games/index.js` eintragen. Die genauen Regeln und Schnittstellen stehen in [docs/bauplan.md](docs/bauplan.md). Für die Karte braucht es ein Bild `assets/teile/spiel-<id>.webp` und eine Farbe `.b-<id>` in `css/style.css`.
+
+Farben und Maße stehen in `css/tokens.css`. Die 3D-Bilder kommen aus Blender, die Skripte liegen in `assets/quelle/`.
 
 ## Lokal starten
 
@@ -32,14 +97,15 @@ Auf der Startseite „Allein testen“ wählen oder im Raum „Testspieler dazuh
 python -m http.server 8123
 ```
 
-Dann http://localhost:8123 öffnen. Mehrere Tabs zählen als mehrere Spieler. `import('/test/bot.js')` in der Konsole lässt einen Tab von selbst spielen.
+Dann http://localhost:8123 öffnen. Mehrere Tabs zählen als mehrere Spieler.
 
-`node test/zeitraffer.mjs` spielt alle Spiele mit den Testspielern im Zeitraffer durch.
+## Eigene Datenbank
 
-## Neues Spiel bauen
+Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffentlich gedacht), die Schutzregeln in `firestore.rules`. Änderungen an den Regeln gelten erst, wenn sie in der Firebase-Konsole veröffentlicht sind. Leere Werte schalten die Online-Rangliste aus.
 
-Datei in `js/games/` anlegen und in `js/games/index.js` eintragen. Ein Spiel exportiert Name, Beschreibung, `settings` und zwei Funktionen:
+## Tests
 
-- `create(ctx, settings)` läuft nur beim Gastgeber und liefert `act(spieler, nachricht)`, `view(spieler)` und optional `changed()`. `view` gibt nur zurück, was dieser Spieler sehen darf.
-- `mount(element, view, send)` läuft bei jedem und zeichnet die Ansicht. Ändert sich `view.key`, wird neu aufgebaut, sonst nur `update(view)` aufgerufen.
-- Damit die Testspieler mitmachen, kommt eine Funktion in `js/bots.js` dazu.
+- `node test/zeitraffer.mjs` spielt alle Spiele mit den Testspielern im Zeitraffer durch.
+- `node test/rangliste.mjs` prüft die Rangliste.
+- `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator.
+- `test/figuren.html` zeigt die Figuren (über den lokalen Server öffnen).

@@ -3,13 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spielabend</title>
-<meta name="description" content="Partyspiele für deine Discord-Runde: Raum öffnen, Link schicken, losspielen.">
-<meta property="og:title" content="Spielabend">
+<title>Kellerkinder</title>
+<meta name="description" content="Partyspiele für eure Discord-Runde: Raum öffnen, Link schicken, losspielen.">
+<meta property="og:title" content="Kellerkinder">
 <meta property="og:description" content="Komm in den Raum und spiel mit! Direkt im Browser, ohne Anmeldung.">
-<meta name="theme-color" content="#ffc42e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130'%3E%3Cpath fill='%23e63b2e' d='M50 44C66 60 70 88 84 108Q88 122 74 122H26Q12 122 16 108C30 88 34 60 50 44Z'/%3E%3Ccircle cx='50' cy='32' r='24' fill='%23e63b2e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a2024">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130'%3E%3Cpath fill='%23ff7a47' d='M50 44C66 60 70 88 84 108Q88 122 74 122H26Q12 122 16 108C30 88 34 60 50 44Z'/%3E%3Ccircle cx='50' cy='32' r='24' fill='%23ff7a47'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/keller.webp" fetchpriority="high">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/games/malen.css">
+<link rel="stylesheet" href="css/games/stadt.css">
+<link rel="stylesheet" href="css/games/spion.css">
+<link rel="stylesheet" href="css/games/quiz.css">
+<link rel="stylesheet" href="css/games/sauger.css">
+<script type="importmap">
+{
+ "imports": {
+  "three": "https://unpkg.com/three@0.180.0/build/three.module.min.js",
+  "three/addons/": "https://unpkg.com/three@0.180.0/examples/jsm/"
+ },
+ "integrity": {
+  "https://unpkg.com/three@0.180.0/build/three.module.min.js": "sha384-G204cH8yiGRBsIeOd0ayBXn7MSDuf0X5To614xt+2b1ApqNUxAWn/XqL8Xilauyd",
+  "https://unpkg.com/three@0.180.0/build/three.core.min.js": "sha384-Aa12tAyxIBJJAFu3qP8FVQCMM0U5JQGdmu9Plhyw4kRdmajEzNw8jChNzDqgEu9x",
+  "https://unpkg.com/three@0.180.0/examples/jsm/loaders/GLTFLoader.js": "sha384-s7nILfbc478eUC319/oD77M04rFg5QqywtMJEVMtUrlMIoGoUDSJ0gPPnLlw+bBy",
+  "https://unpkg.com/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js": "sha384-Qy9m6qi71cTFsL476nB1aK+wPxxPgU6H6pn/++8gOgy4/vTtkDuFBfPo22hBhx36"
+ }
+}
+</script>
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
 <script type="module" src="js/app.js"></script>
 </head>

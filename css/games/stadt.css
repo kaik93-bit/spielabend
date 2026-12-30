@@ -1,0 +1,53 @@
+/* Stadt Land Fluss */
+.stadt-av{display:block;flex:none;width:36px}.stadt-av svg{display:block;width:100%;height:auto}
+.stadt-chiplist{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
+.stadt-chiplist li{background:var(--glass);border-radius:99px;padding:5px 16px;font-weight:600;overflow-wrap:anywhere}
+
+/* Auslosen */
+.stadt-draw,.stadt-watch{flex:1;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
+.stadt-reel{--h:150px;height:var(--h);width:180px;overflow:hidden;border-radius:32px;background:linear-gradient(#0008,transparent 30% 70%,#0008),var(--blue);color:#fff;box-shadow:0 0 0 7px var(--raise-2),0 30px 60px -20px #000}
+.stadt-reel div{transform:translateY(calc(-17 * var(--h)));animation:stadt-roll 2.3s cubic-bezier(.12,.6,.18,1) backwards}
+.stadt-reel span{display:grid;place-items:center;height:var(--h);font:800 110px/1 var(--display)}
+@keyframes stadt-roll{from{transform:translateY(0)}}
+.stadt-result{font-size:22px;animation:stadt-in .2s 2.3s backwards}.stadt-result b{font:800 30px var(--display)}
+@keyframes stadt-in{from{opacity:0}}
+
+/* Schreiben */
+.stadt-write{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px;flex:1}
+.stadt-letter{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--blue) 78%,#fff),var(--blue) 70%);color:#fff;border-radius:var(--r-l);box-shadow:inset 0 1px 0 #ffffff40;display:grid;place-items:center;font:800 clamp(90px,17vw,230px)/1 var(--display);min-height:120px;aspect-ratio:1;align-self:start}
+.stadt-watch .stadt-letter{padding:0 48px;font-size:120px}
+.stadt-form{display:grid;gap:12px;align-content:center}.stadt-form .btn{justify-self:start}
+.stadt-form label{overflow-wrap:anywhere}.stadt-form input{font-size:16px}
+.stadt-form input.stadt-bad{border-color:var(--rose);background:color-mix(in srgb,var(--red) 26%,var(--field))}
+
+/* Auswertung */
+.stadt-review{display:grid;gap:14px}
+.stadt-tag{display:inline-block;background:var(--blue);color:#fff;border-radius:12px;padding:0 14px}
+.stadt-path{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.stadt-path li{flex:1;height:6px;border-radius:99px;background:var(--glass-2)}.stadt-path .stadt-done{background:var(--edge)}.stadt-path .stadt-now{background:var(--lamp)}
+.stadt-cat{font-size:clamp(28px,5vw,44px);overflow-wrap:anywhere}.stadt-cat span:first-child{font-size:.6em;color:var(--dim)}
+.stadt-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;animation:stadt-in .25s}
+.stadt-ans{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--raise);border-radius:20px;padding:12px 14px}
+.stadt-word{overflow-wrap:anywhere}.stadt-word small,.stadt-word b{display:block;line-height:1.25}.stadt-word small{color:var(--dim)}.stadt-word b{font-size:19px}
+.stadt-ans strong{font:800 22px var(--display);text-align:right;min-width:28px}
+.stadt-no b{text-decoration:line-through;color:var(--dim)}
+.stadt-lobs{display:inline-block;font-style:normal;font-weight:700;font-size:14px;background:var(--lamp);color:var(--ink);border-radius:99px;padding:0 9px}
+.stadt-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.stadt-acts:empty{display:none}
+.stadt-acts button{flex:1;min-height:44px;border:0;border-radius:99px;background:var(--glass);font-size:15px;font-weight:600;padding:0 12px;transition:background .15s,transform .16s}
+@media(hover:hover){.stadt-acts button:hover:not([aria-pressed=true]){background:var(--glass-2)}}
+.stadt-acts button:active{transform:scale(.95)}
+.stadt-acts button[aria-pressed=true]{background:var(--red);color:#fff}
+.stadt-acts button.stadt-lobbtn[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
+.stadt-count{font-size:14px;color:var(--dim)}
+.stadt-board{display:grid;gap:8px}
+.stadt-board ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stadt-board li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--raise);border-radius:18px;padding:8px 18px 8px 12px;overflow-wrap:anywhere}
+.stadt-board li.stadt-me{box-shadow:inset 0 0 0 2px var(--lamp)}
+.stadt-board span small{display:block;color:var(--dim);line-height:1.2}
+.stadt-board em{font-style:normal;font-weight:800;color:var(--mint)}
+.stadt-board strong{font:800 22px var(--display);min-width:44px;text-align:right}
+
+@media(max-width:700px){
+  .stadt-write{grid-template-columns:minmax(0,1fr);gap:16px}.stadt-write .stadt-letter{font-size:84px;aspect-ratio:auto}
+}
+@media(min-width:1000px){.stadt-form{grid-template-columns:repeat(2,minmax(0,1fr))}.stadt-form p{grid-column:1/-1}}

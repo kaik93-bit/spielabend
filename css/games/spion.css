@@ -1,0 +1,60 @@
+/* Der Spion */
+.spion-game{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.spion-head{color:var(--dim)}
+.spion-note{background:var(--glass);border-radius:16px;padding:10px 18px}
+.spion-av{display:block;width:56px;flex:none}.spion-av svg{display:block;width:100%;height:auto}
+
+/* Karte */
+.spion-deal{display:grid;justify-items:center;gap:12px;perspective:1100px}
+.spion-card{display:grid;width:min(100%,460px);transform-style:preserve-3d;transition:transform .5s}
+.spion-card>div{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-l);padding:24px;box-shadow:inset 0 1px 0 #ffffff40,0 24px 50px -22px #000;display:grid;gap:6px;align-content:center;text-align:center;min-height:170px;overflow-wrap:anywhere}
+.spion-front{--c:var(--violet);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 84%,#fff),var(--c) 65%);color:#fff}.spion-front.spion-isspy{--c:var(--red)}
+.spion-front b,.spion-result b{font:800 clamp(28px,6vw,50px)/1.1 var(--display)}
+.spion-back{transform:rotateY(180deg);background:radial-gradient(circle,var(--raise-2),var(--raise))}
+.spion-back b{font:800 40px var(--display)}
+.spion-covered{transform:rotateY(180deg)}
+/* backwards statt fester Endlage: ohne Bewegung liegt die Karte gleich offen */
+.spion-flip:not(.spion-covered){animation:spion-turn .9s .35s backwards}
+@keyframes spion-turn{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+
+.spion-result{background:var(--violet);color:#fff;border-radius:var(--r-l);padding:clamp(18px,4vw,32px);display:grid;gap:6px;text-align:center;overflow-wrap:anywhere}
+.spion-result.spion-bad{background:var(--red)}
+.spion-result b{animation:spion-stamp .5s 1.8s backwards}
+@keyframes spion-stamp{from{opacity:0;transform:scale(2.2) rotate(-8deg)}}
+
+.spion-go{justify-content:center}
+.spion-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:min(100%,720px);justify-self:center}.spion-options .btn{overflow-wrap:anywhere}
+
+/* Tisch */
+.spion-room{display:grid;gap:10px}
+.spion-seats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:stretch}
+.spion-seat{flex:1 1 130px;max-width:200px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:end;gap:4px;padding:10px 8px;border-radius:22px;background:var(--glass);text-align:center;overflow-wrap:anywhere}
+.spion-seat h3{font-size:16px}
+.spion-turn{box-shadow:inset 0 0 0 2px var(--lamp),0 0 34px -8px var(--lamp)}
+.spion-turn .spion-av{animation:spion-bob 1s ease-in-out infinite}
+@keyframes spion-bob{50%{transform:translateY(-6px)}}
+.spion-caught{background:color-mix(in srgb,var(--red) 45%,var(--panel))}
+.spion-gone{opacity:.5}
+.spion-bubbles{display:grid;gap:8px;justify-items:center;margin-bottom:6px;width:100%}
+.spion-bubbles:empty{display:none}
+.spion-bubbles p{position:relative;background:#fff;color:#0a2024;border-radius:16px;padding:4px 12px;font-weight:600;line-height:1.3;max-width:100%}
+.spion-bubbles p:last-child::after{content:"";position:absolute;left:50%;bottom:-4px;width:10px;height:10px;margin-left:-5px;background:#fff;transform:rotate(45deg)}
+.spion-bubbles p{animation:spion-pop .35s backwards}
+@keyframes spion-pop{from{opacity:0;transform:scale(.4)}}
+.spion-badge{font-size:13px;font-weight:800;border-radius:99px;padding:1px 10px;background:var(--lamp);color:var(--ink)}
+.spion-badge.spion-red{background:var(--red);color:#fff}
+.spion-badge.spion-ok{background:var(--green);color:#fff}
+.spion-table{border-radius:var(--r-l);padding:22px 18px;text-align:center;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--lamp) 26%,transparent),transparent 75%),var(--raise)}
+.spion-table h2{font-size:clamp(20px,3vw,28px)}
+.spion-votes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.spion-votes>span{display:grid;justify-items:center;animation:spion-pop .35s backwards;max-width:64px}
+.spion-votes .spion-av{width:28px}.spion-votes small{font-size:12px;line-height:1.1;max-width:100%}
+.spion-num{font:800 16px var(--display)}
+.spion-seat .btn{min-height:44px;width:100%;padding:4px 6px;font-size:15px}
+
+@media(max-width:700px){
+  .spion-seats{gap:6px}.spion-seat{flex-basis:96px;max-width:150px;padding:6px 1px}
+  .spion-bubbles p{font-size:14px;padding:3px 5px;hyphens:auto}
+  .spion-seat .btn{font-size:13px;padding:4px 0;letter-spacing:-.01em}
+  .spion-av{width:46px}
+}

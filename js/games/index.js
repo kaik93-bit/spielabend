@@ -3,4 +3,5 @@ import malen from './malen.js';
 import stadt from './stadt.js';
 import spion from './spion.js';
 import quiz from './quiz.js';
-export const GAMES = [malen, stadt, spion, quiz];
+import sauger from './sauger.js';
+export const GAMES = [malen, stadt, spion, quiz, sauger];

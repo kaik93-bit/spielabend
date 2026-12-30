@@ -1,7 +1,8 @@
 // Testmodus: Mitspieler vom Computer, damit man allein ausprobieren kann.
 // Jede Funktion bekommt die Ansicht des Bots und liefert die Nachrichten, die er schickt.
 import { pick } from './util.js';
-import { DRAW_WORDS, SPY_WORDS } from './games/woerter.js';
+import { DRAW_WORDS } from './games/woerter.js';
+import * as Z from './sauger/zahlen.js';
 
 export const BOT_NAMES = ['Bot Robo', 'Bot Blechi', 'Bot Pixel'];
 const HINTS = ['Kennt jeder', 'Mag ich', 'Hatte ich gestern', 'Eher groß', 'Ganz typisch', 'Oft im Sommer', 'Denk an früher', 'Macht Spaß', 'Lieber nicht', 'Na klar'];
@@ -40,24 +41,50 @@ const PLAY = {
     const boss = h.hostView().table, out = [];
     v.table.forEach((rows, i) => rows.forEach(r => {
       const b = boss[i].find(x => x.id === r.id);
-      if (!r.me && b && !b.me && b.voted !== r.voted) out.push({ a: 'veto', i, p: r.id });
+      if (!r.me && b && !b.me && b.voted !== r.voted) out.push({ a: 'veto', r: v.round, i, p: r.id });
     }));
-    if (age > 1500 && mem.once('ready')) out.push({ a: 'ready', r: v.round });
+    if (age > 1500 && mem.once('ready')) out.push({ a: 'ready', r: v.round, i: v.at });
     return out;
   },
 
-  spion(v, mem, age) {
+  spion(v, mem, age, h) {
     mem.wait ??= rand(1500, 4000);
+    if (v.phase === 'talk' && h.hostView().ready && mem.once('ready')) return [{ a: 'ready', r: v.round }];
     if (age < mem.wait || !mem.once('go')) return [];
-    if (v.myTurn) return [{ a: 'hint', at: v.at, h: pick(HINTS) }];
+    if (v.phase === 'talk' && v.role !== 'watch') return [{ a: 'say', r: v.round, h: pick(HINTS) }];
     if (v.phase === 'vote' && v.role !== 'watch') return [{ a: 'vote', p: pick(v.people.filter(p => !p.me)).id }];
-    if (v.phase === 'guess' && v.role === 'spy') return [{ a: 'guess', g: pick(SPY_WORDS[v.cat]) }];
+    if (v.canGuess) return [{ a: 'guess', g: pick(v.options) }];
     return [];
   },
 
   quiz(v, mem, age) {
     mem.wait ??= rand(1500, 6000);
     return v.phase === 'ask' && age > mem.wait && mem.once('go') ? [{ a: 'pick', n: v.n, i: Math.floor(rand(0, 4)) }] : [];
+  },
+
+  // Fährt zum nächsten passenden Ding, beim Boss hinter ihm her. Einkaufen dürfen nur Menschen.
+  sauger(v, mem) {
+    const now = Date.now(), dt = Math.min(1, (now - (mem.at ?? now)) / 1000), s = v.s;
+    mem.at = now;
+    mem.x ??= rand(-8, 8);
+    mem.z ??= rand(-6, 6);
+    mem.lazy ??= rand(0.55, 0.8);
+    const things = [];
+    v.gens.forEach((gen, i) => { if (gen % 2 === 0 && Z.SLOT_TIER[i] <= Z.localSize(s)) things.push({ i, gen, ...Z.thing(s.place, i, gen) }); });
+    const far = t => Math.hypot(t.x - mem.x, t.z - mem.z);
+    if (mem.place !== s.place || !things.some(t => t.i === mem.aim && t.gen === mem.gen)) mem.aim = null;
+    if (mem.aim == null) {
+      const next = things.map(t => [far(t) + rand(0, 5), t]).sort((a, b) => a[0] - b[0])[0]?.[1];
+      Object.assign(mem, { aim: next?.i, gen: next?.gen, place: s.place });
+    }
+    const trap = v.boss?.zones.find(q => far(q) < q.r + 0.4); // meistens weichen sie aus
+    const goal = trap && mem.lazy > 0.6 ? { x: mem.x * 2 - trap.x + 0.1, z: mem.z * 2 - trap.z } : v.boss ?? things.find(t => t.i === mem.aim);
+    if (goal) {
+      const d = far(goal), go = Math.min(Math.max(0, d - (goal === v.boss ? 2.2 : 0.3)), Z.speedOf(s) * mem.lazy * dt);
+      if (d > 0.01) { mem.x += (goal.x - mem.x) / d * go; mem.z += (goal.z - mem.z) / d * go; mem.r = Math.atan2(goal.x - mem.x, goal.z - mem.z); }
+    }
+    const near = things.filter(t => far(t) < Z.rangeOf(s)).slice(0, 2);
+    return [{ a: 'pos', x: mem.x, z: mem.z, r: mem.r ?? 0 }, ...near.length ? [{ a: 'take', l: near.map(t => [t.i, t.gen]) }] : []];
   },
 };
 
@@ -82,10 +109,15 @@ export function playBots(host) {
   };
   for (const p of host.players.filter(q => q.bot)) {
     if (host.game !== g) return;
-    const v = g.run.view(p.id);
-    if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key), { game: g });
-    for (const m of PLAY[g.def.id]?.(v, p.mem, Date.now() - p.mem.since, helpers) ?? []) {
-      if (host.game === g) g.run.act(p.id, m);
+    // Je Bot abfangen: ein Fehler darf weder den Gastgeber noch die anderen Bots anhalten
+    try {
+      const v = g.run.view(p.id);
+      if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key), { game: g });
+      for (const m of PLAY[g.def.id]?.(v, p.mem, Date.now() - p.mem.since, helpers) ?? []) {
+        if (host.game === g) g.run.act(p.id, m);
+      }
+    } catch (e) {
+      console.warn('Testspieler', p.name, e);
     }
   }
 }

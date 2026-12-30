@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figuren-Probe</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+  body { margin: 0; padding: 12px; font: 14px system-ui, sans-serif; background: var(--paper, #f4efe2); color: var(--ink, #1b1a24); }
+  h2 { margin: 14px 0 6px; font-size: 16px; }
+  .reihe { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; font-size: 11px; }
+  .fig { height: auto; display: block; margin: 0 auto; }
+  .s34 .fig { width: 34px; } .s80 .fig { width: 80px; } .s260 .fig { width: 260px; }
+  .dunkel { background: var(--wall, #2a2438); padding: 8px; }
+  #test { font-weight: bold; }
+</style>
+<body>
+<p id="test">Prüfung läuft ...</p>
+<main id="out"></main>
+<script type="module">
+import { PARTS, cleanFig, randomFig, figure } from '../js/figur.js';
+import { html, put } from '../js/util.js';
+
+// ?t=teile | 34 | 80 | 260 | dunkel zeigt nur einen Abschnitt, &ab=N beginnt bei Figur N
+const q = new URLSearchParams(location.search);
+const only = q.get('t');
+
+// Fester Zufall, damit Bildschirmfotos vergleichbar bleiben
+let seed = 7;
+const rnd = n => (seed = (seed * 48271) % 2147483647) % n;
+const combos = Array.from({ length: 60 }, (_, i) =>
+  Object.fromEntries(PARTS.map(p => [p.key, p.key === 'c' ? i % 12 : rnd(p.names.length)])));
+
+const card = (fig, label, crown = false) => html`<figure>${figure(fig, { crown })}<figcaption>${label}</figcaption></figure>`;
+const section = (title, cls, items) => html`<h2>${title}</h2><div class="reihe ${cls}">${items}</div>`;
+
+const parts = PARTS.map((p, pi) => section(p.label, 's80', p.names.map((name, i) => card(
+  { c: p.key === 'c' ? i : (pi * 3) % 12, f: 0, h: 0, o: 0, x: 0, [p.key]: i }, name))));
+parts.push(section('Krone', 's80', [0, 4, 9].map(c => card({ c, f: c % 8, h: 2, o: c % 6, x: c % 5 }, 'Krone', true))));
+
+const from = Number(q.get('ab')) || 0;
+const all = {
+  teile: parts,
+  // jedes Gesicht mit jedem Extra, darunter jeder Hut mit Kopfhörern
+  passform: [section('Gesicht und Extra', 's80', [1, 2, 3, 4].flatMap(x => Array.from({ length: 8 }, (_, f) => card({ c: f + x, f, h: 0, o: 0, x }, '')))),
+    section('Hut und Kopfhörer, Hut und Grummel-Brauen, Krone', 's80', [...Array.from({ length: 8 }, (_, h) => card({ c: h, f: 7, h, o: 0, x: 4 }, '')),
+      ...Array.from({ length: 8 }, (_, h) => card({ c: h + 3, f: 7, h, o: 0, x: 0 }, '')), ...[0, 2, 7, 8, 11].map(c => card({ c, f: c % 8, h: 0, o: 0, x: c % 5 }, '', true))])],
+  34: section('Zufall 34px', 's34', combos.map(f => card(f, ''))),
+  80: section('Zufall 80px', 's80', combos.map(f => card(f, ''))),
+  260: section('Zufall 260px', 's260', combos.slice(from).map(f => card(f, `c${f.c} f${f.f} h${f.h} o${f.o} x${f.x}`))),
+  dunkel: section('Auf dunklem Grund, 34px und 80px', 'dunkel s34', combos.slice(0, 24).map((f, i) => card(f, '', i < 2))),
+};
+put(document.getElementById('out'), html`${only ? all[only] : Object.values(all)}`);
+
+const bad = [null, undefined, 0, 7, 'x', true, [], [1, 2, 3], {}, NaN,
+  { c: NaN, f: '3', h: 1e99, o: -1, x: 1.5 }, { c: Infinity, f: null, h: [], o: {}, x: '__proto__' },
+  { c: 12, f: 8, h: 8, o: 6, x: 5 }, { c: -0 }];
+const valid = f => Object.keys(f).join() === 'c,f,h,o,x' && PARTS.every(p => Number.isInteger(f[p.key]) && f[p.key] >= 0 && f[p.key] < p.names.length);
+const ok = bad.every(b => valid(cleanFig(b)) && figure(b).s.includes('<svg'))
+  && Array.from({ length: 500 }, randomFig).every(valid)
+  && PARTS.map(p => p.names.length).join() === '12,8,8,6,5'
+  && !/\sid=|url\(|NaN|undefined|\[object/.test(Object.values(all).map(v => [v].flat().map(r => r.s).join('')).join(''));
+document.getElementById('test').textContent = ok ? 'cleanFig, randomFig und SVG: bestanden' : 'PRÜFUNG FEHLGESCHLAGEN';
+</script>
+</html>
+<!-- Aufruf: ?t=teile, passform, 34, 80, 260 (mit &ab=24) oder dunkel -->

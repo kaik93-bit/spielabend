@@ -1,0 +1,51 @@
+rules_version = '2';
+// Online-Rangliste. Alles, was hier nicht erlaubt wird, ist verboten.
+// Die Obergrenzen müssen zu js/rangliste.js und js/figur.js passen (test/rangliste.mjs prüft das).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ranks/{uid} {
+      function mine() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function zahl(d, f, max) {
+        return d[f] is int && d[f] >= 0 && d[f] <= max;
+      }
+      function gueltig(d) {
+        return d.keys().hasOnly(['name', 'fig', 'sec', 'pts', 'lost', 'won', 'games', 'days', 'updated'])
+          && d.keys().hasAll(['name', 'fig', 'sec', 'pts', 'lost', 'won', 'games', 'days', 'updated'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 16
+          && d.fig is map
+          && d.fig.keys().hasOnly(['c', 'f', 'h', 'o', 'x'])
+          && d.fig.keys().hasAll(['c', 'f', 'h', 'o', 'x'])
+          && zahl(d.fig, 'c', 11) && zahl(d.fig, 'f', 7) && zahl(d.fig, 'h', 7) && zahl(d.fig, 'o', 5) && zahl(d.fig, 'x', 4)
+          && zahl(d, 'sec', 36000000) && zahl(d, 'pts', 10000000)
+          && zahl(d, 'lost', 100000) && zahl(d, 'won', 100000) && zahl(d, 'games', 100000) && zahl(d, 'days', 5000)
+          && d.pts <= d.games * 8000 && d.won + d.lost <= d.games
+          && d.updated == request.time;
+      }
+      // Zähler wachsen nur, und je Schreibvorgang nur um begrenzte Schritte
+      function schritte(d, sec, pts, lost, won, games, days) {
+        return d.sec >= sec && d.sec <= sec + 21600
+          && d.pts >= pts && d.pts <= pts + 20000
+          && d.lost >= lost && d.lost <= lost + 20
+          && d.won >= won && d.won <= won + 20
+          && d.games >= games && d.games <= games + 40
+          && d.days >= days && d.days <= days + 5;
+      }
+
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+
+      allow create: if mine() && gueltig(request.resource.data)
+        && schritte(request.resource.data, 0, 0, 0, 0, 0, 0);
+
+      allow update: if mine() && gueltig(request.resource.data)
+        && request.time > resource.data.updated + duration.value(10, 's')
+        && (request.resource.data.sec - resource.data.sec - 300) * 1000 <= request.time.toMillis() - resource.data.updated.toMillis()
+        && schritte(request.resource.data, resource.data.sec, resource.data.pts, resource.data.lost,
+          resource.data.won, resource.data.games, resource.data.days);
+
+      allow delete: if mine();
+    }
+  }
+}

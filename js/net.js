@@ -1,6 +1,6 @@
 // Verbindung zwischen den Browsern (WebRTC über PeerJS).
 // Der öffentliche PeerJS-Server vermittelt nur; gespielt wird direkt mit dem Browser des Gastgebers.
-const PREFIX = 'spielabend-de-v1-';
+const PREFIX = 'kellerkinder-de-v1-';
 const ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789';
 const SILENCE = 20000;
 

@@ -1,0 +1,20 @@
+/* Farben und Maße für alles. Nur hier ändern. Szene: Hobbykeller am Abend, dunkles Petrol mit warmem Lampenlicht. */
+:root{
+  --bg:#0a2024;        /* Seitenhintergrund */
+  --panel:#113239;     /* große Flächen: Spielfeld, Fenster, Chat */
+  --raise:#1b454d;     /* Karten und Zeilen auf --panel */
+  --raise-2:#28606a;   /* noch eine Stufe heller: Schweben, leere Balken */
+  --field:#081a1e;     /* Eingabefelder */
+  --edge:#6f989d;      /* Rand von Feldern */
+  --text:#f2f8f7;      /* Text */
+  --dim:#adc9ca;       /* Nebentext */
+  --ink:#1d1008;       /* Text auf --lamp und --sofa */
+  --lamp:#ffcf5a;      /* Lampenlicht: Auswahl, Auszeichnung */
+  --sofa:#ff7a47;      /* Sofa-Orange: Hauptknopf */
+  --blue:#2a6de6; --green:#0c8059; --violet:#8347dc; --red:#d23a28; /* tragen weißen Text */
+  --mint:#5fe0ab; --rose:#ff9d8c; /* Grün und Rot als Schrift */
+  --r:16px; --r-l:26px;
+  --glass:#ffffff14; --glass-2:#ffffff26; --hair:#ffffff17;
+  --drop:0 18px 40px -18px #000a;
+  --display:"Segoe UI Variable Display","Segoe UI",ui-rounded,system-ui,-apple-system,Roboto,sans-serif;
+}

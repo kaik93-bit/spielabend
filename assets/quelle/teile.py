@@ -1,0 +1,174 @@
+# Einzelteile mit durchsichtigem Hintergrund: Türen, Kette, Schloss und die Bilder der Spiele. Aufruf:
+# blender -b --factory-startup -P assets/quelle/teile.py -- zielordner [samples] [name ...]
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); args = sys.argv[sys.argv.index('--') + 1:]
+DIR, SAMPLES, ONLY = args[0], int(args[1]) if len(args) > 1 else 64, args[2:]
+# Bausteine und Figuren kommen aus der Kellerszene
+code = open(os.path.join(HERE, 'keller.py'), encoding='utf8').read()
+sys.argv = sys.argv[:sys.argv.index('--') + 1] + ['x']
+exec(code.split('# Raum\n')[0])
+exec('def pawn' + code.split('def pawn')[1].split('\npawn(')[0])
+exec('def light' + code.split('def light')[1].split("light('POINT'")[0])
+top = 0
+
+def clear():
+    global INK
+    bpy.ops.wm.read_factory_settings(use_empty=True); globals()['sc'] = bpy.context.scene; INK = mat('#1b1a24', .35)
+def shoot(name, w, h, cam_at, to, ortho=None, lens=60, world=.55, vivid=False):
+    if ONLY and name not in ONLY: return
+    wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
+    bg = next((n for n in wd.node_tree.nodes if n.type == 'BACKGROUND'), None)
+    if bg: bg.inputs[0].default_value = lin('#a9c3d6'); bg.inputs[1].default_value = world
+    c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o
+    o.location = cam_at; o.rotation_euler = (Vector(to) - Vector(cam_at)).to_track_quat('-Z', 'Y').to_euler(); c.lens = lens
+    if ortho: c.type = 'ORTHO'; c.ortho_scale = ortho
+    r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; r.resolution_x, r.resolution_y = w, h
+    r.image_settings.file_format = 'WEBP'; r.image_settings.color_mode = 'RGBA'; r.image_settings.quality = 88; r.filepath = os.path.join(DIR, name + '.webp')
+    sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
+    p = bpy.context.preferences.addons['cycles'].preferences
+    for t in ('OPTIX', 'CUDA'):
+        try:
+            p.compute_device_type = t; p.get_devices()
+            for d in p.devices: d.use = d.type == t
+            if any(d.use for d in p.devices): sc.cycles.device = 'GPU'; break
+        except Exception as e: print(e)
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = .45
+    try: sc.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception as e: print(e)
+    if vivid: sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.view_settings.exposure = -.15
+    bpy.ops.render.render(write_still=True)
+def studio(k=1):
+    light('AREA', (-3, -4, 4.5), 330 * k, '#fff0d8', 2.2, (0, 0, .6)); light('AREA', (4, -2.5, 1.5), 90 * k, '#ffb27a', 2.5, (0, 0, .6))
+    light('AREA', (1.5, 3.5, 3.2), 260 * k, '#8fd8ff', 2, (0, 0, .7))
+def turn(o, rot, p=None):
+    o.rotation_euler = rot
+    if p: o.location = p
+    return o
+def wood(a, b, scale=(9, 9, .8)):
+    m = mat(a, .42, coat=.25); t = m.node_tree; N = t.nodes; bs = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+    co, mp, no, ra = N.new('ShaderNodeTexCoord'), N.new('ShaderNodeMapping'), N.new('ShaderNodeTexNoise'), N.new('ShaderNodeValToRGB')
+    mp.inputs['Scale'].default_value = scale; no.inputs['Scale'].default_value = 2.2; no.inputs['Detail'].default_value = 7; no.inputs['Distortion'].default_value = .7
+    ra.color_ramp.elements[0].position = .32; ra.color_ramp.elements[1].position = .7; ra.color_ramp.elements[0].color = lin(b); ra.color_ramp.elements[1].color = lin(a)
+    t.links.new(co.outputs['Object'], mp.inputs[0]); t.links.new(mp.outputs[0], no.inputs['Vector']); t.links.new(no.outputs[0], ra.inputs[0]); t.links.new(ra.outputs[0], bs.inputs['Base Color'])
+    return m
+def doorlight():
+    light('AREA', (-1.6, -3, 3.6), 120, '#ffe2b4', 1.4, (0, 0, 1.1)); light('AREA', (2.2, -3, .8), 22, '#8fd0dc', 2, (0, 0, 1))
+def word(s, size, m, p, rot=(math.pi / 2, 0, 0), depth=.08, bevel=.03, parent=None):
+    c = bpy.data.curves.new('w', 'FONT'); c.body = s; c.size = size; c.extrude = depth; c.bevel_depth = bevel; c.bevel_resolution = 6; c.align_x = 'CENTER'; c.align_y = 'CENTER'
+    for f in ('C:/Windows/Fonts/ARLRDBD.TTF', 'C:/Windows/Fonts/seguibl.ttf'):
+        if os.path.exists(f): c.font = bpy.data.fonts.load(f); break
+    o = bpy.data.objects.new('w', c); sc.collection.objects.link(o); o.location = p; o.rotation_euler = rot; o.parent = parent; c.materials.append(m); return o
+
+# ---- Türen: Rahmen 1,28 x 2,24, Blatt 1 x 2,1 ----
+clear(); w = wood('#6d4128', '#4a2917')
+for x in (-.57, .57): box((x, 0, 1.05), (.14, .28, 2.1), w, .012)
+box((0, 0, 2.17), (1.28, .32, .14), w, .02)
+glow = mat('#e0934a', .9)
+box((0, 1.5, 1.1), (1.1, .05, 2.2), glow, .001); box((0, .75, -.03), (1.1, 1.6, .05), mat('#7a4a2c', .5), .001)
+for x in (-.53, .53): box((x, .8, 1.1), (.05, 1.4, 2.2), glow, .001)
+box((0, 1.35, 1.0), (1, .25, .05), w, .01)
+q = -.42
+for a, h, c in ((.12, .34, '#c93422'), (.1, .42, '#ffcf5a'), (.14, .3, '#2262c9'), (.1, .4, '#fff6e3'), (.13, .36, '#12805a'), (.12, .44, '#7b3fa8')):
+    box((q + a / 2, 1.33, 1.03 + h / 2), (a, .2, h), mat(c, .6), .01); q += a + .02
+light('POINT', (0, .7, 1.75), 26, '#ffc26a', .12); doorlight()
+shoot('tuer-rahmen', 560, 980, (0, -6, 1.12), (0, 0, 1.12), 2.24)
+
+def leaf(m, m2, metal):
+    box((0, 0, 1.05), (1, .1, 2.1), m, .012)
+    for z, h in ((1.5, .92), (.52, .72)):
+        box((0, -.045, z), (.74, .05, h), m2, .02); box((0, -.075, z), (.6, .05, h - .14), m, .03)
+    br = mat('#e8b04a', .22, metal=1)
+    ball((.41, -.13, .97), .05, br); lathe([(0, 0), (.055, 0), (.05, .02), (0, .02)], br, (.41, -.05, .97)).rotation_euler = (math.pi / 2, 0, 0)
+    for z in (.3, 1.8): box((-.485, -.06, z), (.03, .03, .16), br, .008)
+clear(); leaf(wood('#b06a38', '#8a4c25'), wood('#8a4c25', '#693618'), 0); doorlight(); shoot('tuer-holz', 480, 1008, (0, -6, 1.05), (0, 0, 1.05), 2.1)
+clear(); leaf(wood('#1f8a68', '#166b50'), wood('#125c44', '#0d4734'), 1); doorlight(); shoot('tuer-gruen', 480, 1008, (0, -6, 1.05), (0, 0, 1.05), 2.1)
+
+# ---- Kette und Schloss: Ausschnitt 1,6 x 1,6 um (0, 1,1) ----
+def link(p, d, flat, m):
+    L, R = .074, .07; pts = []
+    for i in range(48):
+        a = 2 * math.pi * i / 48; pts.append((math.cos(a) * R + (L if math.cos(a) >= 0 else -L), math.sin(a) * R))
+    c = bpy.data.curves.new('k', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .034; c.bevel_resolution = 8
+    s = c.splines.new('POLY'); s.points.add(47); s.use_cyclic_u = True
+    for q, (u, v) in zip(s.points, pts): q.co = (u, 0 if flat else v, v if flat else 0, 1)
+    c.materials.append(m); o = bpy.data.objects.new('k', c); sc.collection.objects.link(o); s.use_smooth = True
+    o.location = p; o.rotation_euler = (0, -d, 0)
+def metal_light():
+    light('AREA', (-2, -3, 3.6), 130, '#fff1da', 1.6, (0, 0, 1.1)); light('AREA', (2.4, -2.4, .6), 50, '#ffb27a', 1.6, (0, 0, 1.1)); light('AREA', (0, -4, 1.4), 40, '#bfe4ff', .8, (0, 0, 1.1))
+clear(); steel = mat('#aeb9c4', .28, metal=1)
+for k, s in enumerate((1, -1)):
+    d = math.atan2(1.16, 1.42); n = 9
+    for i in range(n):
+        t = (i / (n - 1) - .5) * .182 * (n - 1)
+        link((t * math.cos(d), -.05 - .11 * k, 1.1 + s * t * math.sin(d)), s * d, i % 2 == 0, steel)
+        if i in (0, n - 1): # am Rahmen festgeschraubt
+            u = t * 1.06; q = lathe([(0, 0), (.085, 0), (.085, .03), (.06, .045), (0, .045)], mat('#7f8b97', .35, metal=1), (u * math.cos(d), -.0, 1.1 + s * u * math.sin(d))); q.rotation_euler = (math.pi / 2, 0, 0)
+            ball((u * math.cos(d), -.12 - .11 * k, 1.1 + s * u * math.sin(d)), .042, steel, (1, .7, 1))
+metal_light(); shoot('kette', 760, 760, (0, -6, 1.1), (0, 0, 1.1), 1.6, world=.9)
+clear(); gold = mat('#f0b43c', .26, metal=1); steel = mat('#c3ccd4', .2, metal=1)
+box((0, -.35, .92), (.52, .2, .44), gold, .07); box((0, -.455, .92), (.4, .02, .32), mat('#d99a28', .35, metal=1), .01)
+tube([(-.165, -.35, 1.08), (-.165, -.35, 1.24), (-.165, -.35, 1.33), (-.12, -.35, 1.43), (0, -.35, 1.47), (.12, -.35, 1.43), (.165, -.35, 1.33), (.165, -.35, 1.24), (.165, -.35, 1.08)], .043, steel)
+o = lathe([(0, 0), (.052, 0), (.052, .02), (0, .02)], INK, (0, -.462, .965)); o.rotation_euler = (math.pi / 2, 0, 0); box((0, -.472, .885), (.045, .02, .13), INK, .008)
+metal_light(); shoot('schloss', 760, 760, (0, -6, 1.1), (0, 0, 1.1), 1.6, world=.9)
+
+# ---- Bilder der Spiele ----
+CAM, AIM = (.0, -6.4, 2.5), (0, 0, .78)
+clear(); y, r_ = mat('#ffcf5a', .16, coat=1), mat('#ff5a3c', .16, coat=1)
+tube([(-1.1, -.1, .2), (-.8, -.2, .75), (-.35, -.2, .85), (-.25, -.25, .2), (.2, -.25, .1), (.25, -.2, .55), (.42, -.1, .6)], .15, y)
+b = bpy.data.objects.new('b', None); sc.collection.objects.link(b)
+lathe([(0, 0), (.05, .03), (.15, .2), (.17, .36), (.13, .5), (0, .5)], y, parent=b); lathe([(.135, .46), (.15, .5), (.14, .8), (.12, .84), (0, .84)], mat('#dfe6ec', .2, metal=1), parent=b)
+lathe([(.12, .84), (.135, 1.1), (.1, 1.7), (.06, 2.15), (.03, 2.22), (0, 2.23)], mat('#2f74ee', .2, coat=1), parent=b)
+b.location = (.12, -.3, .35); b.rotation_euler = (-.12, .62, 0); b.scale = (.86,) * 3
+for p, s in (((-.75, -.5, .08), .11), ((.75, -.6, .1), .14), ((-1.0, .2, 1.2), .09)): ball(p, s, r_)
+studio(); shoot('spiel-malen', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+clear(); g = mat('#2f8fff', .22, coat=.8); t = g.node_tree; N = t.nodes; bs = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+co, no, ra = N.new('ShaderNodeTexCoord'), N.new('ShaderNodeTexNoise'), N.new('ShaderNodeValToRGB'); no.inputs['Scale'].default_value = 1.7; no.inputs['Detail'].default_value = 2
+ra.color_ramp.elements[0].position = .53; ra.color_ramp.elements[1].position = .55; ra.color_ramp.elements[0].color = lin('#2580f5'); ra.color_ramp.elements[1].color = lin('#3ecb7f')
+t.links.new(co.outputs['Object'], no.inputs['Vector']); t.links.new(no.outputs[0], ra.inputs[0]); t.links.new(ra.outputs[0], bs.inputs['Base Color'])
+ball((.3, .35, .92), .82, g)
+def tile(s, p, rot, size, c):
+    o = box(p, (size, size, size * .42), mat('#fff6e3', .3, coat=.6), size * .11, rot); word(s, size * .78, mat(c, .4), (0, 0, size * .2), (0, 0, 0), .012, .004, o)
+tile('A', (-.62, -.62, .55), (1.35, .05, .22), .86, '#d23a28'); tile('S', (.72, -.85, .34), (1.3, -.1, -.3), .6, '#8549dc')
+studio(); shoot('spiel-stadt', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+clear(); pawn(-.12, 0, 1.36, '#8e55e6', None, 'flat', .16)
+e = bpy.data.objects.new('h', None); sc.collection.objects.link(e); e.location = (-.12, 0, 1.36 * 1.08); e.scale = (1.36,) * 3; e.rotation_euler = (-.1, .08, .16)
+felt = mat('#25222f', .85)
+lathe([(0, .02), (.2, .015), (.33, .0), (.375, .03), (.37, .045), (.2, .045), (.205, .06), (.19, .2), (.15, .27), (.08, .25), (0, .235)], felt, parent=e); lathe([(.21, .05), (.203, .115)], mat('#ff5a3c', .5), parent=e)
+f = bpy.data.objects.new('g', None); sc.collection.objects.link(f); f.location = (-.12, 0, 1.36 * 1.0); f.scale = (1.36,) * 3; f.rotation_euler = (0, 0, .16)
+for x in (-.092, .092): ball((x, -.215, .015), .085, mat('#0c0b12', .05, coat=1), (1, .42, .82), f)
+tube([(-.06, -.24, .035), (0, -.25, .045), (.06, -.24, .035)], .014, mat('#0c0b12', .1), f)
+m = bpy.data.objects.new('m', None); sc.collection.objects.link(m); m.location = (.68, -.62, .82); m.rotation_euler = (math.pi / 2 - .12, .5, -.1)
+bpy.ops.mesh.primitive_torus_add(major_radius=.36, minor_radius=.055, major_segments=72, minor_segments=20); o = add(bpy.context.object, mat('#ffcf5a', .2, metal=1)); o.parent = m
+gl = mat('#cfeaff', .02); bg_ = next(n for n in gl.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); bg_.inputs['Transmission Weight'].default_value = 1; bg_.inputs['IOR'].default_value = 1.12; bg_.inputs['Alpha'].default_value = .45
+ball((0, 0, 0), .34, gl, (1, 1, .12), m); tube([(0, -.4, 0), (0, -.6, 0), (0, -.8, 0), (0, -1.0, 0)], .07, mat('#d23a28', .3, coat=.8), m)
+studio(); shoot('spiel-spion', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+clear(); lathe([(0, 0), (.98, 0), (1.02, .05), (1.0, .26), (.92, .34), (0, .34)], mat('#fff6e3', .3, coat=.6), (0, 0, 0)); lathe([(.76, .33), (.8, .4), (.74, .43), (0, .43)], mat('#2b2937', .3, metal=.6))
+lathe([(.68, .4), (.68, .55), (.62, .72), (.46, .86), (.24, .935), (0, .95)], mat('#ff3f2e', .14, coat=1))
+word('?', 1.25, mat('#ffcf5a', .2, coat=1), (.02, -.05, 1.5), (math.pi / 2 - .1, .12, .1), .1, .045)
+studio(); shoot('spiel-quiz', 480, 480, (0, -6.4, 3), (0, 0, .92), lens=80, vivid=True)
+
+# Staubsauger-Simulator: Sauger und Beute kommen aus den fertigen Spielmodellen (erst sauger.py laufen lassen)
+clear(); G3 = os.path.join(HERE, '..', 'sauger')
+def paint():
+    for m in bpy.data.materials:
+        t = m.node_tree; b = t and next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if not b or m.name.split('.')[0] not in ('matt', 'glanz', 'leucht') or m.get('fertig'): continue
+        c = t.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'Color'; t.links.new(c.outputs[0], b.inputs['Base Color']); m['fertig'] = 1
+        if m.name.startswith('leucht'): t.links.new(c.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1
+def fetch(file, names):
+    old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(G3, file)); out = {}
+    for o in set(bpy.data.objects) - old:
+        if o.name in names: out[o.name] = o; o.rotation_mode = 'XYZ'
+        else: bpy.data.objects.remove(o)
+    paint(); return out
+b = fetch('basis.glb', ('sauger-farbe', 'sauger-teile'))
+b['sauger-farbe'].data.materials.clear(); b['sauger-farbe'].data.materials.append(mat('#ff5a3c', .2, coat=1))
+for o in b.values(): o.location = (.2, .1, .05); o.rotation_euler = (0, 0, -.62); o.scale = (1.02,) * 3
+def lay(o, p, rot, s): o.location = p; o.rotation_euler = rot; o.scale = (s,) * 3
+k = fetch('keller.glb', ('sofa', 'socke', 'dose')); lay(k['sofa'], (.82, .3, 1.5), (.3, .45, .5), .26); lay(k['socke'], (-.88, -.7, .22), (.2, -.5, .3), .6); lay(k['dose'], (-.98, .2, .98), (.5, .7, 0), .5)
+w = fetch('weltall.glb', ('planet', 'ringplanet')); lay(w['ringplanet'], (-.25, .3, 1.42), (.1, .1, 0), .24)
+bpy.data.objects.remove(w['planet'])
+studio(); shoot('spiel-sauger', 480, 480, CAM, AIM, lens=84, vivid=True)

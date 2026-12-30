@@ -23,6 +23,20 @@ export function shuffle(list) {
 }
 export const pick = list => list[Math.floor(Math.random() * list.length)];
 
+// Takt, der auch weiterläuft, wenn der Tab im Hintergrund ist (dort bremst der Browser setInterval).
+// Gibt eine Funktion zum Anhalten zurück.
+export function ticker(ms, fn) {
+  try {
+    const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${+ms})`], { type: 'text/javascript' }));
+    const w = new Worker(url);
+    w.onmessage = fn;
+    return () => { w.terminate(); URL.revokeObjectURL(url); };
+  } catch {
+    const id = setInterval(fn, ms);
+    return () => clearInterval(id);
+  }
+}
+
 export const text = (v, max) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
 // Zum Vergleichen von Antworten: "Öl-Fass" == "oelfass"
