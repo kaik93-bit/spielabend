@@ -70,6 +70,10 @@ Die Tür ist nur mit Kette und Schloss zu, solange kein Spiel mit `group:'selfma
 - Vertrag für Phasen, `view`, Nachrichten und Ereignisse steht in [schaetz.md](schaetz.md). Eintrag für den Raum: `js/games/schaetz.js`, alles andere in `js/schaetz/`.
 - Testspieler holen sich Tipp und Bedenkzeit über `run.botTip(pid)`, das nie in einer `view` steht.
 
+### Schlechte Antwort gewinnt
+- Vertrag: [schlecht.md](schlecht.md). Nutzt `js/stand.js` (Stand und Ereignisbus), was neu ist, steht in `js/schlecht/ereignisse.js`.
+- Testspieler liefert das Spielmodul selbst im Feld `bot(v, mem, age, helpers, id)`, js/bots.js ruft es auf.
+
 ### Staubsauger-Simulator (nicht in der Auswahl)
 - Herausgenommen, die Dateien bleiben: `js/sauger/ton.js` und `assets/sauger/basis.glb` brauchen auch die anderen Spiele.
 - `js/sauger/zahlen.js`: alle Regeln und Preise, rein rechnerisch. Zum Umbalancieren reicht diese Datei.

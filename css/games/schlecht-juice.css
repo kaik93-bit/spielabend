@@ -1,0 +1,26 @@
+/* „Schlechte Antwort gewinnt“: Game-Juice. Bewegt nur translate und scale, damit das transform der Oberfläche frei bleibt. */
+
+/* Eigene Ebene auf body: schwebende Punkte, Blitz und Konfetti, nie im Weg */
+.schlecht-ebene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+.schlecht-konfetti,.schlecht-blitz{position:absolute;pointer-events:none}
+.schlecht-blitz{opacity:0;border-radius:var(--r-l);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--lamp) 45%,transparent),color-mix(in srgb,var(--sofa) 14%,transparent) 55%,transparent 80%);box-shadow:inset 0 0 70px 6px color-mix(in srgb,var(--lamp) 55%,transparent)}
+.schlecht-plus{position:absolute;padding:3px 11px;border-radius:99px;background:var(--green);color:#fff;font:800 17px/1.35 var(--display);white-space:nowrap;box-shadow:0 8px 18px -8px #000c;font-variant-numeric:tabular-nums}
+.schlecht-plus.gross{background:var(--lamp);color:var(--ink);font-size:20px}
+
+/* Wackeln darf keinen Querbalken erzeugen */
+#stage:has(.schlecht){overflow-x:hidden}
+
+@media(prefers-reduced-motion:no-preference){
+  .schlecht :is(button,[data-seite]){transition-property:translate,scale,transform,filter,color,background-color,box-shadow,opacity;transition-duration:.16s;transition-timing-function:cubic-bezier(.3,1.5,.5,1)}
+  @media(hover:hover){
+    .schlecht button:not(:disabled,[data-seite]):hover{translate:0 -2px;filter:brightness(1.08)}
+    [data-schlecht-wahl] .schlecht [data-seite]:hover{translate:0 -4px;filter:brightness(1.08)}
+  }
+  .schlecht button:not(:disabled,[data-seite]):active{translate:0 1px;scale:.95;transition-duration:.05s}
+  [data-schlecht-wahl] .schlecht [data-seite]:active{translate:0 1px;scale:.97;transition-duration:.05s}
+  .schlecht-vs{animation:schlecht-puls 1.6s ease-in-out infinite}
+}
+@keyframes schlecht-puls{0%,100%{scale:1}50%{scale:1.14}}
+
+/* Das feste Punkteschild kommt erst, wenn das schwebende Badge davongezogen ist */
+@media(prefers-reduced-motion:no-preference){.room:has(.schlecht) .mark.delta{animation-delay:2.3s}}

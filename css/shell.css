@@ -69,4 +69,4 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 /* Das Farbchaos hat Uhr und Ton-Knopf im Spielfeld */
 .room:has(.farbe) .clock,.room:has(.farbe) #mute{display:none!important}
 /* Das Schätz-Duell hat seine Uhr im Spielfeld, der Ton-Knopf bleibt in der Kopfzeile */
-.room:has(.schaetz) .clock{display:none!important}
+.room:has(:is(.schaetz,.schlecht)) .clock{display:none!important}

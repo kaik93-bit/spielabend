@@ -1,0 +1,221 @@
+/* „Schlechte Antwort gewinnt“: Duell auf der Bühne, links Orange, rechts Grün, der Sieger in Lampengold. Maße richten sich nach dem Spielfeld (Container). */
+#stage:has(>.schlecht){overflow:hidden;background:conic-gradient(from 152deg at 14% -14%,transparent,#ff7a4730 9deg,#ff7a4712 24deg,transparent 34deg),conic-gradient(from 174deg at 86% -14%,transparent,#2fc98a14 10deg,#2fc98a2e 25deg,transparent 34deg),radial-gradient(ellipse 60% 50% at 0 100%,#ff7a4726,transparent),radial-gradient(ellipse 60% 50% at 100% 100%,#2fc98a24,transparent),linear-gradient(#0c282f,#081b20)}
+.schlecht{--glut:linear-gradient(#ff9a5c,#ff6b33);--gold:linear-gradient(#ffe08c,var(--lamp));container:schlecht/size;position:relative;flex:1;min-height:0;line-height:1.25}
+.schlecht-in{--gap:14px;height:100%;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);gap:var(--gap)}
+.schlecht:not([data-phase=schreiben]) .schlecht-in{grid-template-rows:auto clamp(44px,16cqh,104px) minmax(0,1fr) auto}
+.schlecht ul{list-style:none;margin:0;padding:0}
+.schlecht svg:not(.fig){fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.schlecht-kopf{flex:none;display:block;width:var(--k,36px);height:var(--k,36px);border-radius:50%;overflow:hidden;background:linear-gradient(#2c6a70,#17434a)}
+.schlecht-kopf .fig{display:block;width:108%;margin:-1% -4%}
+.schlecht-kopf i{display:grid;place-items:center;height:100%;font:800 calc(var(--k,36px)*.5)/1 var(--display)}
+.schlecht kbd{padding:1px 7px;border-radius:6px;background:var(--glass-2);color:var(--text);font:700 13px/1.2 system-ui,sans-serif}
+
+/* Glas mit feinem Verlaufsrand von Orange nach Grün */
+:is(.schlecht-frage,.schlecht-box){position:relative;border-radius:var(--r-l);background:linear-gradient(160deg,#28606a8c,#0b252bb3);box-shadow:inset 0 1px 0 #ffffff24,0 22px 44px -26px #000}
+:is(.schlecht-frage,.schlecht-box)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.500px;pointer-events:none;background:linear-gradient(125deg,#ff9a63cc,#ffffff26 36%,#ffffff17 64%,#5fe0abcc);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
+/* Kopf: Runde, Duell, Uhr */
+.schlecht-oben{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 20px;min-height:44px}
+.schlecht-lauf{display:grid;gap:7px;min-width:150px}.schlecht-lauf b{font:800 18px/1 var(--display);white-space:nowrap}
+.schlecht-schritte{display:flex;gap:4px}.schlecht-schritte i{flex:1;height:6px;border-radius:9px;background:var(--glass-2)}
+.schlecht-schritte .war{background:var(--mint)}.schlecht-schritte .jetzt{background:var(--sofa);box-shadow:0 0 12px var(--sofa)}
+.schlecht-schild{padding:6px 18px;border-radius:99px;background:var(--green);color:#fff;font:800 16px/1.3 var(--display);white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff40,0 0 24px -6px #2fc98a}
+.schlecht-uhr{display:flex;align-items:center;gap:14px}
+.schlecht-uhr span{flex:1;height:14px;padding:3px;border-radius:99px;background:var(--field);box-shadow:inset 0 0 0 1px var(--hair)}
+.schlecht-uhr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--lamp) 45%,var(--sofa));transform-origin:0 50%;transition:transform .12s linear}
+.schlecht-uhr b{min-width:2ch;text-align:right;font:800 32px/1 var(--display);font-variant-numeric:tabular-nums}
+.schlecht-uhr.aus{visibility:hidden}[data-phase=aufloesung] .schlecht-uhr{opacity:.75}[data-phase=aufloesung] .schlecht-uhr i{background:var(--mint)}
+.schlecht-uhr.heiss i{background:#ff3b2e}.schlecht-uhr.heiss b{color:#ff8375}
+.schlecht-uhr.heiss span{animation:schlecht-heiss .5s ease-in-out infinite alternate}.schlecht-uhr.heiss b{animation:schlecht-uhrpuls .5s ease-in-out infinite alternate}
+@keyframes schlecht-heiss{to{background:#6b1a14;box-shadow:0 0 22px 3px #ff3b2e}}
+@keyframes schlecht-uhrpuls{to{transform:scale(1.16)}}
+
+/* ---- Frage ---- */
+.schlecht-frage{display:grid;padding:12px clamp(14px,4cqw,52px);text-align:center;letter-spacing:-.015em;line-height:1.16}
+.schlecht-platz{display:grid;align-content:center;min-height:0;overflow:hidden}
+.schlecht-platz>span{display:block;text-wrap:balance;text-shadow:0 3px 18px #0009}
+
+/* ---- Schreiben ---- */
+.schlecht-box{justify-self:center;width:min(780px,100%);padding:18px 20px 20px}
+.schlecht-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,auto);align-items:center;gap:12px 18px;margin:0}
+.schlecht-feld{grid-column:1/-1;position:relative;display:flex;border-radius:20px;background:var(--field);border:2px solid var(--sofa);box-shadow:inset 0 4px 14px #0009,0 0 26px -8px var(--sofa);transition:border-color .15s,box-shadow .15s}
+.schlecht-feld:focus-within{border-color:var(--lamp);box-shadow:inset 0 4px 14px #0009,0 0 0 4px color-mix(in srgb,var(--lamp) 26%,transparent),0 0 34px -6px var(--sofa)}
+.schlecht-falsch .schlecht-feld{border-color:var(--rose)}
+.schlecht-feld textarea{flex:1;height:calc(var(--ff,27px)*2.400 + 28px);padding:14px 84px 14px 20px;border:0;border-radius:18px;outline:0;background:none;resize:none;color:var(--text);font:700 var(--ff,27px)/1.2 var(--display);caret-color:var(--sofa);overflow:auto;scrollbar-width:none}
+.schlecht-feld textarea::placeholder{color:#8fb0b2;opacity:1}
+.schlecht-zahl{position:absolute;right:14px;bottom:10px;pointer-events:none;color:var(--dim);font:600 14px/1 var(--display);font-variant-numeric:tabular-nums}.schlecht-zahl b{color:var(--text);font-size:18px}
+.schlecht-zahl.knapp b{color:var(--lamp)}
+.schlecht-tipp{color:var(--dim);font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.schlecht-tipp b{color:var(--rose)}.schlecht-tipp strong{color:var(--mint)}
+.schlecht-los{--d:6px;--kante:#a33a10;min-height:58px;margin-bottom:6px;padding:4px 30px;border:0;border-radius:18px;background:var(--glut);color:var(--ink);font:800 24px/1.1 var(--display);box-shadow:inset 0 2px 0 #ffffff59,0 var(--d) 0 var(--kante),0 calc(var(--d) + 8px) 18px -8px #000c;transform:translateY(calc(6px - var(--d)));touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.schlecht-los:active{--d:1px}
+/* Abgeschickt und gesperrt */
+.schlecht-fest{display:grid;justify-items:center;align-content:center;gap:14px;min-height:172px;text-align:center}.schlecht-fest.neu{animation:schlecht-rein .35s cubic-bezier(.3,1.5,.5,1)}
+.schlecht-fest>small{display:flex;align-items:center;gap:7px;padding:5px 16px;border-radius:99px;background:var(--green);color:#fff;font-weight:700;font-size:15px}.schlecht-fest>small svg{width:18px}
+.schlecht-fest>div{display:grid;gap:12px;width:100%}.schlecht-fest.zwei>div{grid-template-columns:1fr 1fr}
+.schlecht-fest>div p{display:grid;align-content:center;gap:4px}.schlecht-fest.zwei p{padding:10px 14px;border-radius:16px;background:var(--field)}
+.schlecht-fest>div b{font:800 var(--fest,38px)/1.14 var(--display);color:var(--mint);overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 0 34px #2fc98a80}
+.schlecht-fest .lang b{font-size:calc(var(--fest,38px)*.76)}.schlecht-fest.zwei b{font-size:calc(var(--fest,38px)*.62)}.schlecht-fest.zwei .lang b{font-size:calc(var(--fest,38px)*.5)}
+.schlecht-fest>div span{color:var(--dim);font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.schlecht-zu{display:grid;gap:6px;color:var(--dim)}.schlecht-zu b{font:800 30px/1.1 var(--display);color:var(--text)}
+
+/* Fußzeile: was passiert, wie viele, wer schon */
+.schlecht-leute{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:18px;min-height:64px}
+.schlecht-ansage{font:800 24px/1.15 var(--display);color:var(--lamp)}[data-phase=wahl] .schlecht-ansage{flex:none}.schlecht-meins .schlecht-ansage{color:var(--mint)}
+.schlecht-stand{flex:none;line-height:1;font-weight:600;color:var(--dim);white-space:nowrap}.schlecht-stand b{font:800 26px/1 var(--display);color:var(--text);font-variant-numeric:tabular-nums}
+.schlecht-leute ul{flex:0 1 calc(var(--n)*92px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.schlecht-leute li{--k:42px;position:relative;display:grid;justify-items:center;gap:4px}
+.schlecht-leute li .schlecht-kopf{opacity:.55;box-shadow:0 0 0 2px var(--glass-2);transition:opacity .2s,box-shadow .2s}
+.schlecht-leute li>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.2;color:var(--dim)}
+.schlecht-leute .drin .schlecht-kopf{opacity:1;box-shadow:0 0 0 2.500px var(--mint),0 0 18px -2px var(--mint)}.schlecht-leute .drin>b{color:var(--text)}
+.schlecht-leute .ich>b{color:var(--lamp)}
+.schlecht-haken{position:absolute;top:calc(var(--k)*.62);left:calc(50% + var(--k)*.14);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mint);color:#06231a;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.9,.5,1)}
+.schlecht-haken svg{width:15px;stroke-width:4!important}.drin .schlecht-haken{transform:none}
+[data-phase=aufloesung] .schlecht-leute ul{display:none}
+
+/* ---- Voting-Bühne ---- */
+.schlecht-buehne{--vs:92px;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 44px minmax(0,1fr);padding:8px 0 8px}
+.schlecht-karte{--c:var(--sofa);--c2:#ff9a5c;--tief:#a33a10;--voll:var(--glut);container:schlechtkarte/size;position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:26px;background:none;color:var(--text);text-align:center;perspective:1300px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.schlecht-karte[data-seite="1"]{--c:#2fc98a;--c2:var(--mint);--tief:#064a34;--voll:linear-gradient(#17a071,#0a6b4c)}
+.schlecht-karte:focus-visible{outline-offset:5px;z-index:2}
+.schlecht-dreh{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.5,1)}
+.offen .schlecht-dreh{transform:rotateX(180deg)}
+.schlecht-dreh>span{position:absolute;inset:0;border-radius:inherit;-webkit-backface-visibility:hidden;backface-visibility:hidden}.schlecht-dreh{border-radius:inherit}
+.schlecht-rueck{display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle at 50% 42%,#ffffff4d,transparent 58%),repeating-conic-gradient(from 0deg at 50% 50%,#ffffff1f 0 10deg,transparent 10deg 20deg),var(--voll);box-shadow:inset 0 2px 0 #ffffff73,inset 0 0 0 5px #ffffff2e,0 8px 0 var(--tief),0 26px 34px -16px #000}
+[data-seite="1"] .schlecht-rueck{color:#fff}
+.schlecht-rueck b{font:800 min(170px,58cqh)/1 var(--display);text-shadow:0 5px 0 #0000002e}
+.schlecht-vorn{--rand:2.500px;--p:22px;--ra:52px;--rb:46px;transform:rotateX(180deg);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:26px 48px 20px;background:radial-gradient(ellipse 90% 70% at 50% 0,color-mix(in srgb,var(--c) 34%,transparent),transparent),linear-gradient(170deg,color-mix(in srgb,var(--c) 26%,#17424b),#0d2a31 85%);box-shadow:inset 0 0 0 var(--rand) var(--c),inset 0 2px 0 3px #ffffff1f,0 8px 0 var(--tief),0 26px 34px -16px #000;transition:background-color .2s,box-shadow .2s,filter .25s}
+.schlecht-vorn::before{content:"„";position:absolute;left:18px;top:-6px;font:800 min(120px,46cqh)/1 Georgia,serif;color:var(--c2);opacity:.42;line-height:.4;pointer-events:none}
+.schlecht-text{position:relative;display:grid;align-content:center;min-height:0;overflow:hidden}
+.schlecht-text>span{display:block;font-family:var(--display);font-weight:800;line-height:1.16;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 12px #0008}
+.ohne .schlecht-vorn::before{display:none}.ohne .schlecht-text>span{color:var(--dim);font-style:italic;font-weight:600}
+.schlecht-fuss{position:relative;display:grid;align-items:center}.schlecht-fuss>span{grid-area:1/1}
+.schlecht-anonym{color:var(--dim);font-size:min(17px,7cqh + 6px);font-weight:600}
+.schlecht-knopf{justify-self:center;display:flex;align-items:center;gap:12px;min-height:min(60px,100%);padding:4px 26px;border-radius:18px;background:var(--voll);color:var(--ink);font:800 23px/1.1 var(--display);box-shadow:inset 0 2px 0 #ffffff59,0 5px 0 var(--tief);transition:transform .12s,box-shadow .12s}
+[data-seite="1"] .schlecht-knopf{color:#fff;background:linear-gradient(#0f8a61,#0a6b4c)}
+.schlecht-knopf kbd{background:#0004;color:#fff;font-size:16px;padding:3px 9px}.schlecht-touch .schlecht-knopf kbd{display:none}
+.schlecht-fuss>:is(.schlecht-knopf,.schlecht-wer),:is(.wahl,[data-phase=aufloesung]) .schlecht-anonym,.gewaehlt .schlecht-anonym{visibility:hidden}
+.wahl .schlecht-knopf,.gewaehlt .schlecht-knopf,[data-phase=aufloesung] .schlecht-wer{visibility:visible!important}[data-phase=aufloesung] .schlecht-knopf{visibility:hidden!important}
+.schlecht-karte:active:not(:disabled) .schlecht-knopf{transform:translateY(4px);box-shadow:inset 0 2px 0 #ffffff59,0 1px 0 var(--tief)}
+.schlecht-karte:active:not(:disabled) .schlecht-vorn{filter:brightness(1.12)}
+@media(hover:hover){.schlecht-karte:hover:not(:disabled) .schlecht-vorn{--rand:4px;filter:brightness(1.12)}}
+/* Gewählt */
+.gewaehlt .schlecht-vorn{--rand:5px;box-shadow:inset 0 0 0 var(--rand) var(--lamp),0 8px 0 #8f6310,0 0 44px -4px var(--lamp)}
+[data-phase=wahl] .gewaehlt .schlecht-knopf{background:var(--gold);color:var(--ink);box-shadow:inset 0 2px 0 #ffffff80,0 2px 0 #8f6310;transform:translateY(3px)}.gewaehlt .schlecht-knopf kbd{display:none}
+.andere .schlecht-vorn{filter:saturate(.35) brightness(.8)}.andere .schlecht-knopf{visibility:hidden}
+.schlecht-meine{position:absolute;z-index:3;right:-6px;top:-9px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--ink);box-shadow:0 5px 12px -3px #000}.schlecht-meine svg{width:26px;stroke-width:4!important}
+[data-phase=wahl] .schlecht-meine{animation:schlecht-heran .35s cubic-bezier(.3,1.9,.5,1)}
+
+/* VS. */
+.schlecht-vs{position:relative;z-index:4;place-self:center;display:grid;place-items:center;width:var(--vs);height:var(--vs);margin:0 calc((44px - var(--vs))/2);color:var(--ink);font:900 calc(var(--vs)*.37)/1 var(--display);letter-spacing:-.03em;font-style:italic;pointer-events:none;filter:drop-shadow(0 6px 10px #000a)}
+.schlecht-vs::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#ffe9ac,var(--lamp) 45%,#ffab3d);clip-path:polygon(50% 0,59% 14%,75% 7%,78% 22%,93% 25%,86% 41%,100% 50%,86% 59%,93% 75%,78% 78%,75% 93%,59% 86%,50% 100%,41% 86%,25% 93%,22% 78%,7% 75%,14% 59%,0 50%,14% 41%,7% 25%,22% 22%,25% 7%,41% 14%)}
+
+/* Auflösung: Name und Punkte, Balken mit den Köpfen der Wähler */
+.schlecht-wer{display:grid;grid-template-rows:var(--ra) var(--rb);gap:8px;text-align:left}
+.schlecht-autor{display:flex;align-items:center;gap:12px;min-width:0}.schlecht-figur{--k:var(--ra);display:block;flex:none;border-radius:50%;box-shadow:0 0 0 2.500px var(--c2)}
+.schlecht-autor b{flex:1;font:800 min(26px,calc(var(--ra)*.5))/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.schlecht-autor b.ich{color:var(--lamp)}
+.schlecht-autor strong{padding:2px 14px;border-radius:99px;background:var(--mint);color:#06231a;font:800 min(24px,calc(var(--ra)*.5))/1.35 var(--display);font-variant-numeric:tabular-nums}.schlecht-autor .null{background:var(--glass-2);color:var(--text)}
+.schlecht-stimmen{display:flex;align-items:center;gap:12px}.schlecht-stimmen>b{flex:none;width:4.600ch;font:800 min(40px,calc(var(--rb)*.86))/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.schlecht-balken{position:relative;flex:1;height:100%;border-radius:12px;overflow:hidden;background:#061418cc;box-shadow:inset 0 0 0 1.500px var(--hair)}
+.schlecht-balken>i{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff1f 0 12px,transparent 12px 24px),var(--voll);transform-origin:0 50%;transition:transform .9s .15s cubic-bezier(.2,.9,.3,1)}
+.schlecht-balken>span{--k:min(calc(var(--rb) - 8px),38px);position:absolute;inset:0 auto 0 0;display:flex;align-items:center;justify-content:space-evenly;padding:0 3px}
+.schlecht-balken>span>span{flex:0 1 var(--k);display:grid;justify-content:center}.schlecht-balken .schlecht-kopf{box-shadow:0 0 0 2px #0b252b}.schlecht-balken .ich .schlecht-kopf{box-shadow:0 0 0 2.500px var(--lamp)}
+.schlecht-kampflos{display:none;align-self:center;font-weight:600;font-size:min(18px,calc(var(--rb)*.62));color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kampflos .schlecht-kampflos{display:block}.kampflos .schlecht-stimmen{display:none}
+.schlecht-band{position:absolute;z-index:3;top:-13px;left:0;right:0;width:max-content;margin:0 auto;display:flex;align-items:center;gap:7px;padding:4px 20px;border-radius:10px;background:var(--gold);color:var(--ink);font:800 20px/1.25 var(--display);white-space:nowrap;box-shadow:0 6px 14px -4px #000,0 0 26px -4px var(--lamp)}.schlecht-band svg{width:22px;stroke-width:1!important}
+.gleich .schlecht-band{background:#dcebea;box-shadow:0 6px 14px -4px #000}
+.sieg .schlecht-vorn{--rand:4px;background:radial-gradient(ellipse 90% 80% at 50% 20%,color-mix(in srgb,var(--c) 55%,transparent),transparent),linear-gradient(170deg,color-mix(in srgb,var(--c) 44%,#17424b),#12343a);box-shadow:inset 0 0 0 var(--rand) var(--lamp),0 8px 0 #8f6310,0 0 60px 4px #ffcf5a99;animation:schlecht-glanz 1.1s ease-in-out infinite alternate}
+.sieg .schlecht-kampflos{color:var(--text)}
+.verloren .schlecht-vorn{filter:saturate(.45) brightness(.82);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 50%,transparent),0 5px 0 #0a2024}
+@keyframes schlecht-glanz{to{filter:brightness(1.13)}}
+/* Keller-Sweep: Strahlen hinter der Antwort, dazu einmal ein Schriftzug quer über die Bühne */
+.schlecht-strahlen{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:none}
+.schlecht-gefegt .sieg .schlecht-strahlen{display:block}.schlecht-strahlen::before{content:"";position:absolute;left:50%;top:40%;width:220cqmax;height:220cqmax;margin:-110cqmax;background:repeating-conic-gradient(#ffcf5a38 0 9deg,transparent 9deg 18deg);animation:schlecht-dreht 26s linear infinite;-webkit-mask:radial-gradient(#000,transparent 50%);mask:radial-gradient(#000,transparent 50%)}
+@keyframes schlecht-dreht{to{transform:rotate(360deg)}}
+.schlecht-gefegt .schlecht-band{padding:5px 24px;font-size:25px;top:-17px;background:var(--glut)}.schlecht-gefegt .schlecht-band svg{width:26px}
+.schlecht-gefegt .schlecht-ansage{font-size:28px}
+.schlecht-sweep{position:absolute;z-index:9;left:-8%;right:-8%;top:50%;display:none;justify-items:center;gap:4px;padding:min(26px,4cqh) 0;pointer-events:none;color:var(--ink);background:repeating-linear-gradient(115deg,#ffffff24 0 26px,transparent 26px 52px),linear-gradient(90deg,#ff6b33,var(--lamp) 50%,#ff6b33);box-shadow:0 0 0 5px var(--ink),0 0 90px 10px #ffcf5a99;opacity:0}
+.schlecht-sweep b{font:900 italic min(13cqw,32cqh,150px)/.95 var(--display);letter-spacing:-.045em;white-space:nowrap;text-shadow:0 3px 0 #ffffff66}.schlecht-sweep span{font:800 min(4.400cqw,26px)/1.1 var(--display)}
+.schlecht-frisch.schlecht-gefegt .schlecht-sweep{display:grid;animation:schlecht-sweep 2.1s .55s linear both}
+@keyframes schlecht-sweep{0%{opacity:0;transform:translate(-100%,-50%) rotate(-5deg);animation-timing-function:cubic-bezier(.1,.9,.3,1)}16%{opacity:1;transform:translate(0,-50%) rotate(-5deg) scale(1.05)}22%,80%{opacity:1;transform:translate(0,-50%) rotate(-5deg);animation-timing-function:cubic-bezier(.7,0,.9,.4)}100%{opacity:0;transform:translate(100%,-50%) rotate(-5deg)}}
+
+/* Auftritt und Stillstand. Bewegt wird nur Inneres, die äußeren Karten gehören dem Juice. */
+@keyframes schlecht-rein{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes schlecht-heran{from{opacity:0;transform:scale(.3)}}
+@keyframes schlecht-band{from{opacity:0;transform:scale(.3)}}
+@keyframes schlecht-klapp{from{opacity:0;transform:perspective(400px) rotateX(-90deg)}}
+@keyframes schlecht-seite{from{opacity:0;translate:var(--von) 0}}
+.schlecht-neu .schlecht-frage{animation:schlecht-rein .5s cubic-bezier(.3,1.4,.5,1) backwards}.schlecht-neu .schlecht-box{animation:schlecht-rein .45s .12s cubic-bezier(.3,1.4,.5,1) backwards}
+.schlecht-neu .schlecht-dreh{--von:-70px;animation:schlecht-seite .5s .1s cubic-bezier(.2,1.2,.4,1) backwards}.schlecht-neu [data-seite="1"] .schlecht-dreh{--von:70px}
+.schlecht-frisch .schlecht-autor{animation:schlecht-klapp .5s .1s cubic-bezier(.3,1.5,.5,1) backwards;transform-origin:50% 0}
+.schlecht-frisch .schlecht-balken>span>span{animation:schlecht-heran .35s calc(.45s + var(--i)*70ms) cubic-bezier(.3,1.9,.5,1) backwards}
+.schlecht-frisch .schlecht-band{animation:schlecht-band .45s .75s cubic-bezier(.3,1.8,.5,1) backwards}
+.schlecht-frisch.schlecht-gefegt .schlecht-band{animation-delay:2.2s}
+.schlecht-still :is(*,*::before,*::after){transition:none!important}
+
+/* ---- Karten nach ihrer eigenen Höhe ---- */
+@container schlechtkarte (max-height:300px){.schlecht-vorn{--ra:40px;--rb:36px;padding:20px 42px 14px;gap:6px}.schlecht-wer{gap:6px}.schlecht-knopf{font-size:20px;min-height:48px;border-radius:15px}}
+@container schlechtkarte (max-height:215px){.schlecht-vorn::before{display:none}.schlecht-vorn{--ra:30px;--rb:26px;padding:14px 36px 9px;gap:4px}.schlecht-wer{gap:5px}.schlecht-knopf{font-size:17px;min-height:38px;padding:2px 18px;border-radius:12px}.schlecht-autor{gap:9px}.schlecht-stimmen{gap:8px}.schlecht-balken{border-radius:9px}}
+@container schlechtkarte (max-height:150px){.schlecht-vorn{--ra:24px;--rb:20px;padding:12px 32px 6px;gap:2px}.schlecht-wer{gap:3px}.schlecht-knopf{font-size:15px;min-height:30px;padding:1px 14px;border-radius:10px}.schlecht-knopf kbd{font-size:12px;padding:1px 6px}.schlecht-autor strong{font-size:14px;padding:0 9px}.schlecht-autor b{font-size:14px}.schlecht-balken .schlecht-kopf{box-shadow:none}}
+@container schlechtkarte (max-width:420px) and (min-height:151px){.schlecht-vorn{padding-inline:28px}}
+
+/* ---- Flach: Frage links, Eingabe rechts ---- */
+@container schlecht (min-width:560px) and (max-height:520px){
+  .schlecht-in{--gap:11px}[data-phase=schreiben] .schlecht-in{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.150fr)}
+  [data-phase=schreiben] :is(.schlecht-oben,.schlecht-leute){grid-column:1/-1}
+  .schlecht-box{width:100%;display:grid;align-content:center;padding:14px 16px}.schlecht-fest{--fest:30px;min-height:0}
+  .schlecht-form{grid-template-columns:minmax(0,1fr)}.schlecht-feld{--ff:24px}
+  .schlecht-leute{min-height:44px}.schlecht-leute li{--k:34px;gap:2px}.schlecht-leute li>b{font-size:12px}.schlecht-stand b{font-size:22px}.schlecht-ansage,.schlecht-gefegt .schlecht-ansage{font-size:21px}
+  .schlecht-buehne{--vs:78px}.schlecht-band{font-size:17px;padding:3px 16px}.schlecht-gefegt .schlecht-band{font-size:20px;padding:3px 18px}
+}
+@container schlecht (min-width:560px) and (max-height:330px){
+  .schlecht-in{--gap:6px}[data-phase=schreiben] .schlecht-in{gap:6px 12px}
+  .schlecht:not([data-phase=schreiben]) .schlecht-in{grid-template-rows:auto 38px minmax(0,1fr) auto}
+  .schlecht-oben{min-height:26px;gap:4px 14px}.schlecht-lauf{gap:4px;min-width:112px}.schlecht-lauf b{font-size:15px}.schlecht-schritte i{height:4px}
+  .schlecht-schild{padding:2px 12px;font-size:14px}.schlecht-uhr span{height:11px;padding:2px}.schlecht-uhr b{font-size:23px}
+  .schlecht-frage{padding:4px 14px;border-radius:14px}.schlecht-box{padding:8px 12px;border-radius:18px}
+  .schlecht-form{gap:5px}.schlecht-feld{--ff:18px;border-radius:14px}.schlecht-feld textarea{height:64px;padding:9px 62px 9px 13px}.schlecht-zahl{right:10px;bottom:8px;font-size:13px}.schlecht-zahl b{font-size:15px}
+  .schlecht-tipp{font-size:14px;line-height:18px}.schlecht-los{--d:4px;min-height:46px;margin-bottom:4px;font-size:20px;border-radius:14px}
+  .schlecht-fest{--fest:24px;gap:8px}.schlecht-fest>small{font-size:13px;padding:3px 12px}.schlecht-fest>div{gap:7px}.schlecht-fest.zwei p{padding:6px 9px}.schlecht-fest>div span{font-size:12px}.schlecht-zu b{font-size:22px}.schlecht-zu span{font-size:14px}
+  .schlecht-leute{min-height:26px;gap:12px}.schlecht-leute li{--k:24px}.schlecht-leute li>b{display:none}.schlecht-leute ul{flex-basis:calc(var(--n)*40px);gap:0}.schlecht-haken{width:14px;height:14px}.schlecht-haken svg{width:11px}
+  .schlecht-ansage,.schlecht-gefegt .schlecht-ansage{font-size:16px}.schlecht-stand{font-size:14px}.schlecht-stand b{font-size:18px}
+  .schlecht-buehne{--vs:58px;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);padding:7px 2px 4px}.schlecht-vs{margin:0 calc((28px - var(--vs))/2)}
+  .schlecht:not([data-phase=schreiben]) .schlecht-in:has(.schlecht-frage.lang){grid-template-rows:auto 46px minmax(0,1fr) auto}.schlecht-ansage{flex:none}
+  .schlecht-karte{border-radius:18px}.schlecht-band{top:-9px;font-size:14px;padding:1px 12px}.schlecht-band svg{width:16px}.schlecht-gefegt .schlecht-band{top:-10px;font-size:15px;padding:1px 14px}.schlecht-meine{width:28px;height:28px;right:-3px;top:-7px}.schlecht-meine svg{width:18px}
+}
+/* ---- Schmal: Handy hochkant, Karten übereinander ---- */
+@container schlecht (max-width:559px){
+  .schlecht-in{--gap:8px}.schlecht:not([data-phase=schreiben]) .schlecht-in{grid-template-rows:auto clamp(44px,15cqh,84px) minmax(0,1fr) auto}
+  .schlecht-oben{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;min-height:0}.schlecht-lauf{display:contents}.schlecht-lauf b{font-size:16px;align-self:center}.schlecht-schild{justify-self:end;padding:2px 12px;font-size:14px}
+  .schlecht-schritte{align-self:center;grid-row:2;grid-column:1/-1;margin-right:62%}.schlecht-schritte i{height:5px}.schlecht-uhr{grid-row:2;grid-column:1/-1;margin-left:42%;gap:8px}.schlecht-uhr span{height:11px;padding:2px}.schlecht-uhr b{font-size:21px;line-height:20px}
+  .schlecht-frage{padding:7px 12px;border-radius:18px}.schlecht-platz>span{hyphens:auto}
+  .schlecht-box{padding:10px 10px 8px;border-radius:20px}.schlecht-form{grid-template-columns:minmax(0,1fr);gap:7px}.schlecht-feld{--ff:20px;border-radius:15px}.schlecht-feld{padding-bottom:20px}.schlecht-feld textarea{height:calc(var(--ff)*3.600 + 12px);padding:10px 12px 0}.schlecht-zahl{right:11px;bottom:7px;font-size:13px}.schlecht-zahl b{font-size:15px}
+  .schlecht-tipp{font-size:14px;line-height:18px;text-align:center}.schlecht-los{min-height:52px;font-size:21px;border-radius:14px}
+  .schlecht-fest{--fest:27px;gap:9px;min-height:120px}.schlecht-fest>small{font-size:14px}.schlecht-fest.zwei>div{grid-template-columns:1fr;gap:6px}.schlecht-fest.zwei p{padding:6px 10px}.schlecht-fest>div span{font-size:12.500px;-webkit-line-clamp:1}.schlecht-zu b{font-size:24px}.schlecht-zu span{font-size:15px}
+  .schlecht-leute{min-height:30px;gap:3px 10px;flex-wrap:wrap}.schlecht-ansage,.schlecht-gefegt .schlecht-ansage{font-size:17px}.schlecht-stand{font-size:14px}.schlecht-stand b{font-size:18px}
+  .schlecht-leute ul{gap:0;flex:0 1 calc(var(--n)*48px)}.schlecht-leute li{--k:min(30px,5.700cqw)}.schlecht-leute li>b{display:none}.schlecht-haken{width:14px;height:14px}.schlecht-haken svg{width:11px}
+  .schlecht:not([data-phase=schreiben]) .schlecht-leute ul{display:none}
+  .schlecht-buehne{--vs:58px;grid-template:minmax(0,1fr) 26px minmax(0,1fr)/minmax(0,1fr);padding:7px 3px 7px}.schlecht-vs{margin:calc((26px - var(--vs))/2) 0}
+  .schlecht-karte[data-seite="1"] .schlecht-band{margin-left:12px} /* sonst liegt der VS-Stern darauf */
+  [data-phase=aufloesung] .schlecht-buehne{--vs:36px}
+  .schlecht-karte{border-radius:20px}.schlecht-vorn{padding-inline:18px!important}
+  .schlecht-band{top:-10px;font-size:15px;padding:2px 14px}.schlecht-band svg{width:17px}.schlecht-gefegt .schlecht-band{top:-12px;font-size:17px;padding:2px 16px}.schlecht-gefegt [data-seite="1"] .schlecht-band{font-size:15px;padding:2px 12px}.schlecht-gefegt [data-seite="1"] .schlecht-band svg{display:none}.schlecht-meine{width:30px;height:30px;right:-3px;top:-8px}.schlecht-meine svg{width:20px}
+  .schlecht-sweep b{font-size:min(14.500cqw,90px)}
+}
+@container schlecht (max-width:559px) and (max-height:430px){
+  .schlecht-in{--gap:5px}.schlecht:not([data-phase=schreiben]) .schlecht-in{grid-template-rows:auto 38px minmax(0,1fr) auto}.schlecht:not([data-phase=schreiben]) .schlecht-in:has(.schlecht-frage.lang){grid-template-rows:auto 56px minmax(0,1fr) auto}
+  .schlecht-oben{gap:3px 10px}.schlecht-lauf b{font-size:15px}.schlecht-schild{padding:1px 11px;font-size:13px}.schlecht-uhr b{font-size:19px;line-height:17px}
+  .schlecht-frage{padding:4px 10px;border-radius:14px}.schlecht-box{padding:7px 7px 5px;border-radius:16px}
+  .schlecht-feld{--ff:18px}.schlecht-feld{padding-bottom:17px}.schlecht-feld textarea{height:calc(var(--ff)*2.400 + 9px);padding:7px 11px 0}.schlecht-zahl{bottom:5px}.schlecht-form{gap:5px}.schlecht-los{--d:4px;min-height:46px;margin-bottom:4px}
+  .schlecht-fest{--fest:23px;min-height:0;gap:6px;padding:3px 0}.schlecht-fest>small{font-size:13px;padding:3px 12px}
+  .schlecht-leute{min-height:20px}.schlecht-leute li{--k:min(24px,5.700cqw)}.schlecht-ansage,.schlecht-gefegt .schlecht-ansage{font-size:15px}.schlecht-stand b{font-size:16px}
+  .schlecht-buehne{--vs:44px}[data-phase=aufloesung] .schlecht-buehne{--vs:32px}
+  .schlecht-buehne{grid-template-rows:minmax(0,1fr) 20px minmax(0,1fr);padding:6px 3px 4px}.schlecht-vs{margin:calc((20px - var(--vs))/2) 0}.schlecht-karte{border-radius:15px}
+}
+/* Bildschirmtastatur offen: nur Kopf, Frage, Feld und Knopf */
+@container schlecht (max-width:559px) and (max-height:310px){
+  [data-phase=schreiben] .schlecht-in{--gap:4px}[data-phase=schreiben] .schlecht-in{grid-template-rows:auto minmax(0,1fr) auto}
+  [data-phase=schreiben] .schlecht-oben{grid-template-columns:auto auto minmax(0,1fr)}.schlecht-schritte{display:none}[data-phase=schreiben] .schlecht-uhr{grid-row:1;grid-column:3;margin:0}
+  [data-phase=schreiben] .schlecht-leute{display:none}
+  .schlecht-tipp{display:none}.schlecht-falsch .schlecht-tipp{display:block}
+  .schlecht-form{grid-template-columns:minmax(0,1fr) auto}.schlecht-falsch .schlecht-tipp{grid-column:1/-1;grid-row:1}.schlecht-feld{grid-column:1}.schlecht-los{padding:4px 12px;font-size:16px}
+  .schlecht-feld{--ff:16px}.schlecht-feld textarea{height:64px;padding:5px 9px 0}
+}

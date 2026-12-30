@@ -129,7 +129,7 @@ export function playBots(host) {
     try {
       const v = g.run.view(p.id);
       if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key), { game: g });
-      for (const m of PLAY[g.def.id]?.(v, p.mem, Date.now() - p.mem.since, helpers, p.id) ?? []) {
+      for (const m of (PLAY[g.def.id] ?? g.def.bot)?.(v, p.mem, Date.now() - p.mem.since, helpers, p.id) ?? []) {
         if (host.game === g) g.run.act(p.id, m);
       }
     } catch (e) {

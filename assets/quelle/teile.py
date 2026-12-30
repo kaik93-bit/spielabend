@@ -209,3 +209,32 @@ def tag(s, p, col, rot, size=.34):
 tag('150', (.72, -.75, .86), '#0fa36c', (0, -.14, -.12)); tag('99?', (-.7, -.8, .3), '#8347dc', (0, .12, .12))
 word('?', .72, mat('#ffcf3a', .2, coat=1), (.86, -.1, 1.72), (math.pi / 2, .2, -.2), .09, .035)
 studio(); shoot('spiel-schaetz', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+# Schlechte Antwort gewinnt: goldener Haufen mit Glupschaugen als Pokal
+clear(); gold, red = mat('#ffb92e', .16, coat=1, metal=.35), mat('#c22f4a', .25, coat=.8)
+box((0, 0, .17), (1.35, 1.05, .34), mat('#2b2440', .3, coat=.8), .06); box((0, 0, .39), (1.1, .85, .12), red, .04)
+box((0, -.55, .17), (.72, .04, .22), mat('#ffd368', .2, metal=.6, coat=1), .03); word('1', .22, mat('#2b2440', .4), (0, -.59, .17), depth=.012, bevel=.004)
+for i, (R, r, z) in enumerate(((.4, .23, .64), (.31, .2, .94), (.2, .16, 1.2), (.09, .12, 1.4))):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=80, minor_segments=32); o = add(bpy.context.object, gold); o.location = (.03 * (-1) ** i, 0, z); o.rotation_euler = (.05, .09 * (-1) ** i, 0)
+    ball((0, 0, z), R, gold, (1, 1, .5))
+tube([(0, 0, 1.44), (.03, 0, 1.6), (.1, 0, 1.68), (.2, 0, 1.68)], .055, gold)
+for x, r in ((-.2, .17), (.2, .2)): ball((x, -.44, 1.06), r, mat('#fffdf6', .1, coat=1)); ball((x * .82, -.44 - r * .8, 1.04), r * .42, mat('#17141f', .1, coat=1), (1, .5, 1))
+tube([(-.24, -.62, .72), (-.1, -.67, .62), (.1, -.67, .62), (.24, -.62, .72)], .035, mat('#5b2712', .4))
+for s in (-1, 1): tube([(s * .56, 0, .62), (s * .95, 0, .72), (s * .98, 0, 1.08), (s * .72, 0, 1.24), (s * .42, 0, 1.12)], .06, gold)
+for p, r, c in (((-1.0, -.4, 1.5), .09, '#35e09a'), ((.95, -.3, 1.62), .11, '#ff5f9d'), ((1.08, -.5, .3), .08, '#35e09a')): ball(p, r, mat(c, .12, coat=1))
+studio(); shoot('spiel-schlecht', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+# Caption This: Sofortbild mit cooler Figur, darunter der dicke Meme-Text
+clear(); e = bpy.data.objects.new('f', None); sc.collection.objects.link(e)
+for o in (box((0, .12, 1.0), (1.7, .1, 1.75), mat('#fff8ea', .45, coat=.3), .04), box((0, .06, 1.12), (1.46, .04, 1.3), mat('#1fa7b8', .5), .01), box((0, .03, .62), (1.46, .04, .3), mat('#ff8a3d', .5), .01)): o.parent = e
+old = set(bpy.data.objects); pawn(0, -.12, 1.0, '#8e55e6', None, 'flat', 0); ich = [o for o in set(bpy.data.objects) - old if not o.parent]
+f = bpy.data.objects.new('g', None); sc.collection.objects.link(f); f.parent = e; f.location = (0, -.05, .52)
+for o in ich: o.parent = f
+schw = mat('#0c0b12', .06, coat=1)
+for x in (-.1, .1): box((x, -.4, 1.07), (.19, .05, .14), schw, .03).parent = f
+box((0, -.4, 1.125), (.44, .05, .035), schw, .01).parent = f
+def meme(s, z, size, y=-.5): word(s, size, mat('#ffffff', .3), (0, y, z), depth=.03, bevel=.006, parent=e); word(s, size, schw, (0, y + .05, z), depth=.03, bevel=.045, parent=e)
+meme('LOL', .34, .74)
+e.rotation_euler = (0, -.1, .16)
+for p, r, c in (((-1.05, -.4, 1.75), .1, '#ff5f9d'), ((1.05, -.4, .45), .12, '#ffcf3a'), ((1.02, -.2, 1.85), .08, '#35e09a')): ball(p, r, mat(c, .12, coat=1))
+studio(); shoot('spiel-meme', 480, 480, CAM, (0, 0, .95), lens=78, vivid=True)
