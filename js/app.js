@@ -390,6 +390,7 @@ function drawPlayers(s, isHost, playing) {
     let r = rows.get(p.id);
     if (!r) {
       const el = document.createElement('li');
+      el.dataset.pid = p.id; // Anker für Spiele, die etwas an der Zeile zeigen
       put(el, html`<div class="pbody"></div>`);
       rows.set(p.id, r = { el, s: '' });
     }
@@ -500,8 +501,11 @@ function options(def, s) {
     const wide = big(f) || (!open && (!all[i + 1] || big(all[i + 1])));
     open = !wide && !open;
     const cls = wide ? big(f) ? 'opt wide' : 'opt wide line' : 'opt';
+    // long: mehrzeilig. Der Umbruch hinter dem Tag wird vom Browser geschluckt, so bleibt ein eigener am Anfang erhalten.
     return f.text
-      ? html`<label class="${cls}" for="s-${f.key}">${f.label}<input id="s-${f.key}" data-key="${f.key}" maxlength="200" autocomplete="off" value="${s.settings[f.key]}"></label>`
+      ? html`<label class="${cls}" for="s-${f.key}">${f.label}${f.long
+        ? html`<textarea id="s-${f.key}" data-key="${f.key}" maxlength="${f.max ?? 200}" rows="3" autocomplete="off" spellcheck="false" placeholder="${f.hint ?? ''}">\n${s.settings[f.key]}</textarea>`
+        : html`<input id="s-${f.key}" data-key="${f.key}" maxlength="${f.max ?? 200}" autocomplete="off" value="${s.settings[f.key]}">`}</label>`
       : html`<fieldset class="${cls}"><legend>${f.label}</legend><div class="seg">${f.options.map(([, l], j) => html`<button type="button" data-key="${f.key}" data-i="${j}">${l}</button>`)}</div></fieldset>`;
   });
 }

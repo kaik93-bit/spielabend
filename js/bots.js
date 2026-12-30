@@ -69,6 +69,14 @@ const PLAY = {
     return v.phase === 'ask' && age > mem.wait && mem.once('go') ? [{ a: 'pick', n: v.n, i: Math.floor(rand(0, 4)) }] : [];
   },
 
+  // Tipp und Bedenkzeit kommen aus den Regeln (botTip), damit die Streuung zur Frage passt
+  schaetz(v, mem, age, h, id) {
+    if (v.phase !== 'frage' || v.watch || v.mine != null) return [];
+    mem.tip ??= h.botTip(id);
+    const t = mem.tip;
+    return t && t.v != null && age >= t.wait && mem.once('go') ? [{ a: 'tipp', n: v.n, v: t.v, x: t.x }] : [];
+  },
+
   // Fährt zum nächsten passenden Ding, beim Boss hinter ihm her. Einkaufen dürfen nur Menschen.
   sauger(v, mem) {
     const now = Date.now(), dt = Math.min(1, (now - (mem.at ?? now)) / 1000), s = v.s;
@@ -110,6 +118,7 @@ export function playBots(host) {
   if (!g?.run) return;
   const helpers = {
     hostView: () => g.run.view('p1'),
+    botTip: id => g.run.botTip?.(id), // was ein Bot schätzt, steht in keiner view
     word: () => host.players.map(p => g.run.view(p.id).word).find(Boolean) ?? '',
     // Das Lösungswort nur verraten, wenn der Gastgeber wirklich allein testet
     tell: text => { if (!host.players.some(p => !p.bot && p.id !== 'p1')) host.onEvent({ k: 'toast', text }); },
@@ -120,7 +129,7 @@ export function playBots(host) {
     try {
       const v = g.run.view(p.id);
       if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key), { game: g });
-      for (const m of PLAY[g.def.id]?.(v, p.mem, Date.now() - p.mem.since, helpers) ?? []) {
+      for (const m of PLAY[g.def.id]?.(v, p.mem, Date.now() - p.mem.since, helpers, p.id) ?? []) {
         if (host.game === g) g.run.act(p.id, m);
       }
     } catch (e) {

@@ -35,6 +35,8 @@ const SECRETS = {
   spion: v => v.role === 'watch' && !v.options && (v.phase === 'reveal' || !v.word) && (['guess', 'reveal'].includes(v.phase) || !v.spy),
   sauger: v => !v.offers.length && !v.host,
   quiz: v => v.mine == null && !v.pts && (v.phase !== 'ask' || (v.right == null && !v.who)),
+  schaetz: v => v.mine == null && (v.phase === 'wahr' || (v.answer === null && v.fact === '' &&
+    v.people.every(p => !p.gain && !p.win && (p.open || (p.guess === null && !p.joker && !p.wild))))),
 };
 function watcher(h, token) {
   const conn = { open: true, inbox: [], send(s) { this.inbox.push(JSON.parse(s)); }, close() {} };
@@ -59,7 +61,7 @@ function spy(h, g, conn) {
   }
   // Zuschauer versucht trotzdem mitzuspielen
   const n = mine.n ?? 0, r = mine.round ?? 0;
-  for (const m of [{ a: 'pick', n, i: 0 }, { a: 'guess', g: word ?? 'x' }, { a: 'vote', p: 'p2' }, { a: 'say', r, h: 'x' },
+  for (const m of [{ a: 'pick', n, i: 0 }, { a: 'tipp', n, v: 1, x: true }, { a: 'guess', g: word ?? 'x' }, { a: 'vote', p: 'p2' }, { a: 'say', r, h: 'x' },
     { a: 'ans', r, i: 0, v: 'Xaver' }, { a: 'stop', r }, { a: 'veto', r, i: mine.at, p: 'p2' }, { a: 'ready', r, i: mine.at }, { a: 'skip', r, i: mine.at }]) conn.act(m);
   if (h.players.find(p => p.id === me).score) problems.add(`${g.id}: Zuschauer bekommt Punkte`);
 }

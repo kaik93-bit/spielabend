@@ -44,7 +44,9 @@ Freiwillig: `fit: true` (Spiel füllt genau ein Fenster ohne Scrollen, Gestaltun
 - `mount` gibt `{ update(view), event(ev) }` zurück. Neu aufgebaut wird bei geändertem `view.key`.
 - `ui.fig(id, opts)` liefert die Figur eines Mitspielers als html-Raw, `ui.name(id)` seinen Namen. Dafür IDs in die `view` aufnehmen. Robust bleiben, falls `ui` fehlt: `ui?.fig(id)`.
 - Einstellungen: `{ key,label,options:[[wert,text]],def }`, `{ key,label,text:true,def }` oder neu `{ key,label,multi:true,options:[[wert,text]],def:[werte] }` (Mehrfachauswahl, Wert ist ein Array).
-- Der Gastgeber prüft: `options`-Werte müssen vorkommen, `text` höchstens 200 Zeichen, `multi` nur bekannte Werte und mindestens einer.
+- Zusätze für `text`: `max` (Höchstlänge, sonst 200), `long:true` (mehrzeiliges Feld, Enter macht eine neue Zeile), `hint` (kurzes Beispiel als Platzhalter), `secret:true` (Gäste erfahren nur, ob etwas gesetzt ist).
+- Der Gastgeber prüft: `options`-Werte müssen vorkommen, `text` höchstens `max` oder 200 Zeichen (Zeilenumbrüche bleiben), `multi` nur bekannte Werte und mindestens einer.
+- In der Spielerliste trägt jede Zeile `data-pid="<id>"` (`#players [data-pid]`), damit ein Spiel etwas an ihr zeigen kann.
 
 ### Zuschauer
 `players[].watch` (bool). Wer mitten im Spiel dazukommt, schaut erst zu und kann mit `{ me:'watch', on:false }` einsteigen. In der Lobby kann jeder außer dem Gastgeber zwischen Mitspielen und Zuschauen wechseln (`{ me:'watch', on }`), im laufenden Spiel geht nur der Einstieg. `ctx.online()` enthält keine Zuschauer, ihre Spielaktionen verwirft der Gastgeber, für Mindestzahl, Podium und Rangliste zählen sie nicht. Zuschauer bekommen `view(pid)` wie Außenstehende: Jedes Spiel muss mit einer fremden `pid` klarkommen, ohne Geheimes zu verraten, und in der `view` `watch:true` liefern, wenn `pid` nicht mitspielt (`!ctx.online().includes(pid)`). Steigt jemand ein, ruft der Gastgeber `run.changed()` auf.
@@ -64,7 +66,12 @@ Die Tür ist nur mit Kette und Schloss zu, solange kein Spiel mit `group:'selfma
 - `run.end()` (freiwillig) wird aufgerufen, wenn das Spiel endet oder abgebrochen wird, zum Beispiel zum Speichern.
 - `ui.who(id)` liefert `{ name, fig }` als Rohdaten, `skin(fig, back)` aus js/figur.js die Bemalung für 3D-Figuren.
 
-### Staubsauger-Simulator
+### Schätz-Duell
+- Vertrag für Phasen, `view`, Nachrichten und Ereignisse steht in [schaetz.md](schaetz.md). Eintrag für den Raum: `js/games/schaetz.js`, alles andere in `js/schaetz/`.
+- Testspieler holen sich Tipp und Bedenkzeit über `run.botTip(pid)`, das nie in einer `view` steht.
+
+### Staubsauger-Simulator (nicht in der Auswahl)
+- Herausgenommen, die Dateien bleiben: `js/sauger/ton.js` und `assets/sauger/basis.glb` brauchen auch die anderen Spiele.
 - `js/sauger/zahlen.js`: alle Regeln und Preise, rein rechnerisch. Zum Umbalancieren reicht diese Datei.
 - `js/games/sauger.js`: Gastgeberlogik, prüft Reichweite, Größe und Preise. `js/sauger/spiel.js`: Bedienung. `js/sauger/welt.js`: 3D (Three.js, wird erst beim Spielstart geladen). `js/sauger/ton.js`: Töne.
 - Wo etwas liegt, rechnet jeder Browser aus `thing(ort, platz, generation)` selbst aus. Übertragen werden nur die Generationen.

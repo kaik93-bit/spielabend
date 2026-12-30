@@ -1,0 +1,22 @@
+/* Schätz-Duell: Game-Juice. Bewegt nur translate und scale, damit das transform der Oberfläche frei bleibt. */
+
+/* Eigene Ebene auf body: schwebende Punkte und Konfetti, nie im Weg */
+.schaetz-ebene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+.schaetz-konfetti{position:absolute;pointer-events:none}
+.schaetz-plus{position:absolute;padding:3px 11px;border-radius:99px;background:var(--green);color:#fff;font:800 17px/1.35 var(--display);white-space:nowrap;box-shadow:0 8px 18px -8px #000c;font-variant-numeric:tabular-nums}
+.schaetz-plus.exakt{background:var(--lamp);color:var(--ink)}
+.schaetz-plus.minus{background:var(--red);color:#fff}
+
+/* Wackeln darf keinen Querbalken erzeugen */
+#stage:has(.schaetz){overflow-x:hidden}
+
+@media(prefers-reduced-motion:no-preference){
+  .schaetz :is(button,[data-karte]){transition-property:translate,scale,transform,filter,background-color,box-shadow,opacity;transition-duration:.16s;transition-timing-function:cubic-bezier(.3,1.5,.5,1)}
+  @media(hover:hover){
+    .schaetz [data-karte]:hover{translate:0 -3px}
+    .schaetz button:not(:disabled):hover{translate:0 -2px;filter:brightness(1.08)}
+  }
+  .schaetz button:not(:disabled):active{translate:0 1px;scale:.95;transition-duration:.05s}
+}
+/* Das feste Punkteschild kommt erst, wenn das schwebende Badge davongezogen ist */
+@media(prefers-reduced-motion:no-preference){.room:has(.schaetz) .mark.delta{animation-delay:2.3s}}

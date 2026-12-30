@@ -193,3 +193,19 @@ def splat(x, y, z, r, c, n=11):
 splat(-1.0, 1.3, 1.42, .32, '#1ee8ff', 14); splat(1.0, 1.0, .3, .34, '#ff3fa4', 14); splat(-.62, .4, .02, .22, '#4dff5e', 12)
 for p, r, c in (((-1.08, -.35, .42), .13, '#ff8a2a'), ((.6, -.2, 1.5), .14, '#ffe02e'), ((1.1, 0, 1.05), .1, '#4dff5e'), ((-.25, -.3, 1.72), .08, '#ff3fa4')): ball(p, r, mat(c, .1, coat=1))
 studio(); shoot('spiel-farbe', 480, 480, CAM, AIM, lens=84, vivid=True)
+
+# Schätz-Duell: großes Glas voller Kugeln, davor ein Lineal und zwei Tipp-Schilder
+clear(); random.seed(11)
+for i in range(150):
+    a, d, z = random.uniform(0, 6.28), .6 * math.sqrt(random.random()), random.uniform(.17, 1.12)
+    ball((math.cos(a) * d - .1, math.sin(a) * d + .15, z), random.uniform(.12, .15), mat(random.choice(('#ff7a2a', '#35e09a', '#ffcf3a', '#ff5f9d', '#2f9dff')), .14, coat=1))
+g = mat('#dff6ff', .04, coat=1); t = g.node_tree; bs = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); bs.inputs['Alpha'].default_value = .16
+lathe([(0, 0), (.72, 0), (.8, .08), (.8, 1.25), (.68, 1.42), (.68, 1.5)], g, (-.1, .15, 0))
+lathe([(0, 1.66), (.7, 1.66), (.76, 1.62), (.76, 1.48), (.7, 1.46), (0, 1.46)], mat('#ff7a47', .25, coat=.8), (-.1, .15, 0))
+def tag(s, p, col, rot, size=.34):
+    e = bpy.data.objects.new('t', None); sc.collection.objects.link(e); e.location = p; e.rotation_euler = rot
+    for o in (box((0, 0, 0), (.86, .1, .52), mat(col, .3, coat=.6), .05), box((0, -.045, 0), (.74, .04, .4), mat('#fff8ea', .5), .03)): o.parent = e
+    word(s, size, mat('#1d1a24', .5), (0, -.075, 0), depth=.012, bevel=.004, parent=e)
+tag('150', (.72, -.75, .86), '#0fa36c', (0, -.14, -.12)); tag('99?', (-.7, -.8, .3), '#8347dc', (0, .12, .12))
+word('?', .72, mat('#ffcf3a', .2, coat=1), (.86, -.1, 1.72), (math.pi / 2, .2, -.2), .09, .035)
+studio(); shoot('spiel-schaetz', 480, 480, CAM, AIM, lens=84, vivid=True)

@@ -22,7 +22,7 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b
 function setting(field, value) {
   if (!field) return;
   // Nicht trimmen, sonst verschwindet beim Tippen jedes Leerzeichen
-  if (field.text) return typeof value === 'string' ? value.slice(0, 200) : undefined;
+  if (field.text) return typeof value === 'string' ? value.slice(0, field.max ?? 200) : undefined;
   const known = field.options.map(([v]) => v);
   if (!field.multi) return known.includes(value) ? value : undefined;
   if (!Array.isArray(value)) return;

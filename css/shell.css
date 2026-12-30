@@ -20,7 +20,7 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .mark{padding:3px 9px;border-radius:99px;font:700 12.500px/1.35 system-ui,sans-serif;background:var(--green);color:#fff}
 .mark.part{background:var(--glass-2);color:var(--text)}.mark.streak{background:#ff9d3f;color:var(--ink)}.mark.delta{animation:mark-pop .45s cubic-bezier(.3,1.6,.5,1) backwards}.mark.zero{background:var(--glass-2);color:var(--dim)}
 @keyframes mark-pop{from{opacity:0;transform:translateY(14px) scale(.4)}}
-.mark.spy{background:var(--red)}.mark.turn:not(.got){background:var(--lamp);color:var(--ink)}
+.mark.spy,.mark.minus{background:var(--red)}.mark.turn:not(.got){background:var(--lamp);color:var(--ink)}
 .fit .panel{display:flex;flex:1 1 220px;min-height:170px}.fit .chat{flex:1 1 220px;min-height:170px;max-height:none}
 @media(min-width:900.100px){.fit.hushed .chat,.fit:not(.hushed) .panel{display:none}}
 .fit main{margin:0;min-height:0}
@@ -68,3 +68,5 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 @media(max-width:900px){.fold #sidebtn{display:none!important}.fit.fold .reacts{grid-row:4}}
 /* Das Farbchaos hat Uhr und Ton-Knopf im Spielfeld */
 .room:has(.farbe) .clock,.room:has(.farbe) #mute{display:none!important}
+/* Das Schätz-Duell hat seine Uhr im Spielfeld, der Ton-Knopf bleibt in der Kopfzeile */
+.room:has(.schaetz) .clock{display:none!important}

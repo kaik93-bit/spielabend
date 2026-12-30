@@ -19,20 +19,25 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 | Stadt Land Fluss | 2 | Ein Buchstabe, eigene Kategorien, Antworten gemeinsam anzweifeln |
 | Der Spion | 3 | Alle kennen das Wort, nur einer blufft. Geredet wird über Discord |
 | Blitzquiz | 2 | Vier Antworten, eine stimmt, schnell sein lohnt sich |
-| Staubsauger-Simulator | 1 | 3D: zusammen alles einsaugen, vom Krümel bis zum Planeten |
+| Schätz-Duell | 2 | Alle schätzen geheim eine Zahl, wer am nächsten liegt, punktet |
 | Keller-Farbchaos | 2 | 3D-Paintball: 90 Sekunden jeder gegen jeden, treffen und den Keller färben |
 
-Die ersten vier sind die Klassiker, Staubsauger-Simulator und Keller-Farbchaos stehen hinter der Tür „Selfmade“.
+Die ersten fünf sind die Klassiker, das Keller-Farbchaos steht hinter der Tür „Selfmade“.
 
-### Staubsauger-Simulator
+### Schätz-Duell
 
-- Alle fahren gleichzeitig durch dieselbe 3D-Welt und füllen eine gemeinsame Kasse. Davon kauft ihr Verbesserungen.
-- Fünf Orte: Keller, Garten, Stadt, die ganze Welt, Weltall. Am Ende jedes Ortes wartet ein Boss. Raus aus den roten Kreisen!
-- Danach könnt ihr mit einem Urknall neu anfangen und bekommt Goldstaub für dauerhafte Boni.
-- **Steuerung:** WASD, Pfeiltasten oder gedrückte Maus, am Handy mit dem Finger ziehen. Leertaste ist Turbo, E der Magnet (beides erst kaufen).
-- **Spielstand:** Er wird von selbst im Browser des Gastgebers gespeichert, es gibt drei Plätze. Eure Roboter sammeln weiter, wenn ihr weg seid.
-- Mitspieler bekommen eine Kopie. Ist der Gastgeber mal nicht da, kann ein anderer den Raum öffnen und im Reiter „Runde“ die Kopie übernehmen.
-- „Feierabend“ im Reiter „Runde“ beendet das Spiel und zeigt, wer am fleißigsten war.
+- **Ablauf:** Frage, alle tippen geheim eine Zahl, dann klappen die Tipps vom kleinsten zum größten auf, zum Schluss kommt die Antwort. Haben alle getippt, geht es sofort weiter.
+- **Punkte:** Wer am nächsten dran ist, bekommt 100 (bei Gleichstand alle), genau getroffen gibt es 50 dazu. Ohne Tipp keine Punkte.
+- **Joker ×2:** einmal pro Spiel, du schickst ihn mit deinem Tipp ab. Liegst du vorn, zählt die Runde doppelt, sonst kostet er 50 Punkte (nie unter 0). Der Gastgeber kann ihn abschalten.
+- **Einstellungen:** Themen, 5, 7 oder 10 Fragen, 15, 25 oder 40 Sekunden.
+- **Eigene Fragen:** eine je Zeile oder mit `;` getrennt, hinter dem `=` die Zahl und wenn du willst die Einheit:
+
+```
+Wie weit ist es zum Mond? = 384400 km
+In welchem Jahr kam Minecraft raus? = 2011 Jahr
+```
+
+  Sie kommen zuerst dran, der Rest aus dem Fragenvorrat. Mitspieler sehen sie nicht vorab, wer sie schreibt, kennt aber die Antworten. Eingebaute Fragen stehen in `js/schaetz/fragen.js`.
 
 ### Keller-Farbchaos
 
@@ -47,7 +52,7 @@ Jeder baut sich seine Figur aus Farbe, Gesicht, Hut, Oberteil und Extra (zum Bei
 
 ## Zuschauer und Reaktionen
 
-- Wer mitten im Spiel dazukommt, schaut erst zu. Er kann sofort einsteigen oder bis zur nächsten Runde warten. Beim Staubsauger-Simulator fährt er gleich mit.
+- Wer mitten im Spiel dazukommt, schaut erst zu. Er kann sofort einsteigen oder bis zur nächsten Runde warten.
 - In der Lobby kann jeder außer dem Gastgeber zwischen Mitspielen und Zuschauen wechseln.
 - Zuschauer bekommen keine Punkte und zählen nicht für Mindestzahl, Podium oder Rangliste.
 - Alle, auch Zuschauer, können mit 😂 🔥 👏 😱 🤔 💀 ❤️ 🤡 reagieren.
@@ -77,7 +82,7 @@ Auf der Startseite „Allein testen“ wählen oder im Raum „Testspieler dazuh
 - **Online-Rangliste:** Sobald du einen Namen gespeichert hast, bekommt dein Browser bei Firebase ein anonymes Konto, ohne E-Mail und Passwort. Nach dem ersten gewerteten Spiel stehen dort Name, Figur und Spielzahlen, **öffentlich lesbar**. Nimm einen Spitznamen.
 - **Löschen:** „Alles auf diesem Gerät löschen“ im Figurenfenster entfernt auch deinen Online-Eintrag. Kopien in den Browsern der Mitspieler können bleiben.
 - Die 3D-Technik ([Three.js](https://threejs.org)) und PeerJS lädt dein Browser vom Dienst unpkg.com. Der sieht dabei deine IP-Adresse.
-- **Speicherung im Browser:** Name, Figur, die Zugangsschlüssel, die Rangliste und die Spielstände vom Staubsauger-Simulator liegen im lokalen Speicher deines Browsers. Die Schlüssel gehen nie an Mitspieler.
+- **Speicherung im Browser:** Name, Figur, die Zugangsschlüssel und die Rangliste liegen im lokalen Speicher deines Browsers. Die Schlüssel gehen nie an Mitspieler.
 - **Weitergabe:** Mitspieler bekommen beim Spielen deine Kopie der Rangliste, also auch Namen und Zahlen anderer.
 - Das Spiel läuft im Browser des Gastgebers. Schließt er den Tab, ist der Raum zu. Lädt er neu, kommt der Raum samt Mitspielern zurück, ein laufendes Spiel aber nicht.
 - Manche Firmen-, Schul- und Mobilfunknetze blockieren direkte Verbindungen. Dann hilft ein anderes Netz.
@@ -115,6 +120,7 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 
 - `node test/zeitraffer.mjs` spielt alle Spiele mit den Testspielern im Zeitraffer durch.
 - `node test/rangliste.mjs` prüft die Rangliste.
-- `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator.
+- `node test/schaetz.mjs` prüft Fragen und Regeln vom Schätz-Duell, `node test/schaetz-raum.mjs` das Spiel im Raum mit Gästen und Testspielern.
+- `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator (gerade nicht in der Auswahl).
 - `node test/farbe.mjs` prüft Regeln, Bots und Abgleich vom Keller-Farbchaos.
 - `test/figuren.html` zeigt die Figuren (über den lokalen Server öffnen).
