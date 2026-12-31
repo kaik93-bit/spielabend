@@ -72,3 +72,5 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .room:has(:is(.schaetz,.schlecht)) .clock{display:none!important}
 /* Pfand-Chaos läuft ohne Uhr */
 .room:has(.pfand) .clock{display:none!important}
+/* Keller-Claim hat seine Uhr im Spielfeld */
+.room:has(.claim) .clock{display:none!important}

@@ -11,7 +11,7 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 3. Wer den Link öffnet, ist dabei (bis zu 12 Leute).
 4. Der Gastgeber wählt das Spiel und startet.
 
-## Die acht Spiele
+## Die neun Spiele
 
 | Spiel | Ab | Worum es geht |
 | --- | --- | --- |
@@ -23,8 +23,9 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 | Schlechte Antwort gewinnt | 3 | Zwei antworten auf dieselbe absurde Frage, der Rest stimmt ab |
 | Keller-Farbchaos | 2 | 3D-Paintball: 90 Sekunden jeder gegen jeden, treffen und den Keller färben |
 | Pfand-Chaos | 1 | 3D-Koop: gemeinsam eine Milliarde Dosen wegräumen und vom Pfand Maschinen kaufen |
+| Keller-Claim | 1 | Lauf Schleifen, nimm Fläche ein und kapp die Spuren der anderen, auch gegen KI |
 
-Die ersten sechs sind die Klassiker, Keller-Farbchaos und Pfand-Chaos stehen hinter der Tür „Selfmade“.
+Die ersten sechs sind die Klassiker, Keller-Farbchaos, Pfand-Chaos und Keller-Claim stehen hinter der Tür „Selfmade“.
 
 ### Schätz-Duell
 
@@ -54,6 +55,14 @@ In welchem Jahr kam Minecraft raus? = 2011 Jahr
 - Ist der Berg weg, startet der Gastgeber eine neue Lieferung mit dauerhaft doppelter Leistung.
 - Der Spielstand liegt im Browser des Gastgebers (drei Garagen).
 - Preise und Tempo ändern: `js/pfand/zahlen.js`. Technik: [docs/pfand.md](docs/pfand.md).
+
+### Keller-Claim
+- Lenken mit Maus, WASD, Pfeiltasten oder dem Finger. Lauf aus deiner Fläche und komm zurück: Alles Umrundete gehört dir, auch fremde Fläche.
+- Wer eine offene Spur kreuzt, wirft ihren Besitzer raus. Deine eigene Spur ist genauso gefährlich.
+- **Endlos** läuft, bis der Gastgeber beendet, dein bestes Leben zählt. **2-Minuten-Showdown:** Die Fläche beim Abpfiff zählt, Kills geben Punkte dazu.
+- Neben euch laufen bis zu neun KI-Gegner herum (in den Einstellungen abschaltbar).
+- Der Skin „Gold-Krone“ wird ab 15 % Fläche oder 3 Kills in einem Leben frei.
+- Tempo, Größe und Punkte ändern: `js/claim/basis.js`. Technik: [docs/claim.md](docs/claim.md).
 
 ### Keller-Farbchaos
 
@@ -141,5 +150,6 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 - `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator (gerade nicht in der Auswahl).
 - `node test/spion.mjs` und `node test/spion-raum.mjs` prüfen Tipps, Punkte und Geheimhaltung beim Spion.
 - `node test/pfand.mjs` und `node test/pfand-raum.mjs` prüfen Regeln, Speichern und Raum von Pfand-Chaos.
+- `node test/claim.mjs` und `node test/claim-raum.mjs` prüfen Fläche, KI-Gegner, Regeln und Raum von Keller-Claim.
 - `node test/farbe.mjs` prüft Regeln, Bots und Abgleich vom Keller-Farbchaos.
 - `test/figuren.html` zeigt die Figuren (über den lokalen Server öffnen).

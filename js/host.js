@@ -157,8 +157,8 @@ export class Host {
     const p = this.players.find(q => q.id === pid);
     if (!p) return;
     if (m.me) return this.personal(p, m);
-    // Zuschauer spielen nicht. Ausnahme: Das bisherige Bild und alte Farbkleckse dürfen sie abholen.
-    if (this.game && (!p.watch || (['malen', 'farbe'].includes(this.game.def.id) && m.a === 'sync'))) this.game.run.act(pid, m);
+    // Zuschauer spielen nicht. Ausnahme: Das bisherige Bild, alte Farbkleckse und die Arena dürfen sie abholen.
+    if (this.game && (!p.watch || (['malen', 'farbe', 'claim'].includes(this.game.def.id) && m.a === 'sync'))) this.game.run.act(pid, m);
   }
 
   // Was jeder für sich selbst einstellen darf

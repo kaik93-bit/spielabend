@@ -142,6 +142,11 @@ for (const g of GAMES) for (let run = 0; run < 20; run++) {
       for (const k of ['greif', 'kumpel']) h.act('p1', { a: 'kauf', k });
       if (now - t0 > 40e3) { h.act('p1', { a: 'ende' }); await flush(); }
     }
+    // Keller-Claim läuft endlos, bis der Gastgeber zur Siegerehrung ruft
+    if (g.id === 'claim' && v) {
+      h.act('p1', { a: 'los', skin: run % 11, name: 'Ich' });
+      if (now - t0 > 40e3) { h.act('p1', { a: 'ende' }); await flush(); }
+    }
     if (g.id === 'farbe' && v?.phase === 'bereit' && !v.ready.includes('p1')) { h.act('p1', { a: 'ready' }); await flush(); }
     if (inside && g.id === 'stadt' && ['review', 'board'].includes(v?.phase)) { zora.act({ a: 'ready', r: v.round, i: v.at }); await flush(); }
     if (v?.phase === 'board') h.act('p1', { a: 'ready', r: v.round, i: v.at });

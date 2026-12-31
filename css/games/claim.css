@@ -1,0 +1,182 @@
+/* Keller-Claim: Arena, Minimap, Start-Overlay und Anzeige. Maße richten sich nach der Bühne (.claim). */
+.play #stage:has(.claim){padding:0;gap:0}
+.claim{position:relative;flex:1 1 0;min-height:0;overflow:hidden;container-type:size;background:var(--bg);line-height:1.3;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.claim-wait{display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--sofa) 26%,transparent),transparent 62%),var(--bg)}
+.claim-wait h2{color:var(--lamp)}.claim-wait p{margin-top:8px;color:var(--dim);max-width:44ch}
+
+.claim-bild{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+.claim-karte{position:absolute;right:10px;bottom:10px;z-index:4;width:clamp(92px,24cqmin,184px);aspect-ratio:1;border-radius:50%;pointer-events:none}
+.claim[data-lage=start] .claim-karte,.claim[data-lage=ende] .claim-karte{visibility:hidden}
+
+.claim-hud{position:absolute;inset:0;z-index:5;pointer-events:none;font-variant-numeric:tabular-nums}
+.claim-hud [hidden]{display:none!important}
+.claim-hud :where(p,h2,ol,ul,dl,dd){margin:0;padding:0;list-style:none}
+.claim-hud svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.claim-glas{border-radius:var(--r);background:color-mix(in srgb,var(--panel) 84%,transparent);box-shadow:inset 0 0 0 1px var(--glass-2),var(--drop)}
+
+/* Oben: eigener Stand links, Uhr in der Mitte, Rangliste rechts */
+.claim-oben{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template:'stand uhr top' auto/minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}
+.claim-stand{grid-area:stand;justify-self:start;padding:6px 14px 8px}
+.claim-anteil{display:block;font:800 34px/1.25 var(--display);color:var(--mint);white-space:nowrap}
+.claim-stand p{display:flex;flex-wrap:wrap;gap:0 12px;font-size:14px;color:var(--dim);white-space:nowrap}
+.claim-stand p b{color:var(--text)}
+.claim-uhr{grid-area:uhr;padding:4px 18px;border-radius:99px;font:800 26px/1.25 var(--display);color:var(--lamp)}
+.claim-uhr.claim-knapp{background:var(--sofa);color:var(--ink)}
+.claim-top{grid-area:top;justify-self:end;width:min(270px,100%);padding:5px}
+.claim-top ol{display:grid;gap:2px}
+.claim-top li{position:relative;display:grid;grid-template-columns:1.3em minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 8px 2px 6px;border-radius:9px;overflow:hidden;font-size:14px;line-height:1.35}
+.claim-top li>*{position:relative}
+.claim-top li i{position:absolute;inset:0;transform-origin:0 0;background:color-mix(in srgb,var(--c) 30%,transparent);border-left:4px solid var(--c);transition:transform .25s linear}
+.claim-top em{font-style:normal;color:var(--text);text-align:right}
+.claim-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.claim-top b{font-weight:700}
+.claim-top .claim-erster em{color:var(--lamp);font-weight:800}
+.claim-top .claim-ich{box-shadow:inset 0 0 0 1.5px var(--text);font-weight:700}
+
+.claim-meldungen{position:absolute;left:64px;right:calc(clamp(92px,24cqmin,184px) + 20px);bottom:14px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:600;text-align:center}
+.claim-meldungen li{max-width:100%;padding:5px 14px;overflow-wrap:anywhere;animation:claim-rein .2s ease-out}
+.claim-meldungen .claim-gold{background:var(--lamp);color:var(--ink)}
+@keyframes claim-rein{from{opacity:0;transform:translateY(10px)}}
+.claim-hud .claim-zu{position:absolute;left:10px;bottom:10px;max-width:calc(100% - clamp(92px,24cqmin,184px) - 30px);padding:8px 14px;font-size:14px}
+.claim-hud:has(.claim-zu:not([hidden])) .claim-menue{bottom:70px}
+
+.claim-menue{position:absolute;left:10px;bottom:10px;display:grid;justify-items:start;gap:6px;z-index:12;pointer-events:auto}
+.claim-knopf{display:grid;place-items:center;width:44px;height:44px;border:0;color:var(--text);border-radius:14px}
+.claim-klapp{display:grid;gap:6px;padding:8px}
+.claim-klapp button{min-height:44px;padding:4px 18px;border:0;border-radius:99px;background:var(--glass-2);color:var(--text);font-weight:700;white-space:nowrap}
+@media(hover:hover){.claim-klapp button:hover,.claim-knopf:hover{background:var(--raise-2)}}
+
+/* Fenster: Start, Game-Over, Ergebnis */
+.claim-schirm{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:12px}
+.claim-start{z-index:8;pointer-events:auto;background:radial-gradient(closest-side,#04100f99,#04100f40)}
+/* Weichzeichnen nur bei den Fenstern: über der laufenden Arena kostet es im Spiel Bilder */
+.claim-fenster{-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);pointer-events:auto;max-width:100%;max-height:100%;overflow:hidden;border-radius:var(--r-l);animation:claim-auf .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes claim-auf{from{opacity:0;transform:scale(.92)}}
+
+.claim-start .claim-fenster{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:22px;width:min(840px,100%);padding:20px;box-shadow:inset 0 0 0 1px var(--glass-2),inset 0 3px 0 var(--sofa),var(--drop)}
+.claim-links,.claim-rechts{display:flex;flex-direction:column;gap:10px}
+.claim-rechts{gap:14px}
+.claim-titel h2{font-size:38px;line-height:1.25;color:var(--lamp)}
+.claim-titel p{margin-top:4px;color:var(--dim);font-size:15px}
+.claim-schau{position:relative;height:clamp(150px,36cqh,260px);border-radius:var(--r);overflow:hidden;background:var(--field);box-shadow:inset 0 0 0 1px var(--hair);touch-action:pan-y;cursor:grab}
+.claim-schau canvas{position:absolute;inset:0;width:100%;height:100%}
+.claim-dunkel canvas{opacity:.45}
+.claim-pfeil{position:absolute;top:50%;translate:0 -50%;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#04100fc7;color:var(--text);box-shadow:inset 0 0 0 1px var(--glass-2)}
+.claim-pfeil:first-of-type{left:8px}.claim-pfeil:last-of-type{right:8px}
+.claim-pfeil:focus-visible{outline-offset:0}
+@media(hover:hover){.claim-pfeil:hover{background:var(--raise-2)}}
+.claim-schloss{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--lamp);color:var(--ink);pointer-events:none}
+.claim-hud .claim-schloss svg{width:36px;height:36px}
+.claim-skin{display:grid;justify-items:center;align-content:center;text-align:center;min-height:44px}
+.claim-skin b{font:800 19px/1.25 var(--display)}
+.claim-skin span{font-size:13px;line-height:1.25;color:var(--dim)}
+.claim-skin span.claim-gesperrt{color:var(--lamp)}
+.claim-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
+.claim-wahl button{position:relative;height:46px;padding:0;border:0;border-radius:12px;background:var(--glass);display:grid;place-items:center}
+.claim-wahl canvas{width:40px;height:40px}
+.claim-wahl button[aria-pressed=true]{background:var(--raise-2);box-shadow:inset 0 0 0 2px var(--lamp)}
+.claim-wahl button:focus-visible{outline-offset:0}
+.claim-wahl svg{display:none!important}
+.claim-wahl .claim-gesperrt canvas{opacity:.35}
+.claim-wahl .claim-gesperrt svg{display:block!important;position:absolute;right:1px;bottom:1px;width:20px;height:20px;border-radius:50%;background:var(--field);color:var(--lamp)}
+@media(hover:hover){.claim-wahl button:hover{background:var(--raise-2)}}
+.claim-name span{display:block;margin-bottom:5px;font-size:14px;color:var(--dim)}
+.claim-hud .claim-name input{display:block;margin:0;height:46px;user-select:text;-webkit-user-select:text}
+.claim-modus{display:flex;gap:6px}
+.claim-modus button{flex:1 1 auto;min-height:46px;padding:4px 12px;border:0;border-radius:99px;background:var(--glass);color:var(--text);font-size:15px;font-weight:600}
+.claim-modus button[aria-pressed=true]{background:var(--mint);color:var(--ink);font-weight:800}
+@media(hover:hover){.claim-modus button:hover:not([aria-pressed=true]){background:var(--glass-2)}}
+.claim-gast{font-size:15px;color:var(--dim)}.claim-gast b{color:var(--mint)}
+.claim-hud .claim-los{flex:none;min-height:62px;font:800 24px/1.2 var(--display);letter-spacing:.04em}
+.claim-hilfe{font-size:13px;color:var(--dim)}
+
+/* Game-Over und Ergebnis lassen die Arena sehen */
+.claim-tot{z-index:8}.claim-ende{z-index:10;pointer-events:auto;background:#04100f99}
+.claim-tot .claim-fenster,.claim-ende .claim-fenster{display:flex;flex-direction:column;gap:10px;width:min(440px,100%);padding:18px 20px;text-align:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sofa) 75%,transparent),0 0 60px -14px var(--sofa),var(--drop)}
+.claim-schirm:is(.claim-tot,.claim-ende) h2{font-size:34px;line-height:1.25;color:var(--sofa)}
+.claim-hud .claim-ende h2{color:var(--lamp)}
+.claim-grund{font-weight:600;overflow-wrap:anywhere}
+.claim-tot dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.claim-tot dl div{display:flex;flex-direction:column-reverse;padding:6px 2px;border-radius:12px;background:var(--glass)}
+.claim-tot dt{font-size:13px;color:var(--dim)}
+.claim-tot dd{font:800 18px/1.3 var(--display);white-space:nowrap}
+.claim-hud .claim-rekord{align-self:center;padding:3px 16px;border-radius:99px;background:var(--lamp);color:var(--ink);font-weight:800}
+.claim-frei{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 12px;border-radius:12px;background:color-mix(in srgb,var(--mint) 20%,transparent)}
+.claim-frei canvas{flex:none;width:40px;height:40px}.claim-frei b{color:var(--mint)}
+.claim-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.claim-knoepfe .btn{flex:1 1 150px;padding:6px 16px}
+.claim-ende ol{display:grid;gap:3px;text-align:left;font-size:15px}
+.claim-ende li{display:grid;grid-template-columns:1.4em 12px minmax(0,1fr) auto minmax(3.6em,auto);align-items:center;gap:8px;padding:3px 10px;border-radius:10px;background:var(--glass)}
+.claim-ende li em{font-style:normal;color:var(--dim);text-align:right}
+.claim-ende li i{height:12px;border-radius:50%;background:var(--c)}
+.claim-ende li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.claim-ende li small{font-size:13px;color:var(--dim);white-space:nowrap}
+.claim-ende li b{text-align:right;color:var(--mint);white-space:nowrap}
+.claim-ende li.claim-ich{box-shadow:inset 0 0 0 1.5px var(--sofa)}
+.claim-warte{flex:1 1 100%;font-size:14px;color:var(--dim)}
+
+/* Schmal: Rangliste und Stand enger, die Uhr rutscht unter den Stand */
+@container (max-width:639px){
+  .claim-oben{left:6px;right:6px;top:6px;grid-template:'stand top' auto 'uhr top' 1fr/auto minmax(0,1fr);gap:6px}
+  .claim-uhr{justify-self:start;font-size:21px;padding:3px 14px}
+  .claim-stand{padding:4px 10px 6px}
+  .claim-stand p{display:grid;font-size:13px}
+  .claim-anteil{font-size:26px}
+  .claim-top{width:min(230px,100%);padding:4px}
+  .claim-top li{grid-template-columns:minmax(0,1fr) auto}.claim-top em{display:none}
+  .claim-top .claim-erster b{color:var(--lamp)}
+  .claim-top li{font-size:13px;line-height:1.3;gap:4px;padding:1px 6px 1px 4px}
+}
+/* Niedriges Startfenster: die Skin-Auswahl läuft über die Pfeile */
+@container (max-height:559px){.claim-wahl{display:none}}
+/* Hochkant: alles untereinander */
+@container (max-width:719px) and (min-height:421px){
+  .claim-start .claim-fenster{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(440px,100%);padding:14px}
+  .claim-links,.claim-rechts{display:contents}
+  .claim-titel{order:-1;text-align:center}.claim-titel h2{font-size:28px}.claim-titel p{display:none}
+  .claim-schau{height:clamp(120px,29cqh,230px);flex:0 1 auto}
+  .claim-wahl{display:none}
+  .claim-name span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .claim-modus button{font-size:14px;padding:4px 8px}
+  .claim-hud .claim-los{min-height:54px;font-size:21px}
+  .claim-hilfe{text-align:center;line-height:1.25}
+}
+@container (max-width:719px) and (min-height:421px) and (max-height:579px){.claim-hilfe{display:none}}
+/* Flach (quer): Vorschau links, Bedienung rechts */
+@container (max-height:420px){
+  .claim-schirm{padding:6px}
+  .claim-start .claim-fenster{gap:12px;padding:10px 12px;width:min(720px,100%)}
+  .claim-links{gap:4px}.claim-rechts{gap:8px}
+  .claim-schau{height:clamp(110px,100cqh - 100px,210px)}
+  .claim-wahl,.claim-titel p,.claim-hilfe{display:none}
+  .claim-titel h2{font-size:22px}
+  .claim-name span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .claim-hud .claim-name input{height:44px}
+  .claim-modus button{min-height:44px;font-size:14px;line-height:1.15;padding:2px 8px}
+  .claim-hud .claim-los{min-height:48px;font-size:20px}
+  .claim-oben{top:6px;left:6px;right:6px}
+  .claim-anteil{font-size:26px}.claim-stand{padding:4px 10px 6px}
+  .claim-top li{font-size:13px;line-height:1.25;padding-block:1px}
+  .claim-uhr{font-size:21px}
+  .claim-tot .claim-fenster,.claim-ende .claim-fenster{gap:6px;padding:10px 16px}
+  .claim-schirm:is(.claim-tot,.claim-ende) h2{font-size:24px}
+  .claim-tot dl div{padding:2px}.claim-tot dt{line-height:1.2}
+  .claim-frei{padding:0 12px}.claim-frei canvas{width:30px;height:30px}
+  .claim-ende .claim-fenster{width:min(500px,100%)}
+  .claim-ende ol{font-size:14px;gap:2px}.claim-ende li{padding:1px 10px}
+  .claim-knoepfe .btn{min-height:44px}
+}
+@container (max-width:420px){
+  .claim-ende li{grid-template-columns:1.2em 10px minmax(0,1fr) auto;gap:6px;padding-inline:8px}
+  .claim-ende li small{display:none}
+  .claim-ende li i{height:10px}
+  .claim-tot .claim-fenster{padding:14px 12px}
+  .claim-tot dl{gap:4px}.claim-tot dd{font-size:15px}
+}
+
+.claim-ruhig :is(.claim-fenster,.claim-meldungen li){animation:none}
+.claim-ruhig .claim-top li i{transition:none}
+@media(prefers-reduced-motion:reduce){
+  .claim-hud :is(.claim-fenster,.claim-meldungen li){animation:none}
+  .claim-hud .claim-top li i,.claim-hud .btn{transition:none}
+}

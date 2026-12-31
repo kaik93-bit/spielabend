@@ -260,3 +260,24 @@ m = mat('#ffcf3a', .18, coat=1, metal=.45); bpy.ops.mesh.primitive_cylinder_add(
 word('25', .34, mat('#7a3d00', .4), (.6, -.8, .38), (math.pi / 2, 0, -.2), .012, .006)
 for p, r, c in (((-1.0, -.3, 1.55), .09, '#35f08f'), ((.98, -.3, 1.5), .1, '#ff7a47'), ((1.1, -.4, .95), .06, '#ffcf3a')): ball(p, r, mat(c, .12, coat=1))
 studio(); shoot('spiel-pfand', 480, 480, CAM, (0, 0, .92), lens=80, vivid=True)
+
+# Keller-Claim: drei dicke Flächen, darauf die Figur mit Krone, die gerade eine Spur zieht
+clear()
+def platte(pts, z, h, c, trim=None):
+    k = bpy.data.curves.new('f', 'CURVE'); k.dimensions = '2D'; k.fill_mode = 'BOTH'; k.extrude = h / 2; k.bevel_depth = .045; k.bevel_resolution = 6; k.resolution_u = 24
+    s = k.splines.new('BEZIER'); s.bezier_points.add(len(pts) - 1); s.use_cyclic_u = True
+    for q, (x, y) in zip(s.bezier_points, pts): q.co = (x, y, 0); q.handle_left_type = q.handle_right_type = 'AUTO'
+    k.materials.append(mat(c, .55, coat=.12)); o = bpy.data.objects.new('f', k); sc.collection.objects.link(o); o.location = (0, 0, z + h / 2); return o
+platte([(-1.15, -.6), (-.75, -.95), (-.3, -.62), (.1, -.95), (.4, -.5), (.2, 0), (-.05, .1), (-.35, .5), (-.8, .22), (-1.15, .4)], 0, .22, '#ff6a2a')
+platte([(.55, -.75), (1.15, -.5), (1.2, .2), (.75, .45), (.48, .1)], 0, .2, '#17c06f')
+platte([(-.95, .62), (-.3, .68), (.4, .4), (.7, .62), (.45, 1.15), (-.4, 1.25), (-.95, 1.05)], 0, .2, '#8347dc')
+tube([(.2, -.35, .27), (.55, -.42, .27), (.72, -.2, .27), (.62, .06, .27), (.42, .16, .3)], .075, mat('#ffb27a', .2, coat=1))
+kopf = mat('#ff7a47', .16, coat=1); K = (.36, .2, .56); ball(K, .34, kopf)
+for s in (-1, 1): ball((K[0] + s * .125 - .03, K[1] - .285, K[2] + .06), .095, mat('#ffffff', .15, coat=1), (1, .6, 1.15)); ball((K[0] + s * .125 - .045, K[1] - .345, K[2] + .05), .045, mat('#1b1a24', .1, coat=1), (1, .6, 1.15))
+gold = mat('#ffcf3a', .18, coat=1, metal=.5)
+lathe([(.2, 0), (.235, 0), (.235, .1), (.2, .1)], gold, (K[0], K[1], K[2] + .27))
+for i in range(5):
+    a = 2 * math.pi * i / 5 - math.pi / 2; x, y = K[0] + .218 * math.cos(a), K[1] + .218 * math.sin(a)
+    lathe([(0, 0), (.075, 0), (0, .2)], gold, (x, y, K[2] + .35)); ball((x, y, K[2] + .56), .036, gold)
+for p, r, c in (((-.95, -.3, 1.05), .09, '#ff9d3f'), ((1.05, -.3, .95), .1, '#35f08f'), ((-.55, -.2, 1.35), .06, '#b98cff')): ball(p, r, mat(c, .12, coat=1))
+studio(); shoot('spiel-claim', 480, 480, (0, -5.2, 4.6), (.02, .05, .34), lens=86, vivid=True)

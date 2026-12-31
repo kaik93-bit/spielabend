@@ -91,11 +91,15 @@ Die Tür ist nur mit Kette und Schloss zu, solange kein Spiel mit `group:'selfma
 - Aufbau, Dateien und Netzereignisse stehen in [pfand.md](pfand.md). Alle Preise und Formeln: `js/pfand/zahlen.js`, zum Umbalancieren reicht diese Datei. Gastgeberlogik: `js/pfand/regeln.js`.
 - Modelle neu bauen: `assets/quelle/pfand-garage.py` und `assets/quelle/pfand-maschinen.py` mit Blender.
 
+### Keller-Claim
+- Aufbau, Dateien und Netzereignisse stehen in [claim.md](claim.md). Maße und Regeln: `js/claim/basis.js`. Simulation: `js/claim/welt.js`, Gastgeberlogik: `js/claim/regeln.js`, KI-Gegner: `js/claim/bots.js`.
+- Die KI-Gegner gehören nicht zum Raum: Sie stehen nicht in der Spielerliste und zählen nirgends mit.
+
 ### Testspieler (js/bots.js)
 Lesen dieselben `view`-Felder. Wer eine `view` ändert, hält vorhandene Feldnamen stabil und nennt neue Schritte, die ein Bot können muss, im Bericht. `node test/zeitraffer.mjs` spielt alles durch.
 
 ### localStorage
-`kellerkinder-name`, `kellerkinder-fig`, `kellerkinder-key` (geheimer Schlüssel), `kellerkinder-rang`, `kellerkinder-sauger-1` bis `-3` (Spielstände), `kellerkinder-sauger-kopien` (Stände von Mitspielern), `kellerkinder-pfand-1` bis `-3` (Spielstände Pfand-Chaos), `kellerkinder-ton`, `kellerkinder-spalte` (linke Spalte zu/auf), `kellerkinder-farbe-maus` (Maus-Tempo). Alte `spielabend-name` einmal übernehmen.
+`kellerkinder-name`, `kellerkinder-fig`, `kellerkinder-key` (geheimer Schlüssel), `kellerkinder-rang`, `kellerkinder-sauger-1` bis `-3` (Spielstände), `kellerkinder-sauger-kopien` (Stände von Mitspielern), `kellerkinder-pfand-1` bis `-3` (Spielstände Pfand-Chaos), `kellerkinder-claim` (Skin, Freischaltungen und Rekord), `kellerkinder-ton`, `kellerkinder-spalte` (linke Spalte zu/auf), `kellerkinder-farbe-maus` (Maus-Tempo). Alte `spielabend-name` einmal übernehmen.
 
 ## Wer hat welche Dateien
 | Wer | Dateien |

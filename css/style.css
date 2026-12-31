@@ -54,7 +54,7 @@ fieldset{border:0;margin:0;padding:0}
 .box b{font:800 clamp(17px,1.6vw,22px)/1.15 var(--display);letter-spacing:-.015em}
 .box img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 12px #0005);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 /* --c trägt weißen Text, --g ist dieselbe Farbe als Licht */
-.b-malen{--c:#c22c63;--g:#ff5f9d}.b-stadt{--c:#a65300;--g:#ff9d3f}.b-spion{--c:#087658;--g:#35e09a}.b-quiz{--c:#3156cf;--g:#7097ff}.b-sauger{--c:#1f7a8c;--g:#4fd0e6}.b-farbe{--c:#a83a12;--g:#ff8a3d}.b-schaetz{--c:#7438c8;--g:#b98cff}.b-pfand{--c:#1d7a43;--g:#35f08f}.b-schlecht{--c:#96700a;--g:#ffcf3a}.b-meme{--c:#0f7c8a;--g:#3fd6e6}
+.b-malen{--c:#c22c63;--g:#ff5f9d}.b-stadt{--c:#a65300;--g:#ff9d3f}.b-spion{--c:#087658;--g:#35e09a}.b-quiz{--c:#3156cf;--g:#7097ff}.b-sauger{--c:#1f7a8c;--g:#4fd0e6}.b-farbe{--c:#a83a12;--g:#ff8a3d}.b-schaetz{--c:#7438c8;--g:#b98cff}.b-pfand{--c:#1d7a43;--g:#35f08f}.b-claim{--c:#a3421a;--g:#ff7a47}.b-schlecht{--c:#96700a;--g:#ffcf3a}.b-meme{--c:#0f7c8a;--g:#3fd6e6}
 @media(hover:hover){.box:hover img{transform:scale(1.06) rotate(-2deg)}}
 
 .wait{min-height:100%;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--lamp) 24%,transparent),transparent 340px)}.wait .fig{width:130px}
