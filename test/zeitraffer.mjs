@@ -32,7 +32,7 @@ const problems = new Set(); // Verstöße sammeln, damit alle Spiele geprüft we
 const SECRETS = {
   malen: v => !v.choices && (v.phase === 'reveal' || !v.word),
   stadt: v => (v.phase === 'write' ? !v.table && v.mine.every(a => !a) : v.phase === 'draw' || v.table.every((rows, i) => i === v.at || !rows.length)),
-  spion: v => v.role === 'watch' && !v.options && (v.phase === 'reveal' || !v.word) && (['guess', 'reveal'].includes(v.phase) || !v.spy),
+  spion: v => v.role === 'watch' && !v.options && !v.tipps && (v.phase === 'reveal' || !v.word) && (['guess', 'reveal'].includes(v.phase) || !v.spy),
   sauger: v => !v.offers.length && !v.host,
   quiz: v => v.mine == null && !v.pts && (v.phase !== 'ask' || (v.right == null && !v.who)),
   schlecht: v => !v.tasks.length && !v.mine && !v.can && v.choice == null && (v.phase === 'aufloesung' || (!v.voters.length && !v.sweep &&
@@ -136,6 +136,11 @@ for (const g of GAMES) for (let run = 0; run < 20; run++) {
     if (g.id === 'sauger' && v) {
       for (const k of ['size', 'bag', 'robot', 'turbo']) h.act('p1', { a: 'buy', k });
       if (now - t0 > 40e3) { h.act('p1', { a: 'end' }); await flush(); }
+    }
+    // Pfand-Chaos läuft endlos, bis der Gastgeber Feierabend macht
+    if (g.id === 'pfand' && v) {
+      for (const k of ['greif', 'kumpel']) h.act('p1', { a: 'kauf', k });
+      if (now - t0 > 40e3) { h.act('p1', { a: 'ende' }); await flush(); }
     }
     if (g.id === 'farbe' && v?.phase === 'bereit' && !v.ready.includes('p1')) { h.act('p1', { a: 'ready' }); await flush(); }
     if (inside && g.id === 'stadt' && ['review', 'board'].includes(v?.phase)) { zora.act({ a: 'ready', r: v.round, i: v.at }); await flush(); }

@@ -1,0 +1,59 @@
+/* Pfand-Chaos: Juice über dem 3D-Bild (Zahlen, Combo, Banner, Ränder). Nichts davon fängt Klicks. */
+.pfand-bild canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:none}
+.pfand-juice{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;container-type:size;
+  font-family:var(--display);color:#fff;user-select:none;font-variant-numeric:tabular-nums}
+.pfand-juice [hidden]{display:none}
+
+.pfand-zahl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:900;font-size:clamp(16px,3.8cqmin,27px);
+  text-shadow:0 2px 0 #000a,0 0 14px #000c;will-change:transform,opacity}
+.pfand-zahl.geld{color:#35f08f}
+.pfand-zahl.sack{color:#8fbcff;font-size:clamp(19px,4.6cqmin,33px)}
+.pfand-zahl.fieber,.pfand-zahl.geld.fieber{color:#ffcf5a}
+.pfand-zahl.fuhre{color:#ff9d6e}
+
+.pfand-ring{position:absolute;width:74px;height:74px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px #ff7a47,inset 0 0 14px #ff7a47}
+
+.pfand-combo{position:absolute;left:50%;bottom:max(58px,4%);translate:0 0;transform:translateX(-50%);--k:1;--c:#35f08f;
+  width:clamp(74px,17cqmin,116px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#0c1014e6 0 60%,transparent 61%)}
+.pfand-combo::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--c) calc(var(--k)*1turn),#ffffff24 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.pfand-combo b{font-size:clamp(22px,5.4cqmin,38px);line-height:1;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.pfand-combo span{font-size:clamp(10px,2cqmin,13px);color:#adc9ca;text-transform:uppercase;letter-spacing:.12em}
+.pfand-combo.heiss{--c:#ff7a47}
+.pfand-combo.max{--c:#ffcf5a;filter:drop-shadow(0 0 16px #ffcf5a)}
+
+.pfand-rand{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.pfand-rand.an{opacity:1}
+.pfand-rand-fieber{box-shadow:inset 0 0 0 4px #ffcf5a,inset 0 0 9cqmin 1cqmin #ffb020aa}
+.pfand-rand-happy{box-shadow:inset 0 0 0 9px #35f08faa,inset 0 0 12cqmin 2cqmin #35f08f55}
+.pfand-rand.an{animation:pfand-atmen 1.1s ease-in-out infinite alternate}
+@keyframes pfand-atmen{to{opacity:.62}}
+
+.pfand-blitz{position:absolute;inset:0;opacity:0;--farbe:#fff;background:radial-gradient(ellipse at center,transparent 25%,var(--farbe) 130%)}
+
+.pfand-banner-stapel{position:absolute;left:0;right:0;top:var(--kopf,10px);z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px}
+.pfand-banner{position:relative;overflow:hidden;max-width:100%;text-align:center;padding:7px 22px 12px;border-radius:14px;border:2px solid;
+  background:#14100ae0;box-shadow:0 10px 30px -10px #000}
+.pfand-banner b{display:block;font-size:clamp(17px,5cqmin,34px);font-weight:900;line-height:1.15}
+.pfand-banner span{display:block;font-size:clamp(12px,2.4cqmin,15px);color:#fff}
+.pfand-banner span:empty{display:none}
+.pfand-banner i{position:absolute;left:0;bottom:0;width:100%;height:6px;background:currentColor;transform-origin:left}
+.pfand-banner-fieber{color:#ffcf5a;box-shadow:0 0 26px #ffb02088}
+.pfand-banner-happy{color:#35f08f;background:#08160fe0}
+
+.pfand-goldinfo{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;white-space:nowrap;padding:3px 12px 5px;
+  border-radius:12px;background:#1d1204e6;border:2px solid #ffcf5a;box-shadow:0 0 18px #ffb02099;line-height:1.2}
+.pfand-goldinfo b{color:#ffcf5a;font-size:clamp(13px,2.8cqmin,18px)}
+.pfand-goldinfo span{font-size:clamp(11px,2.2cqmin,14px)}
+
+.pfand-gross{position:absolute;left:0;right:0;top:34%;text-align:center;padding:0 12px;text-shadow:0 4px 0 #000a,0 0 30px #000}
+.pfand-gross b{display:block;font-size:clamp(30px,11cqmin,78px);font-weight:900;color:#ffcf5a;line-height:1.05}
+.pfand-gross span{display:block;font-size:clamp(14px,3.6cqmin,24px);font-weight:700}
+
+.pfand-juice.ruhig .pfand-rand{animation:none;transition:none}
+@media (prefers-reduced-motion:reduce){.pfand-rand,.pfand-rand.an{animation:none;transition:none}}
+/* Handy: Combo klein in die Ecke, sonst sitzt sie auf Berg und Bannern */
+@media(max-width:900px){.pfand-combo{left:8px;bottom:52px;transform:none;scale:.68;transform-origin:0 100%;transform-box:border-box}}

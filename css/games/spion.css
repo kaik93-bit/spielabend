@@ -1,45 +1,54 @@
 /* Der Spion */
-.spion-game{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,4vh,38px)}
+.spion-game{position:relative;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px}
+.spion-main{width:100%;display:flex;flex-direction:column;gap:16px}
 .spion-note{background:var(--glass);border-radius:16px;padding:8px 18px}
 .spion-av{display:block;width:44px;flex:none}.spion-av svg{display:block;width:100%;height:auto}
 .spion-theme{line-height:1.2;overflow:hidden;white-space:nowrap}.spion-theme small{display:block;font-size:13px;color:var(--dim)}.spion-theme b{display:block;overflow:hidden;text-overflow:ellipsis}
-.spion-top{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,40px);margin:8px 0 4px}
 
-/* Geheimakte: geschlossen sehen alle Akten gleich aus */
-.spion-file{flex:0 1 400px;height:218px;margin-top:14px;display:grid;padding:0;border:0;background:none;color:#2b1d08;text-align:center;perspective:1200px;border-radius:6px 18px 18px}
-.spion-file>span{grid-area:1/1;position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:16px 24px;border-radius:6px 18px 18px;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s cubic-bezier(.5,.1,.2,1)}
-.spion-cover{background:linear-gradient(#e6bd74,#cf9d4c);box-shadow:inset 0 1px 0 #ffffff80,0 22px 40px -20px #000}
+/* Geheimakte: geschlossen und offen gleich groß, bei allen Rollen gleich */
+.spion-file{flex:none;width:100%;max-width:390px;height:430px;margin-top:14px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);color:#2b1d08;text-align:center;perspective:1200px}
+.spion-cover,.spion-page{grid-area:1/1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-radius:6px 18px 18px;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s cubic-bezier(.5,.1,.2,1)}
+.spion-cover{position:relative;justify-content:center;gap:12px;padding:16px 24px;color:inherit;background:linear-gradient(#e6bd74,#cf9d4c);box-shadow:inset 0 1px 0 #ffffff80,0 22px 40px -20px #000}
 .spion-cover::before{content:"";position:absolute;left:0;bottom:100%;width:42%;height:15px;background:#d9ac5e;border-radius:10px 14px 0 0}
 .spion-cover i{padding:3px 14px;border:3px solid #a3201b;border-radius:8px;color:#a3201b;font:800 17px/1.3 var(--display);text-transform:uppercase;letter-spacing:.06em;transform:rotate(-5deg)}
-.spion-cover b{font:800 30px/1.1 var(--display)}.spion-cover small{font-weight:600}
-.spion-page{--c:var(--violet);transform:rotateY(180deg);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 70%);color:#fff;box-shadow:inset 0 1px 0 #ffffff40,0 22px 40px -20px #000}
-.spion-page b{font:800 clamp(26px,3vw,40px)/1.08 var(--display)}.spion-page small{font-weight:700}.spion-page span{line-height:1.35}
-.spion-page em{position:absolute;bottom:7px;font-style:normal;font-size:12px;opacity:.8}
+.spion-cover b{font:800 32px/1.1 var(--display)}.spion-cover small{font-weight:600}
+.spion-page{--c:var(--violet);position:relative;padding:20px 18px 14px;transform:rotateY(180deg);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 70%);color:#fff;box-shadow:inset 0 1px 0 #ffffff40,0 22px 40px -20px #000}
+.spion-face{flex:none;width:100%;margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.spion-face b{font:800 clamp(26px,3vw,36px)/1.08 var(--display)}.spion-face small{font-weight:700}.spion-face span{line-height:1.35;text-wrap:balance}
+.spion-tips{flex:none;width:100%;margin-bottom:auto}.spion-tips:empty{display:none}
+.spion-close{flex:none;min-height:44px;padding:4px 22px;border:1.5px solid #ffffff80;border-radius:99px;background:#0000002e;color:#fff;font-weight:700}
+@media(hover:hover){.spion-close:hover{background:#0000004d}}
+.spion-close:focus-visible{outline-color:#fff}
 .spion-open .spion-cover{transform:rotateY(-180deg)}.spion-open .spion-page{transform:none}
 /* Alarm nur auf der offenen Seite */
-.spion-page.spion-alarm{--c:#b3180f;padding-block:26px}
-.spion-alarm::before,.spion-alarm::after{content:"";position:absolute;left:0;right:0;height:13px;background:repeating-linear-gradient(-45deg,#ffd23e 0 12px,#1b0a08 12px 24px)}
+.spion-page.spion-alarm{--c:#b3180f;padding-block:22px 18px}
+.spion-alarm::before,.spion-alarm::after{content:"";position:absolute;left:0;right:0;height:11px;background:repeating-linear-gradient(-45deg,#ffd23e 0 12px,#1b0a08 12px 24px)}
 .spion-alarm::before{top:0;border-radius:6px 18px 0 0}.spion-alarm::after{bottom:0;border-radius:0 0 18px 18px}
-.spion-alarm em{bottom:15px}
-.spion-alarm small{padding:1px 14px;border-radius:99px;background:#ffd23e;color:#1b0a08;text-transform:uppercase;letter-spacing:.08em}
+.spion-alarm .spion-face small{padding:1px 14px;border-radius:99px;background:#ffd23e;color:#1b0a08;text-transform:uppercase;letter-spacing:.08em}
 .spion-open .spion-alarm{animation:spion-alarm 1.3s .5s 4}
 @keyframes spion-alarm{50%{box-shadow:inset 0 1px 0 #ffffff40,0 0 60px 6px #ff3b2e}}
-@media(hover:hover){.spion-file:hover{transform:translateY(-3px)}}
-.spion-side{flex:0 1 480px;display:grid;gap:8px}.spion-side h2{font-size:clamp(24px,2.600vw,34px);overflow-wrap:anywhere}.spion-side p{color:var(--dim)}
-.spion-side .row{gap:8px;margin-top:6px}.spion-side .btn{padding:6px 18px}
 
-.spion-result{flex:1;background:var(--violet);color:#fff;border-radius:var(--r-l);padding:20px 24px;display:grid;gap:4px;text-align:center;overflow-wrap:anywhere}
+/* Was ist gerade los und was tue ich */
+.spion-side{display:grid;gap:6px;text-align:center}.spion-side h2{font-size:clamp(24px,2.600vw,34px);overflow-wrap:anywhere}.spion-side p{color:var(--dim);line-height:1.35}
+.spion-side.spion-me h2{color:var(--lamp)}
+.spion-side .row{justify-content:center;gap:8px;margin-top:4px}.spion-side .btn{min-height:44px;padding:4px 18px}
+
+.spion-result{width:100%;max-width:1040px;background:var(--violet);color:#fff;border-radius:var(--r-l);padding:16px 24px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;text-align:center;overflow-wrap:anywhere}
 .spion-result.spion-bad{background:var(--red)}.spion-result small{font-size:16px}
+.spion-verdict{flex:1 1 320px;display:grid;gap:4px}
 .spion-result b{font:800 clamp(26px,4vw,42px)/1.1 var(--display);animation:spion-stamp .5s 1.8s backwards}
 @keyframes spion-stamp{from{opacity:0;transform:scale(2.2) rotate(-8deg)}}
-.spion-options{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;width:min(100%,760px);align-self:center}.spion-options .btn{overflow-wrap:anywhere;padding:4px 10px}
+.spion-review{flex:0 1 360px;display:grid;gap:6px;text-align:left;font-size:15px;line-height:1.3}
+.spion-review p{font-weight:700}
+.spion-review ol{margin:0;padding:8px 12px 8px 32px;border-radius:14px;background:#0004}
+.spion-options{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;width:min(100%,760px);align-self:center}.spion-options .btn{min-height:44px;overflow-wrap:anywhere;padding:4px 10px;line-height:1.2}
 
 /* Spieler: ein Raster */
-.spion-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:10px;width:100%;max-width:1040px;margin:0 auto}
+.spion-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;width:100%;max-width:1040px;margin:0 auto}
 .spion-seat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;min-height:76px;padding:8px 10px 8px 12px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s,background .2s}
 .spion-who b{display:block;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spion-who p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:22px;line-height:1.25}.spion-who strong{font-size:14px;color:var(--dim)}
-.spion-who q{font-size:14px;color:var(--dim)}
+.spion-who q{min-width:0;overflow-wrap:anywhere;font-size:14px;color:var(--dim)}
 .spion-badge{font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--glass-2);white-space:nowrap}
 .spion-badge.spion-now{background:var(--lamp);color:var(--ink)}.spion-badge.spion-red{background:var(--red);color:#fff}.spion-badge.spion-ok{background:var(--green);color:#fff}
 .spion-eye{width:44px;height:44px;padding:0;border:0;border-radius:14px;display:grid;place-items:center;background:none;color:var(--dim);transition:background .15s,transform .16s}
@@ -55,17 +64,77 @@
 .spion-votes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}.spion-votes>span{animation:spion-pop .35s backwards}.spion-votes .spion-av{width:26px;animation:none}
 @keyframes spion-pop{from{opacity:0;transform:scale(.4)}}
 
+/* Breit: links die Akte, rechts was zu tun ist und die Leute */
+@media(min-width:1101px){
+  .spion-has-file{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;column-gap:clamp(22px,2.5vw,40px)}
+  .spion-has-file .spion-note{flex-basis:100%;text-align:center}
+  .spion-has-file .spion-seat{gap:6px 8px;padding-inline:10px 6px}.spion-has-file .spion-who .spion-badge{padding-inline:8px}.spion-has-file .spion-seat>.spion-av{width:34px}
+  .spion-has-file .spion-file{width:clamp(320px,26vw,390px)}
+  .spion-has-file .spion-main{flex:1 1 0;max-width:660px;gap:18px}
+  @media(hover:hover){.spion-file:not(.spion-open):hover{translate:0 -3px}}
+}
+
+/* Schmal: die Akte ist ein kleiner Ordner, offen ein Blatt über dem ganzen Bildschirm.
+   Kein position, transform oder perspective auf .spion-file, sonst hängt das Blatt daran fest. */
+@media(max-width:1100px){
+  .spion-game{justify-content:start;gap:10px}.spion-main{gap:10px}
+  .spion-has-file .spion-main{display:contents}
+  .spion-note{order:-2}.spion-side{order:-1;width:100%}
+  .spion-file{width:min(100%,360px);height:108px;margin-top:10px;perspective:none}
+  .spion-cover{gap:3px;padding:8px 14px;transform:perspective(1200px)}.spion-cover i{font-size:12px;border-width:2px;padding:0 10px}.spion-cover b{font-size:22px}.spion-cover small{line-height:1.2}
+  .spion-open .spion-cover{transform:perspective(1200px) rotateY(-180deg)}
+  .spion-page{position:absolute;inset:0;z-index:5;justify-content:safe center;transform:perspective(1200px) rotateY(180deg)}
+  .spion-open .spion-page{transform:perspective(1200px)}
+  .spion-face{margin-block:0}.spion-tips{margin-bottom:0;max-width:420px}
+  /* Beim Raten bleibt die Akte im Fluss, damit Tipps und Wörter zugleich zu sehen sind */
+  .spion-guessing .spion-seats{display:none}
+  .spion-game:not(.spion-has-file){gap:8px}.spion-game:not(.spion-has-file) .spion-main{gap:6px}.spion-game:not(.spion-has-file) .spion-seats{gap:6px}.spion-game:not(.spion-has-file) .spion-seat{min-height:54px;padding-block:4px}
+  .spion-guessing .spion-file{height:auto;min-height:236px;perspective:1200px}
+  .spion-guessing .spion-page{position:relative;inset:auto;z-index:auto;gap:4px;padding-block:20px 20px}
+  .spion-guessing .spion-face{gap:2px}.spion-guessing .spion-face b{font-size:22px}.spion-guessing .spion-face span,.spion-guessing .spion-close{display:none}
+}
+
 @media(max-width:900px){
   .fit:has(.spion-game) #players{display:none} /* dieselben Leute stehen im Raster */
-  .spion-game{gap:10px;justify-content:start}.spion-top{flex-direction:column;gap:10px;margin:4px 0 0}
-  .spion-file{flex:none;width:min(100%,360px);height:146px;margin-top:12px}.spion-file>span{padding:10px 16px;gap:4px}.spion-page span{font-size:15px}.spion-page.spion-alarm{padding-block:16px 30px}
-  .spion-side{flex:none;width:100%;text-align:center;gap:3px}.spion-side h2{font-size:22px}.spion-side p{font-size:15px;line-height:1.3}
-  .spion-side .row{justify-content:center;gap:6px;flex-wrap:nowrap}.spion-side .btn{flex:0 1 auto;padding:3px 11px;font-size:14px;line-height:1.2;min-height:44px}
-  .spion-result{width:100%;padding:12px}.spion-result small{font-size:15px}
+  .spion-side{gap:3px}.spion-side h2{font-size:22px}.spion-side p{font-size:15px;line-height:1.3}
+  .spion-side .row{gap:6px}.spion-side .btn{flex:0 1 auto;padding:3px 11px;font-size:14px;line-height:1.2}
+  .spion-face b{font-size:26px}.spion-face span{font-size:15px}
+  .spion-result{padding:10px 12px;gap:6px}.spion-verdict{flex-basis:260px;gap:2px}.spion-result small{font-size:14px}.spion-result b{font-size:24px}.spion-verdict span{font-size:14px;line-height:1.3}
+  .spion-review{flex-basis:240px;gap:3px;font-size:13px;line-height:1.25}.spion-review ol{padding:4px 8px 4px 26px}
   .spion-seats{grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:6px;margin:0 auto}
-  .spion-seat{min-height:60px;padding:5px 3px 5px 8px;gap:4px 6px;border-radius:15px}.spion-seat .spion-av{width:32px}.spion-votes .spion-av{width:24px}
+  .spion-seat{min-height:54px;padding:4px 3px 4px 8px;gap:4px 6px;border-radius:15px}.spion-seat .spion-av{width:32px}.spion-votes .spion-av{width:16px}.spion-who strong{font-size:13px;white-space:nowrap}
   .spion-who b{font-size:15px}.spion-badge{font-size:12px;padding:1px 7px}.spion-who q{font-size:13px}
-  .spion-eye{width:36px}.spion-vote{margin-right:5px}
-  .spion-options{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}.spion-options .btn{font-size:15px;min-height:44px}
+  .spion-eye{width:44px}.spion-vote{margin-right:5px}
+  /* In der Auflösung ist rechts Platz für die Stimmen, so wird kein Platz höher */
+  .spion-votes{grid-column:3;grid-row:1;max-width:68px;justify-content:end;gap:1px;margin-right:4px}
+  /* Beim Abstimmen wird der Ordner flach, damit alle Stimmknöpfe Platz haben */
+  .spion-voting .spion-file{height:56px}.spion-voting .spion-cover i,.spion-voting .spion-cover small{display:none}
+  .spion-voting,.spion-voting .spion-main{gap:6px}.spion-voting .spion-file{margin-top:8px}.spion-voting .spion-cover::before{height:8px}
+  .spion-options{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}.spion-options .btn{font-size:14px;padding-inline:2px}
 }
-@media(max-width:900px) and (max-height:500px){.spion-top{flex-direction:row}.spion-file{width:270px}.spion-side{flex:1;text-align:left}.spion-side .row{justify-content:start}}
+
+/* Kleines Handy hochkant: flacher, damit auch acht Leute ohne Scrollen passen */
+@media(max-width:900px) and (min-height:501px) and (max-height:720px){
+  .spion-game{gap:7px}.spion-file{height:84px}.spion-cover i{display:none}
+  .spion-seats{gap:4px}.spion-seat{min-height:46px;padding-block:1px}.spion-voting .spion-seat{row-gap:0}
+  .spion-voting .spion-file{height:48px}.spion-voting .spion-av{width:26px}.spion-voting .spion-eye{height:36px}.spion-voting .spion-who p{min-height:18px}
+  .spion-side h2{font-size:20px}.spion-side .btn{padding-inline:8px;font-size:13px}
+}
+
+/* Handy quer */
+@media(max-width:900px) and (max-height:500px){
+  .spion-has-file{display:grid;grid-template-columns:210px minmax(0,1fr);align-content:start;align-items:center;column-gap:12px;gap:8px 12px}
+  .spion-note{grid-column:1/-1}
+  .spion-has-file .spion-file{grid-column:1;width:100%;height:84px;margin-top:8px}
+  .spion-has-file .spion-side{grid-column:2;order:0}
+  .spion-has-file .spion-seats{grid-column:1/-1}
+  .spion-cover{gap:0}.spion-cover i{display:none}
+  .spion-page{gap:4px;padding:16px 14px 12px}.spion-page.spion-alarm{padding-block:16px 14px}
+  .spion-has-file.spion-voting .spion-file{height:48px}.spion-voting .spion-cover b{font-size:19px}
+  .spion-result{padding:6px 12px}.spion-result small{font-size:13px}.spion-result b{font-size:20px}.spion-verdict{flex-basis:340px}.spion-verdict span{font-size:13px;line-height:1.2}
+  .spion-review{flex-basis:220px;font-size:12px;line-height:1.2}.spion-game:not(.spion-has-file){gap:6px}
+  .spion-side h2{font-size:19px}.spion-side p{font-size:13px;line-height:1.2}.spion-side .row{margin-top:2px;flex-wrap:nowrap}
+  .spion-has-file.spion-guessing{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto;align-content:center}
+  .spion-has-file.spion-guessing .spion-file{grid-row:1/3;height:250px}
+  .spion-has-file.spion-guessing .spion-options{grid-column:2}
+}

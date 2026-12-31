@@ -87,11 +87,15 @@ Die Tür ist nur mit Kette und Schloss zu, solange kein Spiel mit `group:'selfma
 - `fold: 'zu'` startet mit eingeklappter linker Spalte. `ctx.isBot(id)` und `ctx.fig(id)` gibt es für alle Spiele.
 - Allein wartet das Spiel ohne Uhr auf „Spielen“, mit mehreren Menschen startet es spätestens nach `R.ready`.
 
+### Pfand-Chaos
+- Aufbau, Dateien und Netzereignisse stehen in [pfand.md](pfand.md). Alle Preise und Formeln: `js/pfand/zahlen.js`, zum Umbalancieren reicht diese Datei. Gastgeberlogik: `js/pfand/regeln.js`.
+- Modelle neu bauen: `assets/quelle/pfand-garage.py` und `assets/quelle/pfand-maschinen.py` mit Blender.
+
 ### Testspieler (js/bots.js)
 Lesen dieselben `view`-Felder. Wer eine `view` ändert, hält vorhandene Feldnamen stabil und nennt neue Schritte, die ein Bot können muss, im Bericht. `node test/zeitraffer.mjs` spielt alles durch.
 
 ### localStorage
-`kellerkinder-name`, `kellerkinder-fig`, `kellerkinder-key` (geheimer Schlüssel), `kellerkinder-rang`, `kellerkinder-sauger-1` bis `-3` (Spielstände), `kellerkinder-sauger-kopien` (Stände von Mitspielern), `kellerkinder-ton`, `kellerkinder-spalte` (linke Spalte zu/auf), `kellerkinder-farbe-maus` (Maus-Tempo). Alte `spielabend-name` einmal übernehmen.
+`kellerkinder-name`, `kellerkinder-fig`, `kellerkinder-key` (geheimer Schlüssel), `kellerkinder-rang`, `kellerkinder-sauger-1` bis `-3` (Spielstände), `kellerkinder-sauger-kopien` (Stände von Mitspielern), `kellerkinder-pfand-1` bis `-3` (Spielstände Pfand-Chaos), `kellerkinder-ton`, `kellerkinder-spalte` (linke Spalte zu/auf), `kellerkinder-farbe-maus` (Maus-Tempo). Alte `spielabend-name` einmal übernehmen.
 
 ## Wer hat welche Dateien
 | Wer | Dateien |

@@ -3,9 +3,9 @@
 import { pick } from './util.js';
 import { DRAW_WORDS } from './games/woerter.js';
 import * as Z from './sauger/zahlen.js';
+import { bot as spionBot } from './spion/bots.js';
 
 export const BOT_NAMES = ['Bot Robo', 'Bot Blechi', 'Bot Pixel'];
-const HINTS = ['Kennt jeder', 'Mag ich', 'Hatte ich gestern', 'Eher groß', 'Ganz typisch', 'Oft im Sommer', 'Denk an früher', 'Macht Spaß', 'Lieber nicht', 'Na klar'];
 const rand = (a, b) => a + Math.random() * (b - a);
 
 const PLAY = {
@@ -49,20 +49,7 @@ const PLAY = {
     return out;
   },
 
-  spion(v, mem, age, h) {
-    mem.wait ??= rand(1500, 4000);
-    if (v.phase === 'talk' && h.hostView().ready && mem.once('ready')) return [{ a: 'ready', r: v.round }];
-    if (v.phase === 'talk') { // Hinweis erst, wenn er an der Reihe ist
-      if (!v.people.some(p => p.me && p.turn)) return [];
-      mem.from ??= age;
-      if (age - mem.from < mem.wait) return [];
-    }
-    if (age < mem.wait || !mem.once('go')) return [];
-    if (v.phase === 'talk' && v.role !== 'watch') return [{ a: 'say', r: v.round, h: pick(HINTS) }];
-    if (v.phase === 'vote' && v.role !== 'watch') return [{ a: 'vote', p: pick(v.people.filter(p => !p.me)).id }];
-    if (v.canGuess) return [{ a: 'guess', g: pick(v.options) }];
-    return [];
-  },
+  spion: spionBot,
 
   quiz(v, mem, age) {
     mem.wait ??= rand(1500, 6000);

@@ -11,19 +11,20 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 3. Wer den Link öffnet, ist dabei (bis zu 12 Leute).
 4. Der Gastgeber wählt das Spiel und startet.
 
-## Die sieben Spiele
+## Die acht Spiele
 
 | Spiel | Ab | Worum es geht |
 | --- | --- | --- |
 | Montagsmaler | 2 | Einer malt, alle anderen raten um die Wette |
 | Stadt Land Fluss | 2 | Ein Buchstabe, eigene Kategorien, Antworten gemeinsam anzweifeln |
-| Der Spion | 3 | Alle kennen das Wort, nur einer blufft. Geredet wird über Discord |
+| Der Spion | 3 | Alle kennen das Wort, nur einer blufft. Geredet wird über Discord. Der Spion bekommt heimlich Tipps |
 | Blitzquiz | 2 | Vier Antworten, eine stimmt, schnell sein lohnt sich |
 | Schätz-Duell | 2 | Alle schätzen geheim eine Zahl, wer am nächsten liegt, punktet |
 | Schlechte Antwort gewinnt | 3 | Zwei antworten auf dieselbe absurde Frage, der Rest stimmt ab |
 | Keller-Farbchaos | 2 | 3D-Paintball: 90 Sekunden jeder gegen jeden, treffen und den Keller färben |
+| Pfand-Chaos | 1 | 3D-Koop: gemeinsam eine Milliarde Dosen wegräumen und vom Pfand Maschinen kaufen |
 
-Die ersten sechs sind die Klassiker, das Keller-Farbchaos steht hinter der Tür „Selfmade“.
+Die ersten sechs sind die Klassiker, Keller-Farbchaos und Pfand-Chaos stehen hinter der Tür „Selfmade“.
 
 ### Schätz-Duell
 
@@ -45,6 +46,14 @@ In welchem Jahr kam Minecraft raus? = 2011 Jahr
 - **Ablauf:** Immer zwei bekommen heimlich dieselbe absurde Frage. Danach stehen beide Antworten ohne Namen nebeneinander und alle anderen stimmen ab. Bei ungerader Spielerzahl schreibt einer zwei Antworten.
 - **Punkte:** Prozent der Stimmen sind die Punkte, die Mehrheit bringt 50 dazu. Holt jemand alle Stimmen (mindestens zwei), gibt der Keller-Sweep noch 100. Kommt nur eine Antwort, gewinnt sie kampflos 100.
 - **Einstellungen:** Themen, 2, 3 oder 5 Runden, 30, 45 oder 60 Sekunden, eigene Fragen (eine je Zeile). Eingebaute Fragen stehen in `js/schlecht/prompts.js`.
+
+### Pfand-Chaos
+- Klick auf den Berg oder Leertaste: Dosen in den Automaten werfen. Schnelles Klicken baut eine Combo auf.
+- Im Shop rechts gibt es 16 Upgrades. Automation und Großgerät stehen danach sichtbar in der Garage.
+- Rollt eine goldene Dose heraus, schnell anklicken: 15 Sekunden fünffacher Pfand für alle.
+- Ist der Berg weg, startet der Gastgeber eine neue Lieferung mit dauerhaft doppelter Leistung.
+- Der Spielstand liegt im Browser des Gastgebers (drei Garagen).
+- Preise und Tempo ändern: `js/pfand/zahlen.js`. Technik: [docs/pfand.md](docs/pfand.md).
 
 ### Keller-Farbchaos
 
@@ -96,7 +105,7 @@ Auf der Startseite „Allein testen“ wählen oder im Raum „Testspieler dazuh
 
 ## Eigene Inhalte
 
-- Wörter für Montagsmaler (`DRAW_WORDS`) und Spion (`SPY_WORDS`): `js/games/woerter.js`
+- Wörter für Montagsmaler (`DRAW_WORDS`) und Spion (`SPY_WORDS`): `js/games/woerter.js`. Tipps für den Spion: `js/spion/aussagen-a.js` und `aussagen-b.js` (neue Spion-Wörter dort mit eintragen)
 - Quizfragen: `js/games/fragen.js`, eine Zeile je Frage:
 
 ```js
@@ -130,5 +139,7 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 - `node test/schaetz.mjs` prüft Fragen und Regeln vom Schätz-Duell, `node test/schaetz-raum.mjs` das Spiel im Raum mit Gästen und Testspielern.
 - `node test/schlecht.mjs` und `node test/schlecht-raum.mjs` prüfen „Schlechte Antwort gewinnt“.
 - `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator (gerade nicht in der Auswahl).
+- `node test/spion.mjs` und `node test/spion-raum.mjs` prüfen Tipps, Punkte und Geheimhaltung beim Spion.
+- `node test/pfand.mjs` und `node test/pfand-raum.mjs` prüfen Regeln, Speichern und Raum von Pfand-Chaos.
 - `node test/farbe.mjs` prüft Regeln, Bots und Abgleich vom Keller-Farbchaos.
 - `test/figuren.html` zeigt die Figuren (über den lokalen Server öffnen).

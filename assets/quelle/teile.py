@@ -238,3 +238,25 @@ meme('LOL', .34, .74)
 e.rotation_euler = (0, -.1, .16)
 for p, r, c in (((-1.05, -.4, 1.75), .1, '#ff5f9d'), ((1.05, -.4, .45), .12, '#ffcf3a'), ((1.02, -.2, 1.85), .08, '#35e09a')): ball(p, r, mat(c, .12, coat=1))
 studio(); shoot('spiel-meme', 480, 480, CAM, (0, 0, .95), lens=78, vivid=True)
+
+# Pfand-Chaos: Dosenberg mit goldener Dose obenauf, davor eine Pfandmünze
+clear(); random.seed(5); alu = mat('#c9d2da', .2, metal=.9)
+def dose(p, rot, c, s=1, blitz='#ffffff'):
+    e = bpy.data.objects.new('d', None); sc.collection.objects.link(e); e.location = p; e.rotation_euler = rot; e.scale = (s,) * 3
+    old = set(bpy.data.objects)
+    lathe([(0, -.4), (.17, -.4), (.215, -.34), (.215, .32), (.17, .39)], mat(c, .16, coat=1, metal=.35), (0, 0, 0))
+    lathe([(0, .375), (.15, .375), (.165, .41), (.178, .41), (.18, .385)], alu, (0, 0, 0)); lathe([(0, -.41), (.165, -.41), (.18, -.39)], alu, (0, 0, 0))
+    z = [(.05, .22), (-.1, -.02), (-.01, -.02), (-.06, -.24), (.1, .04), (.01, .04)]
+    me = bpy.data.meshes.new('z'); me.from_pydata([(x, -.222 + abs(x) * .28, y) for x, y in z], [], [(0, 1, 2, 5), (2, 3, 4, 5)]); o = bpy.data.objects.new('z', me); sc.collection.objects.link(o); me.materials.append(mat(blitz, .3)); me.materials[0].use_backface_culling = False
+    for o in set(bpy.data.objects) - old: o.parent = e
+C = ['#1d1f2a', '#ff6a2a', '#17c06f', '#18a9d6']
+B = {'#1d1f2a': '#4dff8e', '#ff6a2a': '#fff3dc', '#17c06f': '#10241c', '#18a9d6': '#fff3dc'}
+for row, (n, z, y) in enumerate(((5, .3, .5), (4, .3, .05), (4, .72, .42), (3, 1.05, .3))):
+    for i in range(n):
+        c = C[(i * 3 + row * 2) % 4]; x = (i - (n - 1) / 2) * .47
+        dose((x, y + random.uniform(-.08, .08), z + random.uniform(-.04, .05)), (random.uniform(-.35, .35), random.uniform(-.9, .9), random.uniform(-.5, .5)), c, 1.05, B[c])
+dose((-.72, -.55, .3), (1.35, .3, .7), '#ff6a2a', 1.1, '#fff3dc'); dose((.02, -.1, 1.56), (.12, .22, .05), '#ffc02e', 1.35, '#7a3d00')
+m = mat('#ffcf3a', .18, coat=1, metal=.45); bpy.ops.mesh.primitive_cylinder_add(radius=.36, depth=.11, vertices=80); o = add(bpy.context.object, m); o.location = (.62, -.72, .38); o.rotation_euler = (math.pi / 2, 0, -.2)
+word('25', .34, mat('#7a3d00', .4), (.6, -.8, .38), (math.pi / 2, 0, -.2), .012, .006)
+for p, r, c in (((-1.0, -.3, 1.55), .09, '#35f08f'), ((.98, -.3, 1.5), .1, '#ff7a47'), ((1.1, -.4, .95), .06, '#ffcf3a')): ball(p, r, mat(c, .12, coat=1))
+studio(); shoot('spiel-pfand', 480, 480, CAM, (0, 0, .92), lens=80, vivid=True)

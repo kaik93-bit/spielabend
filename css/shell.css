@@ -70,3 +70,5 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .room:has(.farbe) .clock,.room:has(.farbe) #mute{display:none!important}
 /* Das Schätz-Duell hat seine Uhr im Spielfeld, der Ton-Knopf bleibt in der Kopfzeile */
 .room:has(:is(.schaetz,.schlecht)) .clock{display:none!important}
+/* Pfand-Chaos läuft ohne Uhr */
+.room:has(.pfand) .clock{display:none!important}

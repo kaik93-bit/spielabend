@@ -1,0 +1,170 @@
+/* Pfand-Chaos: Flächen, Anzeige und Shop. Links das 3D-Bild, rechts der Shop. Maße richten sich nach der Fläche (.pfand). */
+.play #stage:has(.pfand){padding:0;gap:0}
+.pfand{position:relative;flex:1 1 0;min-height:0;overflow:hidden;container-type:size;background:var(--bg);line-height:1.3;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pfand>*{--sw:344px;--sh:0px}
+.pfand-wait{display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--sofa) 26%,transparent),transparent 62%),var(--bg)}
+.pfand-wait h2{color:var(--lamp)}.pfand-wait p{margin-top:8px;color:var(--dim);max-width:44ch}
+
+.pfand-bild{position:absolute;inset:0 var(--sw) var(--sh) 0;overflow:hidden}
+.pfand-bild canvas{touch-action:none;outline:0}
+.pfand-hud{position:absolute;inset:0;z-index:5;pointer-events:none}
+.pfand-hud [hidden]{display:none!important}
+.pfand-hud :is(p,h2,ol,ul){margin:0;padding:0;list-style:none}
+.pfand-hud svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pfand-hud svg .a{fill:color-mix(in srgb,var(--c,var(--sofa)) 45%,transparent)}
+.pfand-hud :is(b,.pfand-stufe,.pfand-etappe span){font-variant-numeric:tabular-nums}
+.pfand-glas{border-radius:var(--r);background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 0 0 1px var(--glass-2),var(--drop)}
+
+.pfand-balken{display:block;height:8px;border-radius:99px;overflow:hidden;background:var(--raise-2)}
+.pfand-balken i{display:block;height:100%;transform:scaleX(0);transform-origin:0 0;background:linear-gradient(90deg,var(--sofa),var(--lamp));transition:transform .15s linear}
+
+/* Oben: Fortschritt links, Kasse rechts, beides nur über dem 3D-Bild */
+.pfand-top{position:absolute;left:10px;top:10px;right:calc(var(--sw) + 10px);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pfand-lager{flex:0 1 460px;padding:9px 14px 10px;display:grid;gap:5px;font-size:14px}
+.pfand-weg b{font:800 24px/1.15 var(--display);color:var(--text);margin-right:4px}
+.pfand-weg span,.pfand-rest span{color:var(--dim)}
+.pfand-rest b{color:var(--lamp)}
+.pfand-lager>.pfand-balken{height:12px}
+.pfand-etappe{display:grid;gap:3px}
+.pfand-etappe p{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.pfand-etappe span+span{color:var(--mint);font-weight:700}
+.pfand-etappe i{background:var(--mint)}
+.pfand-kasse{flex:0 0 auto;min-width:200px;max-width:100%;padding:8px 14px 10px;display:grid;justify-items:end;text-align:right}
+.pfand-kasse small{font-size:13px;color:var(--dim)}
+.pfand-geld{font:800 34px/1.15 var(--display);color:var(--mint);white-space:nowrap}
+.pfand-tempo{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 12px;font-size:14px;color:var(--dim);white-space:nowrap}
+.pfand-tempo b{color:var(--text)}
+.pfand-runde{font-size:13px;font-weight:700;color:var(--lamp)}
+
+.pfand-hud .pfand-tipp{position:absolute;left:10px;right:calc(var(--sw) + 10px);bottom:calc(var(--sh) + 14px);width:fit-content;max-width:calc(100% - var(--sw) - 20px);margin:0 auto;padding:8px 18px;border-radius:99px;background:var(--lamp);color:var(--ink);font-weight:700;text-align:center;animation:pfand-wippen 1.6s ease-in-out infinite}
+@keyframes pfand-wippen{50%{translate:0 -6px}}
+.pfand-meldungen{position:absolute;left:10px;bottom:calc(var(--sh) + 62px);display:grid;justify-items:start;gap:4px;max-width:calc(100% - var(--sw) - 20px);font-size:14px}
+.pfand-meldungen li{max-width:100%;padding:4px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:pfand-rein .2s ease-out}
+@keyframes pfand-rein{from{opacity:0;transform:translateX(-20px)}}
+
+/* Shop */
+.pfand-shop{position:absolute;top:0;right:0;bottom:0;width:var(--sw);display:flex;flex-direction:column;gap:6px;padding:8px;pointer-events:auto;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,#000),var(--bg));box-shadow:inset 1px 0 0 var(--glass-2)}
+.pfand-kopf{position:relative;display:flex;gap:4px;flex:none}
+.pfand-reiter{flex:1;display:flex;gap:4px}.pfand-reiter button{flex:1 1 auto;min-width:min-content}
+.pfand-reiter button,.pfand-menue{position:relative;min-height:44px;padding:2px 3px;border:0;border-radius:12px;background:var(--glass);color:var(--dim);font-size:13px;font-weight:700;line-height:1.15}
+.pfand-reiter button[aria-selected=true]{background:var(--sofa);color:var(--ink)}
+.pfand-reiter i{position:absolute;right:-2px;top:-5px;min-width:20px;padding:0 5px;border-radius:99px;background:var(--mint);color:var(--ink);box-shadow:0 0 0 2px var(--bg);font:800 13px/20px system-ui,sans-serif}
+.pfand-menue{flex:none;width:36px;display:grid;place-items:center}.pfand-menue svg{width:20px;height:20px}
+@media(hover:hover){.pfand-reiter button:hover:not([aria-selected=true]),.pfand-menue:hover{background:var(--glass-2);color:var(--text)}}
+.pfand-klapp:not([hidden]){display:grid;gap:8px}
+.pfand-klapp{position:absolute;right:0;top:50px;z-index:3;padding:8px}
+.pfand-klapp button{min-height:44px;padding:4px 18px;border:0;border-radius:99px;background:var(--glass-2);color:var(--text);font-weight:700;white-space:nowrap}
+.pfand-klapp button.pfand-sicher{background:var(--red);color:#fff}
+
+.pfand-karten{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,148px));grid-template-columns:minmax(0,1fr);align-content:start;gap:6px}
+.pfand-karte{--c:var(--sofa);position:relative;display:grid;grid-template:'icon name name' auto 'icon wirkung wirkung' auto 'preis preis stufe' auto 'geld geld geld' auto 'meile meile meile' auto/auto minmax(0,1fr) auto;align-content:center;gap:2px 9px;min-height:0;overflow:hidden;padding:5px 10px;border:0;border-radius:var(--r);background:var(--raise);color:var(--text);text-align:left;box-shadow:inset 0 0 0 1px var(--hair);touch-action:manipulation;transition:background .15s,box-shadow .15s,transform .1s}
+.pfand-karte>*{pointer-events:none}
+.pfand-karte:active:not([aria-disabled=true]){transform:scale(.97)}
+.pfand-karte:focus-visible{outline-offset:-3px}
+.pfand-icon{grid-area:icon;align-self:center;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--field)}
+.pfand-icon svg{width:30px;height:30px}
+.pfand-name{grid-area:name;align-self:end;font-weight:800;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfand-karte kbd{position:absolute;right:6px;top:6px;min-width:22px;border-radius:6px;background:var(--field);box-shadow:inset 0 -2px 0 var(--raise-2);color:var(--dim);font:700 13px/20px system-ui,sans-serif;text-align:center}
+.pfand-touch .pfand-karte kbd{display:none}
+.pfand-wirkung{grid-area:wirkung;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfand-preis{grid-area:preis;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfand-preis b{font-size:16px;color:var(--lamp);margin-right:2px}
+.pfand-stufe{grid-area:stufe;justify-self:end;align-self:end;font-size:13px;color:var(--dim);white-space:nowrap}
+.pfand-zahlbar{grid-area:geld}
+.pfand-meile{grid-area:meile;height:3px}.pfand-meile i{background:var(--cyan,#4fd0e6)}
+.pfand-karte.pfand-kann{--c:var(--mint);background:color-mix(in srgb,var(--mint) 20%,var(--raise));box-shadow:inset 0 0 0 2px var(--mint),0 0 18px -4px var(--mint);animation:pfand-leuchten 1.6s ease-in-out infinite}
+.pfand-kann .pfand-zahlbar i{background:var(--mint)}
+.pfand-kann :is(.pfand-preis,.pfand-wirkung,.pfand-stufe){color:var(--text)}
+.pfand-kann .pfand-preis span{display:inline-block;margin-left:4px;padding:0 9px;border-radius:99px;background:var(--mint);color:var(--ink);font-weight:800}
+@keyframes pfand-leuchten{50%{box-shadow:inset 0 0 0 2px var(--mint),0 0 4px -2px var(--mint)}}
+@media(hover:hover){.pfand-karte:hover:not([aria-disabled=true]){background:var(--raise-2)}.pfand-karte.pfand-kann:hover{background:color-mix(in srgb,var(--mint) 30%,var(--raise))}}
+.pfand-karte[aria-disabled=true]{cursor:default}
+.pfand-geheim{--c:var(--edge);background:color-mix(in srgb,var(--raise) 45%,transparent);box-shadow:inset 0 0 0 1px var(--glass-2)}
+.pfand-geheim :is(.pfand-name,.pfand-preis b){color:var(--dim)}
+.pfand-geheim :is(kbd,.pfand-meile){visibility:hidden}
+.pfand-voll{--c:var(--lamp)}.pfand-voll .pfand-preis b{color:var(--mint)}
+.pfand-karte.pfand-nein{box-shadow:inset 0 0 0 3px var(--rose)}
+.pfand-zu{flex:none;font-size:13px;color:var(--dim);text-align:center}
+
+/* Der Berg ist weg */
+.pfand-ende{position:absolute;inset:0;z-index:10;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:10px;pointer-events:auto;background:#04100fa6}
+.pfand-ende section{display:grid;gap:10px;width:min(440px,100%);max-height:100%;overflow:auto;scrollbar-width:thin;padding:20px 22px;border-radius:var(--r-l);text-align:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lamp) 70%,transparent),0 0 60px -12px var(--sofa),var(--drop);animation:pfand-fest .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pfand-fest{from{opacity:0;transform:scale(.7)}}
+.pfand-ende h2{font:800 clamp(26px,6cqw,40px)/1.15 var(--display);color:var(--lamp)}
+.pfand-ende ol{display:grid;gap:3px;font-size:15px}
+.pfand-ende li{display:flex;justify-content:space-between;gap:12px;padding:3px 12px;border-radius:10px;background:var(--glass)}
+.pfand-ende li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfand-ende li b{flex:none;color:var(--mint)}
+.pfand-ende .pfand-hand{font-size:14px;color:var(--dim)}
+.pfand-ende li.pfand-ich{box-shadow:inset 0 0 0 1.5px var(--sofa)}
+.pfand-ende .btn{min-height:52px;font-size:18px;padding:6px 16px}
+.pfand-warte{color:var(--dim)}
+
+/* Schmaleres Fenster */
+@container (max-width:1000px){
+  .pfand>*{--sw:314px}
+  .pfand-reiter button{font-size:13px}
+  .pfand-top{flex-direction:column;align-items:stretch}
+  .pfand-lager{flex:none}
+  .pfand-kasse{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;min-width:0;text-align:left}
+  .pfand-kasse small{display:none}
+  .pfand-geld{font-size:28px}
+  .pfand-weg b{font-size:21px}
+}
+/* Flach: vier Karten als 2 × 2 */
+@container (max-height:470px){
+  .pfand>*{--sw:332px}
+  .pfand-karten{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,170px))}
+  .pfand-karte{grid-template:'icon name' auto 'wirkung wirkung' auto 'preis preis' auto 'stufe stufe' auto 'geld geld' auto 'meile meile' auto/auto minmax(0,1fr);gap:2px 6px;padding:5px 7px}
+  .pfand-karte kbd{display:none}
+  .pfand-icon{width:30px;height:30px;border-radius:9px}.pfand-icon svg{width:22px;height:22px}
+  .pfand-name{align-self:center;font-size:13px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .pfand-wirkung{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .pfand-preis b{font-size:14px}
+  .pfand-stufe{justify-self:start}
+  .pfand-kann .pfand-preis span{padding:0 6px;margin-left:0}
+  .pfand-karte:not(.pfand-kann) .pfand-preis span{display:none}
+  .pfand-top{left:6px;top:6px;right:calc(var(--sw) + 6px);gap:5px}
+  /* Kasse an den unteren Rand; .pfand-top bleibt so hoch wie der Fortschritt, daran richten sich die Banner aus */
+  .pfand-kasse{position:absolute;left:0;right:0;top:calc(100cqh - 12px);translate:0 -100%}
+  .pfand-lager{padding:4px 10px 5px;gap:2px;font-size:13px}.pfand-weg b{font-size:18px}.pfand-lager>.pfand-balken{height:6px}
+  .pfand-etappe .pfand-balken{height:5px}
+  .pfand-kasse{padding:3px 10px 5px}.pfand-geld{font-size:22px}.pfand-tempo{font-size:13px}
+  .pfand-meldungen{bottom:64px}.pfand-meldungen li:nth-last-child(n+2){display:none}
+  .pfand-hud .pfand-tipp{bottom:62px;font-size:13px;padding:5px 12px}
+  .pfand-ende .pfand-hand{display:none}.pfand-ende section{padding:12px 16px;gap:6px}.pfand-ende ol{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}.pfand-ende .btn{min-height:44px;font-size:16px}
+}
+/* Handy hochkant: 3D oben, Shop unten */
+@container (max-width:640px) and (min-height:380px){
+  .pfand>*{--sw:0px;--sh:252px}
+  .pfand-shop{top:auto;left:0;width:auto;height:var(--sh);padding:6px;gap:5px;box-shadow:inset 0 1px 0 var(--glass-2)}
+  .pfand-karten{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .pfand-karte{grid-template:'icon name' auto 'wirkung wirkung' auto 'preis preis' auto 'geld geld' auto 'meile meile' auto/auto minmax(0,1fr);gap:1px 6px;padding:4px 8px}
+  .pfand-karte kbd,.pfand-stufe{display:none}
+  .pfand-icon{width:28px;height:28px;border-radius:8px}.pfand-icon svg{width:21px;height:21px}
+  .pfand-name{align-self:center;font-size:13px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .pfand-wirkung{white-space:nowrap;display:block;line-height:1.25}
+  .pfand-preis b{font-size:14px}
+  .pfand-kann .pfand-preis span{padding:0 6px;margin-left:0}
+  .pfand-karte:not(.pfand-kann) .pfand-preis span{display:none}
+  .pfand-zahlbar{height:5px}.pfand-meile{height:2px}
+  .pfand-zu{display:none}
+  .pfand-top{left:6px;top:6px;right:6px;flex-direction:column;gap:5px}
+  /* So viel Berg wie möglich zeigen: Fortschritt in zwei Zeilen, Kasse am unteren Bildrand */
+  .pfand-kasse{position:absolute;left:0;right:0;top:calc(100cqh - var(--sh) - 12px);translate:0 -100%}
+  .pfand-rest,.pfand-lager>.pfand-balken{display:none}
+  .pfand-etappe{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}.pfand-etappe p span+span{display:none}
+  .pfand-lager{padding:5px 10px 6px;gap:3px;font-size:13px}.pfand-weg b{font-size:18px}.pfand-lager>.pfand-balken{height:7px}
+  .pfand-etappe .pfand-balken{height:5px}
+  .pfand-kasse{padding:3px 10px 4px}.pfand-geld{font-size:21px}.pfand-tempo{font-size:13px}
+  .pfand-meldungen{bottom:calc(var(--sh) + 48px);font-size:13px}.pfand-meldungen li:nth-last-child(n+2){display:none}
+  .pfand-hud .pfand-tipp{bottom:calc(var(--sh) + 48px);font-size:13px;padding:5px 12px}
+}
+@container (max-width:380px){.pfand-menue{width:30px}.pfand-kopf{gap:3px}.pfand-reiter{gap:3px}}
+
+.pfand-ruhig :is(.pfand-tipp,.pfand-kann,.pfand-meldungen li,.pfand-ende section){animation:none}
+.pfand-ruhig .pfand-balken i{transition:none}
+@media(prefers-reduced-motion:reduce){
+  .pfand-hud :is(.pfand-tipp,.pfand-kann,.pfand-meldungen li,.pfand-ende section){animation:none}
+  .pfand-hud .pfand-balken i,.pfand-karte{transition:none}
+}

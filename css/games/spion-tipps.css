@@ -1,0 +1,39 @@
+/* Der Spion: Tipp-Zettel in der offenen Akte (roter Alarm-Hintergrund) */
+.spion-tipp{width:100%;display:grid;gap:5px;text-align:left;overflow-wrap:break-word}
+.spion-tipp-liste{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+
+/* Freigeschaltet: zugesteckter Zettel */
+.spion-tipp-zettel{display:flex;align-items:center;gap:8px;min-height:22px;padding:2px 10px 2px 5px;border-radius:3px 9px 9px 3px;background:#fff3cf;color:#26180a;box-shadow:0 2px 4px #0006;font-size:14px;font-weight:600;line-height:1.2}
+.spion-tipp-zettel i{flex:none;width:17px;height:17px;border-radius:50%;background:#8f130d;color:#fff;font:800 11px/17px var(--display);text-align:center}
+.spion-tipp-zettel p{margin:0;min-width:0}
+
+/* Noch verdeckt: geschwärzte Zeile */
+.spion-tipp-zu{height:11px;margin-right:14%;border-radius:2px;background:#1b0a08;box-shadow:0 0 0 1px #ffffff26}
+.spion-tipp-zu:last-child{margin-right:30%}
+
+.spion-tipp-fuss{display:flex;align-items:center;justify-content:center;gap:10px}
+.spion-tipp-fuss:empty{display:none}
+.spion-tipp-knopf{flex:none;min-height:44px;padding:4px 16px;border:0;border-radius:14px;background:#ffd23e;color:#1b0a08;font-family:inherit;font-size:12px;font-weight:600;line-height:1.25;text-align:center;cursor:pointer;box-shadow:0 3px 0 #1b0a08}
+.spion-tipp-knopf strong{display:block;font-size:15px}
+.spion-tipp-knopf:active{transform:translateY(2px);box-shadow:0 1px 0 #1b0a08}
+.spion-tipp-knopf:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(hover:hover){.spion-tipp-knopf:hover{background:#ffe27a}}
+.spion-tipp-gewinn{min-width:0;margin:0;color:#fff;font-size:12px;font-weight:600;line-height:1.25;text-align:center;text-wrap:balance}
+
+/* Neuer Tipp: kurz von links hereinschieben, nur innerhalb der Karte */
+.spion-tipp-neu{animation:spion-tipp-neu .7s ease-out backwards}
+@keyframes spion-tipp-neu{from{opacity:0;transform:translateX(-10px);background:#ffd23e}}
+
+@media(max-width:900px){
+  .spion-tipp{gap:4px}
+  .spion-tipp-zettel{gap:6px;min-height:20px;padding:2px 7px 2px 4px;font-size:13px;line-height:1.15}
+  .spion-tipp-zu{height:9px}
+  .spion-tipp-knopf{padding:4px 11px}.spion-tipp-knopf strong{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.spion-tipp-neu{animation:none}.spion-tipp-knopf:active{transform:none}}
+/* Genug Höhe da: Tipps gut lesbar groß */
+@media(min-height:600px){
+  .spion-tipp-zettel{font-size:16px;line-height:1.25;min-height:32px;padding:5px 12px 5px 7px}
+  .spion-tipp-zettel i{width:21px;height:21px;font-size:13px;line-height:21px}
+  .spion-tipp-knopf{font-size:14px}.spion-tipp-knopf strong{font-size:17px}.spion-tipp-gewinn{font-size:14px}
+}
