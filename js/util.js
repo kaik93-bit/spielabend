@@ -44,13 +44,16 @@ export const norm = s => s.toLowerCase()
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .normalize('NFD').replace(/[^a-z0-9]/g, '');
 
+// Tippfehler zählen. Zwei vertauschte Nachbarn sind ein Fehler: "puzzel" ist nah an "puzzle".
 export function distance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  let old, row = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const next = [i];
     for (let j = 1; j <= b.length; j++) {
       next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], old[j - 2] + 1);
     }
+    old = row;
     row = next;
   }
   return row[b.length];

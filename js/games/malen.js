@@ -257,11 +257,11 @@ const ownWords = raw => {
 };
 
 // Zu nah, um es allen zu zeigen?
-const close = (a, b) => a.includes(b) || (b.length > 3 && (distance(a, b) <= (b.length >= 8 ? 2 : 1) || (a.length >= 4 && a.length >= b.length * 0.6 && b.includes(a))));
+export const close = (a, b) => a.includes(b) || (b.length === 3 && a.length >= 3 && distance(a, b) === 1) || (b.length > 3 && (distance(a, b) <= (b.length >= 8 ? 2 : 1) || (a.length >= 4 && a.length >= b.length * 0.6 && b.includes(a))));
 
 function create(ctx, s) {
   const order = shuffle(ctx.online());
-  const count = s.pickn === 5 ? 5 : 3;
+  const count = [3, 5].includes(s.pickn) ? s.pickn : 4;
   const own = ownWords(s.words);
   const onlyOwn = s.only === 1 && own.length > 0;
   const builtin = DRAW_WORDS.filter(w => !own.some(o => norm(o) === norm(w)));
@@ -457,7 +457,7 @@ function toolbar() {
       <button type="button" class="malen-b" data-do="clear" title="Alles löschen (lässt sich rückgängig machen)" aria-label="Alles löschen">${ICON_CLEAR}</button>
     </div>
     <div class="malen-group malen-paint">
-      <button type="button" class="malen-b malen-more" data-panel="color" title="Alle Farben" aria-label="Alle Farben zeigen" aria-expanded="false"><i class="malen-swatch"></i></button>
+      <button type="button" class="malen-b malen-more" data-panel="color" title="Mehr Farben" aria-label="Mehr Farben zeigen" aria-expanded="false"><i class="malen-swatch"></i><span>Mehr Farben</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="malen-quick" role="group" aria-label="Grundfarben">${PALETTE[0][1].map(([c]) => ink(c))}</div>
       <div class="malen-recent" role="group" aria-label="Zuletzt benutzte Farben"></div>
     </div>
@@ -476,7 +476,7 @@ function mount(el, v, send, ui) {
     put($('#malen-who'), who(v));
     put(ui.panel, html`<div class="malen-chat"><div class="malen-log"><p class="muted">${v.mine ? 'Hier siehst du gleich, was die anderen tippen.' : 'Hier rätst du gleich mit.'}</p></div></div>`);
     put(el, v.mine
-      ? html`<div class="center"><h2>Was willst du malen?</h2><div class="row">${v.choices.map((w, i) => html`<button class="btn big malen-word-btn" data-i="${i}">${w}</button>`)}</div></div>`
+      ? html`<div class="center"><h2>Was willst du malen?</h2><div class="row malen-words">${v.choices.map((w, i) => html`<button class="btn big malen-word-btn" data-i="${i}">${w}</button>`)}</div></div>`
       : html`<div class="center">${v.drawerId && fig(v.drawerId)}<h2>${v.drawer} sucht sich ein Wort aus</h2><p>Gleich geht es los.</p></div>`);
     el.onclick = e => { const b = e.target.closest('[data-i]'); if (b) send({ a: 'pick', i: +b.dataset.i }); };
     return {};
@@ -604,7 +604,7 @@ function mount(el, v, send, ui) {
     const swatch = c => {
       const b = $('.malen-more', tools);
       $('i', b).style.setProperty('--i', c);
-      b.title = `Aktive Farbe: ${inkName(c)}. Alle Farben zeigen`;
+      b.title = `Aktive Farbe: ${inkName(c)}. Klick zeigt mehr Farben`;
     };
     const mark = () => {
       tools.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === prefs.tool)));
@@ -797,7 +797,7 @@ export default {
   settings: [
     { key: 'rounds', label: 'Runden', options: [[1, '1'], [2, '2'], [3, '3']], def: 2 },
     { key: 'time', label: 'Zeit zum Malen', options: [[50, '50 Sek.'], [80, '80 Sek.'], [120, '120 Sek.']], def: 80 },
-    { key: 'pickn', label: 'Wörter zur Auswahl', options: [[3, '3'], [5, '5']], def: 3 },
+    { key: 'pickn', label: 'Wörter zur Auswahl', options: [[3, '3'], [4, '4'], [5, '5']], def: 4 },
     { key: 'hints', label: 'Buchstaben-Hinweise', options: [[1, 'An'], [0, 'Aus']], def: 1 },
     { key: 'words', label: 'Eigene Wörter (mit Komma trennen)', text: true, secret: true, def: '' },
     { key: 'only', label: 'Nur eigene Wörter', options: [[0, 'Nein'], [1, 'Ja']], def: 0 },

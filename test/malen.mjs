@@ -53,4 +53,34 @@ ok(INKS.length === 32 && new Set(INKS).size === 32 && INKS.every(c => /^#[0-9a-f
   run.act(other, { a: 'sync' });
   ok(direct[0]?.[1].k === 'all' && direct[0][1].strokes.map(o => o.c).join() === [...INKS, '#123abc'].join(), 'Späteinsteiger bekommen dieselben Farben');
 }
+{ // Wörter: viele, keins doppelt, kurz genug; vier zur Auswahl
+  const { DRAW_WORDS } = await import('../js/games/woerter.js'), { norm, distance } = await import('../js/util.js');
+  ok(DRAW_WORDS.length > 1500 && new Set(DRAW_WORDS.map(norm)).size === DRAW_WORDS.length, 'Wörter doppelt oder zu wenige');
+  ok(DRAW_WORDS.every(w => w.length <= 24 && norm(w).length > 1), 'Wortlänge');
+  ok(malen.settings.find(f => f.key === 'pickn').def === 4, 'Vorgabe vier Wörter');
+  for (const [pickn, want] of [[3, 3], [4, 4], [5, 5], [undefined, 4]]) {
+    const run = malen.create({ online: () => ['p1', 'p2'], isOnline: () => true, name: id => id, phase() {}, left: () => 1 }, { rounds: 1, time: 80, pickn, hints: 0, words: '', only: 0 });
+    const c = [run.view('p1'), run.view('p2')].find(v => v.mine).choices;
+    ok(c.length === want && new Set(c).size === want, 'Auswahl ' + pickn);
+  }
+  ok(distance('puzzel', 'puzzle') === 1 && distance('abcd', 'badc') === 2 && distance('hund', 'hand') === 1 && distance('', 'abc') === 3 && distance('abc', 'abc') === 0, 'Abstand');
+  const { close } = await import('../js/games/malen.js');
+  for (const w of DRAW_WORDS.map(norm)) { // bei jedem Wort: zwei Nachbarn vertauscht oder ein Buchstabe falsch
+    for (let i = 0; i < w.length - 1 && w.length > 2; i++) ok(close(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2), w), `vertauscht: ${w} ab ${i}`);
+    for (let i = 0; i < w.length && w.length > 2; i++) ok(close(w.slice(0, i) + 'q' + w.slice(i + 1), w), `falscher Buchstabe: ${w} bei ${i}`);
+  }
+  ok(!close('hund', 'katze') && !close('ha', 'hai') && !close('bus', 'hai'), 'Falsches ist nicht nah');
+  // Knapp daneben: nur wer getippt hat, erfährt es
+  const told = [];
+  const run = malen.create({
+    online: () => ['p1', 'p2', 'p3'], isOnline: () => true, name: id => id, score() {}, phase() {}, also() {}, left: () => 1, update() {}, finish() {}, emit() {}, to: (id, m) => told.push([id, m.text]),
+  }, { rounds: 1, time: 80, pickn: 4, hints: 0, words: 'Puzzle', only: 1 });
+  const [painter, a, b] = ['p1', 'p2', 'p3'].sort((x, y) => run.view(y).mine - run.view(x).mine);
+  run.act(painter, { a: 'pick', i: 0 });
+  run.act(a, { a: 'guess', g: 'Puzzel' });
+  ok(told.length === 1 && told[0][0] === a && /nah dran/.test(told[0][1]), 'Puzzel ist nah an Puzzle');
+  ok(run.view(a).log.at(-1)?.near && !run.view(b).log.length, 'Hinweis bleibt beim Tippenden');
+  run.act(b, { a: 'guess', g: 'Banane' });
+  ok(told.length === 1, 'Banane ist nicht nah');
+}
 console.log(process.exitCode ? `${n} Prüfungen, es gab Fehler` : `${n} Prüfungen, alles in Ordnung`);

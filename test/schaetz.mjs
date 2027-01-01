@@ -28,8 +28,8 @@ own.no = 0;
 
 { // Fragenpool
   ok(TOPICS.length === 7 && TOPICS.every(t => /^M[\d .a-zA-Z-]+$/.test(t[2])), 'sieben Themen mit Symbol');
-  ok(QUESTIONS.length >= 72, 'mindestens 72 Fragen, sind ' + QUESTIONS.length);
-  for (const [id, name] of TOPICS) ok(QUESTIONS.filter(q => q[0] === id).length >= 12, 'zu wenig in ' + name);
+  ok(QUESTIONS.length >= 990, 'mindestens 990 Fragen, sind ' + QUESTIONS.length);
+  for (const [id, name] of TOPICS) ok(QUESTIONS.filter(q => q[0] === id).length >= 130, 'zu wenig in ' + name);
   ok(new Set(QUESTIONS.map(q => q[1])).size === QUESTIONS.length, 'doppelte Frage');
   for (const [t, q, a, u, f = ''] of QUESTIONS) {
     ok(TOPICS.some(x => x[0] === t), 'Thema ' + t);

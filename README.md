@@ -28,6 +28,8 @@ Die ersten sechs sind die Klassiker, Keller-Farbchaos und Keller-Claim stehen hi
 
 ### Montagsmaler
 
+Über 1800 Wörter in `js/games/woerter.js`. Wer malt, sucht sich eins von vier aus (einstellbar: 3, 4 oder 5).
+
 - **Farben:** 32 Töne, dazu die letzten sechs als Schnellzugriff. Das große Farbfeld in der Leiste zeigt die aktive Farbe und öffnet die ganze Palette.
 - **Pipette (I):** nimmt genau den Ton vom Blatt auf, auch gemischte vom Marker. **Fülleimer (F):** füllt geschlossene Flächen.
 - Palette ändern: `PALETTE` in `js/games/malen.js`.
@@ -46,7 +48,7 @@ Wie weit ist es zum Mond? = 384400 km
 In welchem Jahr kam Minecraft raus? = 2011 Jahr
 ```
 
-  Sie kommen zuerst dran, der Rest aus dem Fragenvorrat. Mitspieler sehen sie nicht vorab, wer sie schreibt, kennt aber die Antworten. Eingebaute Fragen stehen in `js/schaetz/fragen.js`.
+  Sie kommen zuerst dran, der Rest aus dem Fragenvorrat. Mitspieler sehen sie nicht vorab, wer sie schreibt, kennt aber die Antworten. Die rund 1000 eingebauten Fragen stehen in `js/schaetz/fragen.js`.
 
 ### Schlechte Antwort gewinnt
 

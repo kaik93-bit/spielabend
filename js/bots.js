@@ -10,7 +10,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 const PLAY = {
   malen(v, mem, age, h) {
-    if (v.phase === 'pick') return v.mine && age > 2000 && mem.once('pick') ? [{ a: 'pick', i: Math.floor(rand(0, 3)) }] : [];
+    if (v.phase === 'pick') return v.mine && age > 2000 && mem.once('pick') ? [{ a: 'pick', i: Math.floor(rand(0, v.choices?.length ?? 1)) }] : [];
     if (v.phase !== 'draw') return [];
     if (v.mine) {
       if (mem.every('tell', 12000)) h.tell(`Testmodus: Gesucht ist „${v.word}“`);

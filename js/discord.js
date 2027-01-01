@@ -23,6 +23,7 @@ export function message({ player, game, code, url, count, max, mode, live }, now
   const name = plain(player);
   return {
     username: 'Kellerkinder Lobby',
+    content: url, // nur der Link: „Text kopieren“ am Handy nimmt diese Zeile, nicht die Karte
     allowed_mentions: { parse: [] }, // niemand wird angepingt, egal wie jemand heißt
     embeds: [{
       color: live ? GREEN : ORANGE,

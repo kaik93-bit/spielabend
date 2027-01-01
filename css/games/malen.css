@@ -5,6 +5,8 @@
 .malen-word .malen-gap{border:0;flex-basis:10px;min-width:5px}
 .malen-word small{font:600 13px/1.6 system-ui;text-transform:none;color:var(--dim);margin-left:6px;white-space:nowrap}
 .malen-word-btn{overflow-wrap:anywhere}
+@media(max-width:900px){.center:has(.malen-words){min-height:0;gap:12px;grid-template-columns:minmax(0,1fr)}.malen-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,520px)}
+  .malen-words .malen-word-btn{min-height:52px;padding:6px 10px;font-size:16px;line-height:1.2;hyphens:auto}.malen-words .malen-word-btn:last-child:nth-child(odd){grid-column:1/-1}}
 .malen-fig{display:block;flex:none;width:28px;height:auto}
 .center>.malen-fig{width:90px}
 
@@ -45,6 +47,9 @@
 .malen-dot{display:block;background:currentColor;border-radius:50%}
 .malen-d0{width:5px;height:5px}.malen-d1{width:11px;height:11px}.malen-d2{width:21px;height:21px}
 .malen-swatch{display:block;width:28px;height:28px;border-radius:9px;background:var(--i);box-shadow:inset 0 0 0 2px #ffffffb3}
+.malen-b.malen-more{--in:var(--raise-2);display:flex;align-items:center;gap:7px;width:auto;padding:0 8px 0 5px;margin-right:4px;border:2px solid transparent;background:linear-gradient(var(--in),var(--in)) padding-box,linear-gradient(90deg,#ff4d4d,#ff9d1f,#ffe14a,#4fe07a,#3fb4ff,#a86bff,#ff5fb4) border-box;color:var(--text)}
+.malen-b.malen-more[aria-expanded=true]{--in:var(--lamp);color:var(--ink)}@media(hover:hover){.malen-b.malen-more:hover:not([aria-expanded=true]){--in:color-mix(in srgb,var(--raise-2) 82%,#fff)}}
+.malen-more span{font-size:13px;font-weight:700;line-height:1.1;text-align:left;width:min-content}.malen-more svg{flex:none;width:15px;height:15px;transition:transform .16s}.malen-more[aria-expanded=true] svg{transform:rotate(180deg)}.malen-more .malen-swatch{flex:none;width:26px;height:26px}
 /* Schnellzugriff in zwei Reihen: links die Grundfarben, rechts die letzten sechs */
 :is(.malen-quick,.malen-recent){display:grid;grid-template-rows:repeat(2,20px);grid-auto-flow:column;grid-auto-columns:24px;gap:4px;padding:0 4px;margin:-3px 0}
 .malen-recent{border-left:1px solid var(--edge);padding-left:8px}:is(.malen-quick,.malen-recent) .malen-ink{width:24px;height:20px;border-radius:7px}
@@ -57,19 +62,23 @@
 /* Alle 32 Farben in zwei Reihen */
 .malen-inks small{display:block;margin-bottom:6px;color:var(--dim);font-size:13px;line-height:1}.malen-inks>div{display:grid;grid-template-columns:repeat(12,30px);gap:6px}.malen-inks:first-child>div{grid-template-columns:repeat(4,30px)}
 .malen-colors .malen-ink{width:30px;height:34px}.malen-last{display:none}
-@container(max-width:760px){.malen-quick{display:none}}
+/* Wird es eng, gehen erst die Grundfarben, dann die letzten sechs in das Farbfenster */
+@container(max-width:965px){.malen-quick{display:none}}
+@container(max-width:845px){.malen-recent{display:none}.malen-last{display:block}.malen-last>div{grid-template-columns:repeat(3,28px)}.malen-colors .malen-ink{width:28px}.malen-inks>div{gap:5px}.malen-inks:not(.malen-last)>div{grid-template-columns:repeat(12,28px)}.malen-inks:first-child>div{grid-template-columns:repeat(4,28px)!important}[data-open=color] .malen-colors{gap:12px}}
+@container(max-width:745px){.malen-b{width:35px}.malen-sizes .malen-b{width:33px}}
 /* Schmal: Werkzeug und Stärke klappen über die Leiste auf */
-@container(max-width:670px){
+@container(max-width:684px){
   .malen-tools{width:100%;justify-content:space-between}
   .malen-b{width:44px;height:44px}.malen-toggle{display:grid}
   .malen-group:is(.malen-kinds,.malen-sizes){display:none;position:absolute;z-index:4;left:0;bottom:calc(100% + 8px);padding:8px;margin:0;border:0;border-radius:20px;background:var(--raise);box-shadow:0 0 0 1px var(--edge),0 20px 50px -10px #000;animation:rise .18s}
   [data-open=tool] .malen-kinds{display:grid!important;grid-template-columns:repeat(4,52px);gap:4px}[data-open=size] .malen-sizes{display:flex!important}
   .malen-kinds .malen-b,.malen-sizes .malen-b{width:52px;height:46px}
   .malen-acts{gap:6px}
-  .malen-recent{display:none}
-  [data-open=color] .malen-colors{display:grid;gap:8px;padding:10px;left:0;right:0}.malen-inks>div,.malen-inks:first-child>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.malen-inks small{margin-bottom:4px}
-  .malen-colors .malen-ink{width:auto;height:30px}.malen-last{display:block}
+  .malen-b.malen-more{width:auto;margin-right:0}
+  [data-open=color] .malen-colors{display:grid;gap:8px;padding:10px;left:0;right:0}.malen-colors .malen-inks>div{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:5px}.malen-inks small{margin-bottom:4px}
+  .malen-colors .malen-ink{width:auto;height:30px}
 }
+@container(max-width:380px){.malen-tools .malen-b:not(.malen-more,.malen-kinds *,.malen-sizes *){width:36px}.malen-acts{gap:2px}.malen-tools{gap:2px;padding:6px 5px}.malen-group+.malen-group{padding-left:4px;margin-left:0}}
 .malen-dock .btn{display:flex;align-items:center;gap:8px}.malen-dock .btn svg{width:22px}
 .malen-dock .btn[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
 .malen-likes{display:flex;align-items:center;gap:5px;color:var(--dim);font-weight:600;white-space:nowrap}.malen-likes:empty{display:none}.malen-likes svg{width:20px;color:var(--lamp)}

@@ -5,6 +5,7 @@ const ok = (c, msg) => { n++; if (!c) { console.error('FEHLER:', msg); process.e
 const base = { player: 'Deazy', game: 'Der Spion', code: 'ABCDE', url: 'https://x.de/#ABCDE', count: 3, max: 12, mode: '', live: false };
 const m = message(base, new Date(0)), e = m.embeds[0];
 ok(m.username === 'Kellerkinder Lobby' && m.embeds.length === 1, 'Absender');
+ok(m.content === base.url, 'Link steht allein und sichtbar über der Karte');
 ok(e.color === 0xFF6B00 && message({ ...base, live: true }).embeds[0].color === 0x00E676, 'Farben');
 ok(e.author.name === '👤 Deazy lädt euch ein!' && e.title === '🎮 Der Spion – Runde offen!', 'Überschriften');
 ok(e.description === '**Deazy** hat eine neue Runde **Der Spion** gestartet! Springt rein, bevor es losgeht.\n\n**[➜ Jetzt direkt beitreten](https://x.de/#ABCDE)**', 'Text');
