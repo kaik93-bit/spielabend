@@ -147,7 +147,7 @@ export class Host {
   }
 
   changed() {
-    if (this.game) this.game.run.changed?.();
+    if (this.game && !this.game.halt) this.game.run.changed?.(); // in der Pause darf jeder kurz neu laden
     this.update();
   }
 
@@ -158,6 +158,7 @@ export class Host {
     const p = this.players.find(q => q.id === pid);
     if (!p) return;
     if (m.me) return this.personal(p, m);
+    if (this.game?.halt && !['sync', ...this.game.def.still ?? []].includes(m.a)) return;
     // Zuschauer spielen nicht. Ausnahme: Das bisherige Bild, alte Farbkleckse und die Arena dürfen sie abholen.
     if (this.game && (!p.watch || (['malen', 'farbe', 'claim'].includes(this.game.def.id) && m.a === 'sync'))) this.game.run.act(pid, m);
   }
@@ -176,6 +177,8 @@ export class Host {
       p.watch = m.on;
       p.late = false;
       if (this.game) { this.clock(p, true); return this.changed(); }
+    } else if (m.me === 'pause') {
+      return this.pause(p, m.on);
     } else if (m.me === 'react') {
       if (!Number.isInteger(m.r) || m.r < 0 || m.r > 7 || Date.now() - (p.reacted ?? -Infinity) < REACT_EVERY) return;
       p.reacted = Date.now();
@@ -231,7 +234,7 @@ export class Host {
     let t = g.part.get(p);
     if (!t) g.part.set(p, t = { ms: 0, since: null });
     if (t.since !== null) t.ms += Date.now() - t.since;
-    t.since = run && p.online ? Date.now() : null;
+    t.since = run && p.online && !g.halt ? Date.now() : null;
   }
 
   // Nach einem Spiel jedem Menschen sein Ergebnis melden. Allein mit Bots zählt nichts.
@@ -289,10 +292,14 @@ export class Host {
     if (team.length < def.min) return;
     this.podium = null;
     this.players.forEach(p => { p.score = 0; });
-    const g = this.game = { def, timers: [], stops: [], ends: 0, total: 0, run: null, uid: newId(), part: new Map() };
+    const alive = fn => () => { if (this.game === g) { fn(); this.update(); } };
+    const g = this.game = { def, timers: [], stops: [], ends: 0, total: 0, run: null, uid: newId(), part: new Map(), halt: null, off: 0 };
+    g.now = () => (g.halt ? g.halt.at : Date.now()) - g.off;
+    // Zeitgeber merken sich ihre Spielzeit, damit die Pause sie anhalten und wieder stellen kann
+    g.arm = t => { t.id = setTimeout(alive(() => { g.timers = g.timers.filter(o => o !== t); t.fn(); }), Math.max(0, t.at - g.now())); };
+    const later = (ms, fn) => { const t = { at: g.now() + ms, fn }; g.timers.push(t); if (!g.halt) g.arm(t); };
     team.forEach(p => this.clock(p, true));
     const playing = p => here(p) && !p.watch;
-    const alive = fn => () => { if (this.game === g) { fn(); this.update(); } };
     const ctx = {
       hostId: 'p1',
       online: () => this.players.filter(playing).map(p => p.id),
@@ -301,27 +308,18 @@ export class Host {
       isBot: id => !!this.players.find(p => p.id === id)?.bot,
       fig: id => this.players.find(p => p.id === id)?.fig ?? null,
       score: (id, n) => { const p = this.players.find(q => q.id === id); if (p && !p.watch) p.score += n; },
+      now: g.now, // Spielzeit: steht in der Pause still
       // Neue Phase mit Zeitlimit; alte Zeitgeber verfallen. ms=0: ohne Limit
       phase: (ms, fn) => {
-        g.timers.forEach(clearTimeout);
-        g.timers = ms ? [setTimeout(alive(fn), ms)] : [];
+        g.timers.forEach(t => clearTimeout(t.id));
+        g.timers = [];
         g.total = ms;
-        g.ends = Date.now() + ms;
-        g.fn = fn;
-        g.rest = null;
+        g.ends = g.now() + ms;
+        if (ms) later(ms, fn);
       },
-      // Uhr der Phase anhalten und später mit der Restzeit weiterlaufen lassen
-      pause: on => {
-        if (on === (g.rest != null) || !g.total) return;
-        g.timers.forEach(clearTimeout);
-        if (on) { g.rest = Math.max(0, g.ends - Date.now()); g.timers = []; return; }
-        g.ends = Date.now() + g.rest;
-        g.timers = [setTimeout(alive(g.fn), g.rest)];
-        g.rest = null;
-      },
-      every: (ms, fn) => g.stops.push(ticker(ms, () => { if (this.game === g) fn(); })), // ohne neue Ansicht
-      also: (ms, fn) => g.timers.push(setTimeout(alive(fn), ms)),
-      left: () => g.rest ?? Math.max(0, g.ends - Date.now()),
+      every: (ms, fn) => g.stops.push(ticker(ms, () => { if (this.game === g && !g.halt) fn(); })), // ohne neue Ansicht
+      also: later,
+      left: () => Math.max(0, g.ends - g.now()),
       update: () => this.update(),
       emit: (ev, except) => this.players.forEach(p => { if (p.id !== except) this.event(p, ev); }),
       to: (id, ev) => { const p = this.players.find(q => q.id === id); if (p) this.event(p, ev); },
@@ -331,9 +329,40 @@ export class Host {
     this.update();
   }
 
+  // ---- Pause ----
+  // Anhalten darf jeder, der mitspielt. Weiter geht es nur durch ihn selbst oder den Gastgeber.
+  pause(p, on) {
+    const g = this.game;
+    if (!g?.run || p.watch || typeof on !== 'boolean') return;
+    if (on) {
+      if (g.halt && !g.halt.go) return;
+      if (g.halt) clearTimeout(g.halt.timer); // jemand drückt noch beim Herunterzählen
+      const at = g.halt?.at ?? Date.now();
+      g.timers.forEach(t => clearTimeout(t.id));
+      g.halt = { at, id: p.id, name: p.name, go: 0, timer: 0 };
+      this.players.forEach(q => this.clock(q, false));
+    } else {
+      if (!g.halt || g.halt.go || !this.mayResume(p)) return;
+      if (!g.def.resume) return this.resume(g);
+      // Spiele ohne Runden zählen kurz herunter, damit alle die Hände an der Steuerung haben
+      g.halt.go = Date.now() + g.def.resume;
+      g.halt.timer = setTimeout(() => { if (this.game === g) this.resume(g); }, g.def.resume);
+    }
+    this.update();
+  }
+  mayResume(p) { return p.id === 'p1' || p.id === this.game.halt.id; }
+  resume(g) {
+    g.off += Date.now() - g.halt.at;
+    g.halt = null;
+    g.timers.forEach(g.arm);
+    this.players.forEach(p => this.clock(p, true));
+    this.changed(); // vielleicht ist in der Pause jemand gegangen
+  }
+
   end() {
     if (!this.game) return;
-    this.game.timers.forEach(clearTimeout);
+    clearTimeout(this.game.halt?.timer);
+    this.game.timers.forEach(t => clearTimeout(t.id));
     this.game.stops.forEach(stop => stop());
     try { this.game.run?.end?.(); } catch (e) { console.warn('Spielende', e); } // letzte Gelegenheit zum Speichern
     this.game = null;
@@ -404,7 +433,10 @@ export class Host {
       const state = {
         code: this.code, you: p.id, host: 'p1', players, mayCrown: may.has(p), mute: this.mute(),
         picked: this.picked, door: this.door, settings: p.id === 'p1' ? mine : theirs, podium: this.podium,
-        game: g && g.run && { id: g.def.id, view: g.run.view(p.id), total: g.total, left: g.rest ?? Math.max(0, g.ends - Date.now()), paused: g.rest != null },
+        game: g && g.run && {
+          id: g.def.id, view: g.halt ? { ...g.run.view(p.id), paused: true } : g.run.view(p.id), total: g.total, left: Math.max(0, g.ends - g.now()),
+          paused: g.halt && { name: g.halt.name, leader: this.players[0].name, mine: this.mayResume(p), soon: g.halt.go ? Math.max(1, g.halt.go - Date.now()) : 0 },
+        },
       };
       if (p.id === 'p1') this.onState(state); else this.net.send(p.conn, { t: 'state', state });
     }

@@ -51,7 +51,6 @@ function guess(v) {
 }
 
 export function bot(v, mem, age, h) {
-  if (v.paused) return [];
   mem.wait ??= rand(1500, 4000);
   const out = [];
   // Weiteren Tipp holen: läuft nebenher, damit sich an den Wartezeiten nichts ändert

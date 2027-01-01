@@ -116,7 +116,7 @@ function room(k = 5, set = {}) {
   r.run = def.create({
     hostId: 'p1', online: () => [...r.ids], isOnline: id => r.ids.includes(id), isBot: () => false, name: id => 'N' + id, fig: () => null,
     score: (id, x) => { r.pts[id] = (r.pts[id] ?? 0) + x; },
-    phase: (ms, fn) => { r.phases++; r.ms = ms; r.timer = fn; }, pause: on => { r.halt = on; }, left: () => 1000, update() {}, emit() {}, to() {}, also() {}, every() {}, finish: () => { r.done++; r.timer = null; },
+    phase: (ms, fn) => { r.phases++; r.ms = ms; r.timer = fn; }, left: () => 1000, update() {}, emit() {}, to() {}, also() {}, every() {}, finish: () => { r.done++; r.timer = null; },
   }, { rounds: 3, talk: 3, mode: 0, spies: 1, words: '', tipps: 3, ...set });
   r.view = (id = 'p1') => r.run.view(id);
   r.all = () => [...r.ids, 'zz'];
@@ -398,26 +398,6 @@ part('Wort auflösen', () => {
   const u = fresh({ mode: 1 });
   ok(u.r.ids.every(i => u.r.view(i).liste === null), 'ähnliches Wort: Liste verrät den Spion');
   u.spies.forEach(i => solve(u.r, i, u.word)); ok(u.r.view().phase === 'talk', 'ähnliches Wort: auflösen möglich');
-});
-
-part('Pause', () => {
-  const r = room(5), pause = (id, on, n = r.view().round) => r.run.act(id, { a: 'pause', r: n, on });
-  const [spy] = r.spies(), crew = r.crew().filter(i => i !== 'p1'), word = r.view(r.crew()[0]).word;
-  pause('zz', true); pause(crew[0], true, 2); ok(!r.view().paused && !r.halt, 'Zuschauer oder falsche Runde hält an');
-  pause(crew[0], true); ok(r.view().paused === 'N' + crew[0] && r.halt === true, 'Pause geht nicht');
-  const before = snap(r, []);
-  r.ids.forEach(i => { r.run.act(i, { a: 'ready', r: 1 }); r.run.act(i, { a: 'pass', r: 1, p: r.view().nowId }); });
-  r.run.act('p1', { a: 'skip', r: 1 }); r.run.act(spy, { a: 'solve', r: 1, g: word }); r.tip(spy); pause(crew[1], true);
-  ok(snap(r, []) === before, 'in der Pause zählen noch Klicks');
-  const all = [...r.ids];
-  r.changed(all.filter(i => i !== spy)); ok(r.view().phase === 'talk', 'kurz weg in der Pause bricht ab');
-  r.changed(all); pause(crew[1], false); pause('zz', false);
-  ok(r.view().paused && r.halt === true, 'ein anderer beendet die Pause');
-  ok(r.all().every(i => r.view(i).canResume === (i === crew[0] || i === 'p1')), 'canResume bei den Falschen');
-  pause(crew[0], false);
-  ok(!r.view().paused && r.halt === false && r.view().phase === 'talk', 'weiterspielen geht nicht');
-  pause(crew[0], true); r.changed(all.filter(i => i !== spy)); pause(spy === 'p1' ? crew[0] : 'p1', false);
-  ok(r.view().result === 'gone', 'nach der Pause fehlt der Spion, es geht trotzdem weiter', r.view().phase);
 });
 
 part('Jeder hat seine Minute', () => {

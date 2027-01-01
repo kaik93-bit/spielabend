@@ -5,7 +5,7 @@ export function createStand(root, first) {
   let ends = 0, sec = 0, timer = 0, dead = false;
   const stand = {
     view: first,
-    left: () => Math.max(0, ends - performance.now()), // ms bis zum Ende der Phase
+    left: () => stand.view.paused ? stand.view.left : Math.max(0, ends - performance.now()), // ms bis zum Ende der Phase
     on(name, fn) { ears.set(name, [...ears.get(name) ?? [], fn]); },
     emit(name, data = {}) {
       for (const fn of ears.get(name) ?? []) { try { fn(data); } catch (e) { console.error('Schätz-Duell', name, e); } }
@@ -50,7 +50,7 @@ export function createStand(root, first) {
   }
   timer = setInterval(() => {
     if (!root.isConnected) return close();
-    if (!started) return;
+    if (!started || stand.view.paused) return;
     const left = stand.left(), now = Math.ceil(left / 1000);
     stand.emit('zeit', { left, total: stand.view.total });
     if (stand.view.phase === 'frage' && now !== sec && now > 0 && now <= 5) stand.emit('sekunde', { sec: now });

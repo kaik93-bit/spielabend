@@ -226,7 +226,7 @@ const ui = {
   who: id => known.get(id), // Rohdaten der Figur für 3D-Spiele
   // Nur bei Spielen mit fit: Platz in der Kopfzeile und unter der Spielerliste
   get hud() { return $('#hud'); },
-  left: () => ends ? Math.max(0, ends - performance.now()) : 0, // Restzeit der Phase in ms
+  left: () => state?.game?.paused ? state.game.left : ends ? Math.max(0, ends - performance.now()) : 0, // Restzeit der Phase in ms
   get panel() { return $('#panel'); },
 };
 
@@ -237,7 +237,7 @@ function frame() {
       <button type="button" class="btn quiet" id="discord" title="Schickt deinen Namen, das Spiel und den Raumlink in euren Discord-Kanal"></button>
       <button class="btn quiet" id="chatbtn" aria-expanded="false" aria-controls="chat">Chat<i hidden></i></button>
       <button class="btn quiet" id="rank"><span>Rangliste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H3.500C3.500 9 5 10.500 7.500 11M17 5.500h3.500c0 3.500-1.500 5-4 5.500M12 14v4M8 20h8"/></svg></button>
-      <button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button><button type="button" class="mute" id="mute" aria-label="Ton"></button></div></header>
+      <button type="button" class="pausebtn" id="pause" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button><button type="button" class="mute" id="mute" aria-label="Ton"></button></div></header>
     <aside class="side" id="side"><ul id="players" aria-label="Mitspieler"></ul>
       <div class="reacts" role="group" aria-label="Reagieren">${REACTIONS.map(([r, l], i) => html`<button data-r="${i}" aria-label="${l}" title="${l}">${r}</button>`)}</div>
       <div class="panel" id="panel"></div>
@@ -245,13 +245,15 @@ function frame() {
         <ol id="talk" role="log" tabindex="0"></ol>
         <form id="chatf"><input id="chati" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Nachricht schreiben" placeholder="Schreib was"><button class="btn" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 21 3l-7 18-3-7.500Z" fill="currentColor"/></svg></button></form></section></aside>
     <main><div class="watching" id="watching" hidden><span>Du schaust zu</span><button class="btn quiet" id="joinin">Mitspielen</button></div>
-      <div class="clock" style="display:none"><i id="clock"></i></div><div id="stage"></div></main></div>`);
+      <div class="clock" style="display:none"><i id="clock"></i></div><div id="stage"></div><div id="break" class="break" role="status" hidden></div></main></div>`);
   muteButton();
   $('#copy').onclick = copy;
   shareButton($('#discord'), invite, toast);
   $('#rank').onclick = showRanks;
   $('#leave').onclick = e => sure(e.currentTarget, leave);
   $('#stopgame').onclick = e => sure(e.currentTarget, () => link.act({ room: 'stop' }));
+  $('#pause').onclick = () => hold(!state.game?.paused || !!state.game.paused.soon); // beim Herunterzählen hält er noch einmal an
+  $('#break').onclick = e => { if (e.target.closest('button')) hold(false); };
   $('#joinin').onclick = () => link.act({ me: 'watch', on: false });
   $('#players').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) sure(b, () => link.act({ room: 'kick', id: b.dataset.kick }), '?'); };
   $('#chatbtn').onclick = () => openChat(!chatOpen());
@@ -279,6 +281,29 @@ function frame() {
     bar.classList.add('rest'); // der Gastgeber nimmt höchstens eine alle 700 ms
     setTimeout(() => bar.classList.remove('rest'), 750);
   };
+}
+// ---- Pause ----
+function hold(on) {
+  link.act({ me: 'pause', on });
+  if (!on) view?.resume?.();
+}
+let soon = 0, broke = ''; // wann es weitergeht, und was gerade auf dem Pausenblatt steht
+function drawBreak(s, me) {
+  const p = s.game?.paused, box = $('#break'), b = $('#pause'), was = !box.hidden;
+  b.hidden = !s.game || !!me?.watch;
+  b.classList.toggle('on', !!p);
+  b.disabled = !!p && !p.mine && !p.soon;
+  box.hidden = !p;
+  for (const q of ['#stage', '#panel']) $(q).inert = !!p;
+  soon = p?.soon ? performance.now() + p.soon : 0;
+  const now = p ? JSON.stringify([p.name, p.mine, !!p.soon]) : '';
+  if (now === broke && was === !!p) return;
+  broke = now;
+  if (!p) return put(box, '');
+  if (!was) document.exitPointerLock?.(); // 3D-Spiele halten sonst die Maus fest
+  put(box, p.soon ? html`<h2>Gleich geht es weiter</h2><b class="break-num">${Math.ceil(p.soon / 1000)}</b>`
+    : html`<h2>Pause</h2><p>${p.name} hat das Spiel angehalten.</p>
+      ${p.mine ? html`<button type="button" class="btn big">Weiterspielen</button>` : html`<p>Weiter geht es, wenn ${p.name === p.leader ? p.leader : `${p.name} oder ${p.leader}`} auf „Weiterspielen“ drückt.</p>`}`);
 }
 // ---- Chat ----
 // Am großen Bildschirm immer sichtbar, am Handy ein Fenster hinter dem Knopf „Chat“
@@ -459,11 +484,14 @@ function render(s) {
     else if (was) stage.querySelector(`[data-id="${CSS.escape(was)}"]`)?.focus();
   }
   view?.update?.(s.game ? s.game.view : s);
+  drawBreak(s, me);
 }
 let ticked = 0;
 setInterval(() => {
   const c = $('#clock');
   if (!c) return;
+  const num = soon && $('.break-num');
+  if (num) num.textContent = Math.max(1, Math.ceil((soon - performance.now()) / 1000));
   const still = !!state?.game?.paused; // Pause: die Uhr steht
   const left = still ? state.game.left : ends ? Math.max(0, ends - performance.now()) : 0, total = state?.game?.total || 1;
   c.parentNode.style.display = ends ? '' : 'none';
@@ -473,7 +501,7 @@ setInterval(() => {
   c.parentNode.dataset.s = sec;
   // hurry: true tickt die letzten 10 Sekunden, eine Zahl entsprechend kürzer
   const hurry = state?.game && GAMES.find(g => g.id === state.game.id)?.hurry?.(state.game.view);
-  if (sec !== ticked && sec > 0 && hurry && sec <= (hurry === true ? 10 : hurry)) sound.tick(sec);
+  if (sec !== ticked && sec > 0 && hurry && !still && sec <= (hurry === true ? 10 : hurry)) sound.tick(sec);
   c.parentNode.classList.toggle('last', !!hurry && !still && left > 0 && left <= 5000);
   ticked = sec;
 }, 200);

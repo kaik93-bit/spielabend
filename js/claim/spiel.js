@@ -40,6 +40,7 @@ export function start(root, view, send, ui) {
     job = requestAnimationFrame(loop);
     const real = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, real), c = app.c;
     last = now;
+    if (app.game.paused && app.game.bereit) return;      // Pause im Raum: das Bild steht
     if (halt > 0) { halt -= real; return; }
     app.game.zeit += dt;
     for (const p of parts) p.update?.(dt, real);
@@ -63,6 +64,6 @@ export function start(root, view, send, ui) {
     abgleich.take(view);
     last = performance.now();
     job = requestAnimationFrame(loop);
-    return { update: v => { if (!closed) abgleich.take(v); }, event: e => { if (!closed) abgleich.event(e); }, close, app };
+    return { update: v => { if (!closed) { app.game.paused = !!v.paused; abgleich.take(v); } }, event: e => { if (!closed) abgleich.event(e); }, close, app };
   } catch (e) { close(); throw e; }
 }

@@ -25,12 +25,13 @@ export function create(ctx, settings) {
   const welt = createWelt(), bots = createBots(welt);
   const men = new Map(), fig = new Map();      // id -> Mitspieler oder KI, Nummer im Gitter -> dasselbe
   const namen = mischen([...NAMEN]), fragt = new Map();
+  const jetzt = ctx.now ?? Date.now;           // Spielzeit, steht in der Pause still
   let modus = MODI.includes(settings.modus) ? settings.modus : 'endlos', phase = 'spiel';
-  let last = Date.now(), rueck = 0, zeit = 0, offen = 0, krone = 0, gezeigt = last, kiNr = 0, ergebnis = null, laeuft = false; // laeuft: Showdown-Uhr
+  let last = jetzt(), rueck = 0, zeit = 0, offen = 0, krone = 0, gezeigt = last, kiNr = 0, ergebnis = null, laeuft = false; // laeuft: Showdown-Uhr
 
   const lebt = m => !!m.nr && !!welt.leute.get(m.nr)?.lebt;
   const rest = () => laeuft && phase === 'spiel' ? Math.round(ctx.left()) : 0;
-  const zeig = () => { gezeigt = Date.now(); ctx.update(); };
+  const zeig = () => { gezeigt = jetzt(); ctx.update(); };
 
   // ---- Wer dabei ist ----
   function neu(id, name, ki, auto) {
@@ -63,7 +64,7 @@ export function create(ctx, settings) {
   function rein(m) {
     if (!m.nr) { let nr = 1; while (fig.has(nr)) nr++; m.nr = nr; fig.set(nr, m); }
     const { f, neu: zellen } = welt.rein(m.nr);
-    Object.assign(m, { kills: 0, max: welt.anteil(m.nr), seit: zeit, will: false, hilf: false, gehoert: Date.now() });
+    Object.assign(m, { kills: 0, max: welt.anteil(m.nr), seit: zeit, will: false, hilf: false, gehoert: jetzt() });
     if (m.auto) bots.rein(m.nr);
     ctx.emit({ k: 'claim-da', t: Math.round(zeit), nr: m.nr, id: m.id, name: m.name, ki: +m.ki, s: m.skin, v: m.variante, x: ganz(f.x), y: ganz(f.y), w: Math.round(f.w * WFEIN), z: packe(zellen) });
     kroneNeu();
@@ -124,7 +125,7 @@ export function create(ctx, settings) {
     phase = 'spiel';
     ergebnis = null;
     krone = rueck = offen = 0;
-    last = Date.now();
+    last = jetzt();
     for (const m of men.values()) Object.assign(m, { kills: 0, runde: 0, max: 0, tot: -Infinity });
     // Die Uhr läuft erst, wenn ein Mensch mitspielt. Bis dahin ist es die Vorführung hinter dem Startbild.
     laeuft = modus === 'showdown' && wieder.some(m => !m.auto);
@@ -154,7 +155,7 @@ export function create(ctx, settings) {
   }
   function schritt() {
     zeit += R.takt;
-    const t = Date.now();
+    const t = jetzt();
     for (const m of men.values()) {
       if (m.will && zeit - m.tot >= (m.auto ? m.pause ?? 0 : R.wieder)) rein(m);
       else if (!m.auto && !m.hilf && lebt(m) && t - m.gehoert > STUMM) { m.hilf = true; bots.rein(m.nr, 'heim'); }
@@ -182,7 +183,7 @@ export function create(ctx, settings) {
     ctx.emit({ k: 'claim', t: Math.round(zeit), p });
   }
   function takt() {
-    const t = Date.now(), lang = Math.max(0, t - last);
+    const t = jetzt(), lang = Math.max(0, t - last);
     last = t;
     if (phase !== 'spiel') return;
     rueck = Math.min(RUECKSTAND, rueck + lang);
@@ -218,7 +219,7 @@ export function create(ctx, settings) {
     },
     w(m, e) {
       if (!Number.isFinite(e.w) || Math.abs(e.w) > 10 || !lebt(m)) return;
-      const t = Date.now();
+      const t = jetzt();
       m.eimer = Math.min(STAU, m.eimer + Math.max(0, t - m.at) / 1000 * JE_SEK);
       m.at = t;
       if (m.eimer < 1) return;

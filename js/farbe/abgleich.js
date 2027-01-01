@@ -58,7 +58,7 @@ export function createSync(app, view, send, ui) {
     sent = '';
   }
   function take(v) {
-    const was = game.phase, first = !started;
+    const was = game.phase, first = !started, held = game.paused;
     fill(v);
     started = true;
     if (first || was !== v.phase) bus.emit('phase', { phase: v.phase, first });
@@ -68,6 +68,8 @@ export function createSync(app, view, send, ui) {
       // Neu geladen, aber beim Gastgeber noch im Spiel: erst wieder „Spielen“ drücken
       if (!active && p && v.ready.includes(v.me) && !v.paused && !p.away && v.phase !== 'ende') send({ a: 'pause', on: true });
     }
+    // Nach der Pause des Raums: wer die Maus noch nicht wieder gefangen hat, bleibt solange unsichtbar
+    else if (held && !v.paused && !active && v.phase === 'spiel' && me() && !me().away) send({ a: 'pause', on: true });
     if (v.phase === 'ende' && (first || was !== 'ende')) {
       const list = [...game.players.values()].sort((a, b) => b.score - a.score || b.kos - a.kos || b.area - a.area);
       bus.emit('end', { list, winner: list[0]?.id, mine: !!list[0]?.me });

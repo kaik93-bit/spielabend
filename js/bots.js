@@ -90,10 +90,10 @@ const PLAY = {
   },
 };
 
-const memory = key => {
+const memory = (key, now) => {
   const done = {};
   return {
-    key, since: Date.now(),
+    key, since: now,
     once: k => !done[k] && (done[k] = true),
     every: (k, ms) => Date.now() - (done[k] ?? -Infinity) >= ms && !!(done[k] = Date.now()),
   };
@@ -102,7 +102,7 @@ const memory = key => {
 // Wird vom Host mehrmals pro Sekunde aufgerufen
 export function playBots(host) {
   const g = host.game;
-  if (!g?.run) return;
+  if (!g?.run || g.halt) return;
   const helpers = {
     hostView: () => g.run.view('p1'),
     botTip: id => g.run.botTip?.(id), // was ein Bot schätzt, steht in keiner view
@@ -115,8 +115,8 @@ export function playBots(host) {
     // Je Bot abfangen: ein Fehler darf weder den Gastgeber noch die anderen Bots anhalten
     try {
       const v = g.run.view(p.id);
-      if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key), { game: g });
-      for (const m of (PLAY[g.def.id] ?? g.def.bot)?.(v, p.mem, Date.now() - p.mem.since, helpers, p.id) ?? []) {
+      if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key, g.now()), { game: g });
+      for (const m of (PLAY[g.def.id] ?? g.def.bot)?.(v, p.mem, g.now() - p.mem.since, helpers, p.id) ?? []) {
         if (host.game === g) g.run.act(p.id, m);
       }
     } catch (e) {

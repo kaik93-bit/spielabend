@@ -35,7 +35,7 @@ export default {
   settings: [
     { key: 'topics', label: 'Themen', multi: true, options: TOPICS, def: TOPICS.map(t => t[0]) },
     { key: 'rounds', label: 'Runden', options: [[2, '2'], [3, '3'], [5, '5']], def: 3 },
-    { key: 'time', label: 'Schreibzeit', options: [[30, '30 Sek.'], [45, '45 Sek.'], [60, '60 Sek.']], def: 45 },
+    { key: 'time', label: 'Schreibzeit', options: [[45, '45 Sek.'], [60, '60 Sek.'], [90, '90 Sek.']], def: 60 },
     { key: 'own', label: 'Eigene Fragen (eine je Zeile)', text: true, secret: true, long: true, max: 1500, hint: 'Der schlechteste Name für ein Haustier?', def: '' },
   ],
   marks, create, bot, mount,

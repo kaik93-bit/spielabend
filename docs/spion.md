@@ -11,7 +11,6 @@ Ziel: Der Spion hat es zu schwer und weiß nicht, was er sagen soll. Er bekommt 
 - Beim Raten (`guess`) sieht der geschnappte Spion seine Tipps weiter, kann aber keine neuen holen.
 - **Auflösen:** Im klassischen Modus darf der Spion beim Besprechen und Abstimmen jederzeit das Wort auflösen: `{ a:'solve', r: round, g: wort }`, genau ein Versuch. Richtig (`solved`): jeder Spion bekommt seinen Entkommen-Bonus. Falsch (`failed`): alle Nicht-Spione bekommen 100. Die Auswahl steht in `view.liste` (alle Wörter des Themas, nach dem Alphabet), nur beim Spion, sonst `null`. Die anderen merken vorher nichts, auch kein Ton.
 - **Ablauf:** Jeder ist zweimal reihum je 1 Minute dran (`lap` von `laps`), dann läuft die Zeit für die freie Diskussion. Nach der Auflösung geht es mit `{ a:'weiter', r }` weiter, sobald mehr als die Hälfte gedrückt hat.
-- **Pause:** Jeder am Tisch darf mit `{ a:'pause', r, on }` anhalten. Weiterspielen darf nur, wer angehalten hat, oder der Gastgeber (`canResume`). Solange `paused` gesetzt ist, zählt keine andere Aktion und die Testspieler warten.
 - Die übrigen Punkte bleiben, wie sie sind. Mindestpunkte nie unter 0.
 
 ## Geheimhaltung (am wichtigsten)

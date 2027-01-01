@@ -15,7 +15,7 @@ function room(k = 4, set = {}) {
     score: (id, x) => { r.pts[id] = (r.pts[id] ?? 0) + x; },
     phase: (ms, fn) => { r.timer = ms ? { at: now + ms, fn } : null; }, left: () => r.timer ? Math.max(0, r.timer.at - now) : 0,
     update() { r.updates++; }, finish: () => { r.done++; r.timer = null; },
-  }, { rounds: 3, time: 45, own: '', topics: TOPICS.map(t => t[0]), ...set });
+  }, { rounds: 3, time: 60, own: '', topics: TOPICS.map(t => t[0]), ...set });
   r.view = (id = 'p1') => r.run.view(id);
   r.fire = () => { const t = r.timer; ok(t, 'kein Zeitgeber läuft'); if (!t) { r.done++; return; } now = t.at; r.timer = null; t.fn(); };
   r.until = phase => { for (let i = 0; i < 200 && !r.done && r.view().phase !== phase; i++) r.fire(); };
@@ -91,14 +91,14 @@ function room(k = 4, set = {}) {
   ok(uniq.length === 4 && uniq.filter(q => pool.has(q)).length === 1, 'Rest aus dem gewählten Thema');
   for (const set of [{ rounds: 'x', time: null, topics: null, own: 7 }, { topics: ['quatsch'] }]) {
     const v = room(4, set).view();
-    ok(v.of === 3 && v.total === 45000 && v.tasks[0].q.length > 4, 'kaputte Einstellungen');
+    ok(v.of === 3 && v.total === 60000 && v.tasks[0].q.length > 4, 'kaputte Einstellungen');
   }
   for (let i = 0; i < 30; i++) ok(room(12, { topics: ['keller'] }).view().tasks[0].q, 'Vorrat leer');
 }
 { // Ablauf, Punkte, Sweep
   const r = room(4, { rounds: 2 });
   let v = r.view();
-  ok(v.phase === 'schreiben' && v.key === 'r0' && v.round === 0 && v.of === 2 && v.left === 45000 && v.duels === 0 && v.sides.length === 0 && v.q === '', 'Start');
+  ok(v.phase === 'schreiben' && v.key === 'r0' && v.round === 0 && v.of === 2 && v.left === 60000 && v.duels === 0 && v.sides.length === 0 && v.q === '', 'Start');
   ok(v.all === 4 && v.done === 0 && v.people.every(p => !p.done && p.total === 0), 'Zähler');
   r.answer('p1', '  Zu   viel  ' + 'x'.repeat(100));
   v = r.view();
@@ -113,7 +113,7 @@ function room(k = 4, set = {}) {
   ok(v.shown === 1 && v.sides[0].text !== null && v.sides[1].text === null && v.left === 2800, 'links');
   r.fire(); ok(r.view().shown === 2 && r.view().left === 1500, 'rechts');
   r.fire(); v = r.view();
-  ok(v.phase === 'wahl' && v.total === 15000 && v.left === 15000 && v.done === 0 && v.all === 2, 'wahl');
+  ok(v.phase === 'wahl' && v.total === 20000 && v.left === 20000 && v.done === 0 && v.all === 2, 'wahl');
   const duo = r.duelists(), rest = r.ids.filter(id => !duo.includes(id));
   ok(duo.length === 2 && duo.every(id => !r.view(id).can) && rest.every(id => r.view(id).can), 'wer darf');
   r.vote(duo[0], 0);

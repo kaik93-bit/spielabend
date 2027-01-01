@@ -27,6 +27,7 @@ function mount(el, v, send, ui) {
 
 export default {
   id: 'claim', name: 'Keller-Claim', group: 'selfmade', color: 1, min: 1,
+  resume: 3000, // nach der Pause kurz herunterzählen, sonst läuft man sofort in eine Spur
   fit: true, fold: true,
   open: true, // wer später kommt, steigt sofort ein
   unit: 'Punkte',

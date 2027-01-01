@@ -3,7 +3,7 @@ import { shuffle, text } from '../util.js';
 import { PROMPTS, parseOwn } from './prompts.js';
 
 const WIN = 50, SWEEP = 100, KAMPFLOS = 100;
-const WAHL_MS = 15000, SOLVE_MS = 7000;
+const WAHL_MS = 20000, SOLVE_MS = 7000;
 const ZEIGEN = [1200, 1300, 1500]; // Frage, Antwort links, Antwort rechts
 const used = new Set(); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
 
@@ -11,7 +11,7 @@ const pairKey = (a, b) => [a, b].sort().join(' ');
 
 export function create(ctx, s = {}) {
   const of = [2, 3, 5].includes(Number(s.rounds)) ? Number(s.rounds) : 3;
-  const time = ([30, 45, 60].includes(Number(s.time)) ? Number(s.time) : 45) * 1000;
+  const time = ([45, 60, 90].includes(Number(s.time)) ? Number(s.time) : 60) * 1000;
   const own = parseOwn(s.own).sort((a, b) => used.has(a) - used.has(b));
   let pool = PROMPTS.filter(([t]) => Array.isArray(s.topics) && s.topics.includes(t));
   if (!pool.length) pool = PROMPTS;

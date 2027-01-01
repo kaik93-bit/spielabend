@@ -76,3 +76,18 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .room:has(.pfand) .clock{display:none!important}
 /* Keller-Claim hat seine Uhr im Spielfeld */
 .room:has(.claim) .clock{display:none!important}
+/* Pause in jedem Spiel: Knopf vor „Beenden“, dazu ein Blatt über dem ganzen Spielfeld */
+.pausebtn{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--glass);color:var(--text)}.pausebtn[hidden]{display:none}
+.pausebtn svg{width:22px;fill:none;stroke:currentColor;stroke-width:3.500;stroke-linecap:round}.pausebtn.on{background:var(--lamp);color:var(--ink)}
+@media(hover:hover){.pausebtn:not(.on):hover{background:var(--glass-2)}}
+.room main{position:relative}
+.break{position:absolute;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;text-align:center;border-radius:inherit;background:var(--panel)}
+.break[hidden]{display:none}.break h2{font-size:clamp(30px,5vw,52px)}.break .btn{margin-top:8px}.break-num{font:800 clamp(64px,14vw,120px)/1 var(--display);color:var(--lamp)}
+.fit .pausebtn{width:40px;height:40px}
+@media(max-width:900px){
+  /* Platz für den Knopf: die Reihe rückt zusammen, damit sie in eine Zeile passt */
+  .room .bar:has(.pausebtn:not([hidden])) .row{gap:4px}.bar:has(.pausebtn:not([hidden])) .btn{padding-inline:7px;font-size:14px}.pausebtn{width:40px;height:40px}
+  .fit #copy em{display:none}
+  /* Ohne fit kann das Spielfeld länger sein als das Bild: das Blatt schwebt, das Spiel dahinter ist weg */
+  .room:not(.fit) .break{position:fixed;inset:auto 12px 76px;padding:24px 16px;border-radius:24px;box-shadow:var(--drop)}.room:not(.fit) #stage[inert]{visibility:hidden}
+}

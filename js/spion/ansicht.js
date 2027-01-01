@@ -53,7 +53,6 @@ function face(v) {
 }
 const FLAG = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
-const PAUSE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>`;
 const CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>`;
 
 export function mount(el, v, send, ui) {
@@ -64,11 +63,8 @@ export function mount(el, v, send, ui) {
   if ((v.mode === 'under' && v.role === 'spy') || v.canGuess) open = true;
   if (v.phase === 'vote') sound.ballot();
   put(ui.hud, html`<p class="hud-who"><small>Runde ${v.round} von ${v.rounds}</small><b>${{ talk: 'Besprechen', vote: 'Abstimmen', guess: 'Letzte Chance', reveal: 'Auflösung' }[v.phase]}</b></p>
-    <p class="spion-theme"><small>Thema${v.spyCount > 1 ? ' · zwei Spione' : ''}</small><b>${v.cat}</b></p>
-    ${v.canPause && html`<button type="button" class="spion-pause" id="pause" aria-label="Pause" title="Pause">${PAUSE}</button>`}`);
+    <p class="spion-theme"><small>Thema${v.spyCount > 1 ? ' · zwei Spione' : ''}</small><b>${v.cat}</b></p>`);
 
-  const halt = $('#pause', ui.hud);
-  if (halt) halt.onclick = () => send({ a: 'pause', r: last.round, on: !last.paused });
   const over = v.phase === 'reveal', folder = !over && v.role !== 'watch';
   // Die Hülle der Akte ist kein Knopf: auf der offenen Seite liegen eigene Knöpfe
   put(el, html`<div class="spion-game ${folder ? 'spion-has-file' : ''} ${v.canGuess ? 'spion-guessing' : ''} ${v.phase === 'vote' ? 'spion-voting' : ''}">
@@ -88,10 +84,7 @@ export function mount(el, v, send, ui) {
     <div class="spion-main">
       ${!over && html`<div class="spion-side" id="side"></div>`}
       ${v.canGuess && html`<div class="spion-options" role="group" aria-label="Welches Wort war es?">${v.options.map((w, i) => html`<button type="button" class="btn quiet" data-w="${i}">${w}</button>`)}</div>`}
-      <div class="spion-seats" id="board"></div></div>
-    <div class="spion-break" id="break" role="status" hidden></div></div>`);
-  const rest = $('#break', el);
-  rest.onclick = e => { if (e.target.closest('button')) send({ a: 'pause', r: last.round, on: false }); };
+      <div class="spion-seats" id="board"></div></div></div>`);
 
   const file = $('#file', el), side = $('#side', el), board = $('#board', el), choose = $('.spion-options', el), more = $('#next', el), tips = $('#tips', el);
   const cover = file && $('.spion-cover', file), page = file && $('.spion-page', file), close = file && $('.spion-close', file);
@@ -180,13 +173,6 @@ export function mount(el, v, send, ui) {
     if (focus) (box.querySelector(`[data-k="${focus}"]:not(:disabled)`) ?? spare)?.focus({ preventScroll: true });
   };
   const draw = () => {
-    rest.hidden = !last.paused;
-    [...rest.parentNode.children].forEach(x => { if (x !== rest) x.inert = !!last.paused; });
-    halt?.classList.toggle('spion-halt', !!last.paused);
-    if (halt) halt.disabled = !!last.paused && !last.canResume;
-    fill(rest, last.paused ? html`<h2>Pause</h2><p>${last.paused} hat die Uhr angehalten.</p>
-      ${last.canResume ? html`<button type="button" class="btn big" data-k="go">Weiterspielen</button>`
-        : html`<p>Weiter geht es, wenn ${last.paused === last.leader ? last.leader : `${last.paused} oder ${last.leader}`} auf „Weiterspielen“ drückt.</p>`}` : '');
     const v = last, inside = v.role !== 'watch', mine = v.people.some(p => p.me && p.turn);
     const [title, line] = {
       talk: mine ? ['Du bist dran!', `Fragerunde ${v.lap} von ${v.laps}. Du hast 1 Minute für deine Frage oder deinen Hinweis.`]

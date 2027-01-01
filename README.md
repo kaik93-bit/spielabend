@@ -54,7 +54,7 @@ In welchem Jahr kam Minecraft raus? = 2011 Jahr
 
 - **Ablauf:** Immer zwei bekommen heimlich dieselbe absurde Frage. Danach stehen beide Antworten ohne Namen nebeneinander und alle anderen stimmen ab. Bei ungerader Spielerzahl schreibt einer zwei Antworten.
 - **Punkte:** Prozent der Stimmen sind die Punkte, die Mehrheit bringt 50 dazu. Holt jemand alle Stimmen (mindestens zwei), gibt der Keller-Sweep noch 100. Kommt nur eine Antwort, gewinnt sie kampflos 100.
-- **Einstellungen:** Themen, 2, 3 oder 5 Runden, 30, 45 oder 60 Sekunden, eigene Fragen (eine je Zeile). Eingebaute Fragen stehen in `js/schlecht/prompts.js`.
+- **Einstellungen:** Themen, 2, 3 oder 5 Runden, 45, 60 oder 90 Sekunden zum Schreiben (20 zum Abstimmen), eigene Fragen (eine je Zeile). Eingebaute Fragen stehen in `js/schlecht/prompts.js`.
 
 ### Keller-Claim
 - Lenken mit Maus, WASD, Pfeiltasten oder dem Finger. Lauf aus deiner Fläche und komm zurück: Alles Umrundete gehört dir, auch fremde Fläche.
@@ -83,6 +83,8 @@ Jeder baut sich seine Figur aus Farbe, Gesicht, Hut, Oberteil und Extra (zum Bei
 - Alle, auch Zuschauer, können mit 😂 🔥 👏 😱 🤔 💀 ❤️ 🤡 reagieren.
 
 ## Chat
+
+In jedem Spiel gibt es oben den Pause-Knopf (vor „Beenden“). Anhalten darf jeder, der mitspielt; weiter geht es, wenn derjenige oder der Gastgeber auf „Weiterspielen“ drückt. Solange stehen Uhr, Testspieler und Eingaben still, nur der Chat läuft weiter. Die Pause sitzt in `js/host.js` (`pause`) und `js/app.js` (`drawBreak`), geprüft von `test/pause.mjs`.
 
 Für alle ohne Mikro gibt es im Raum einen Chat (am Handy über den Knopf „Chat“). Er geht über den Gastgeber direkt an die Mitspieler, wird nirgends gespeichert und ist weg, sobald der Raum zu ist. Beim Malen macht er Pause, damit niemand das Wort verrät.
 

@@ -33,8 +33,9 @@ function create(ctx, settings) {
   let ends = 0, off = 0, stopped = 0, last = 0, shown = 0, serial = 0;
 
   // Spielzeit in ms; steht still, solange das Spiel angehalten ist
-  const start = Date.now();
-  const clock = () => (frozen ? stopped : Date.now()) - start - off;
+  const jetzt = ctx.now ?? Date.now; // steht in der Pause des Raums still
+  const start = jetzt();
+  const clock = () => (frozen ? stopped : jetzt()) - start - off;
   let now = 0;
   const here = () => ctx.online().map(id => men.get(id)).filter(Boolean);
   const humans = () => here().filter(m => !m.bot);
@@ -80,11 +81,11 @@ function create(ctx, settings) {
   function settle() {
     const men = humans(), stop = phase === 'spiel' && men.length === 1 && men[0].paused;
     if (stop && !frozen) {
-      stopped = Date.now();
+      stopped = jetzt();
       frozen = true;
       ctx.phase(0, () => {});
     } else if (!stop && frozen) {
-      off += Date.now() - stopped;
+      off += jetzt() - stopped;
       frozen = false;
       now = clock();
       last = now;
@@ -378,6 +379,7 @@ function mount(el, v, send, ui) {
     put(el, html`<div class="farbe farbe-wait"><div><h2>3D klappt hier nicht</h2><p role="alert">${e.message === 'webgl' ? 'Dein Browser kann gerade kein 3D anzeigen. Schalte in den Browser-Einstellungen die Hardwarebeschleunigung ein.' : 'Das Spiel konnte nicht geladen werden. Prüfe dein Internet und lade die Seite neu.'}</p></div></div>`);
   });
   return {
+    resume() { if (last.phase === 'spiel') game?.app.controls.lock(); }, // im Klick auf „Weiterspielen“ gleich die Maus fangen
     update(v) { last = v; game?.update(v); },
     // Positionen und Schüsse von vor dem Laden sind veraltet, die Kleckse holt sich der Abgleich
     event(e) {

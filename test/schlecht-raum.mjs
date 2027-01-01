@@ -49,7 +49,7 @@ const { bot } = await import('../js/schlecht/bots.js');
     return out;
   };
   for (let n = 0; n < 200; n++) {
-    const total = [30000, 45000, 60000][n % 3], mem = memory();
+    const total = [45000, 60000, 90000][n % 3], mem = memory();
     const tasks = [{ i: 0, q: 'Frage eins?', text: null }, { i: 1, q: 'Frage zwei?', text: null }].slice(0, 1 + n % 2);
     const view = { phase: 'schreiben', at: 0, round: 1, total, watch: false, tasks };
     const sent = [];
@@ -59,10 +59,10 @@ const { bot } = await import('../js/schlecht/bots.js');
     check(sent.length < 2 || (sent[0][0] < sent[1][0] && sent[0][1].i !== sent[1][1].i), 'Zwei Antworten nicht nacheinander');
     // Dieselbe Merkhilfe für die ganze Runde: je Duell neu warten
     for (const at of [0, 1, 2]) {
-      const votes = run({ phase: 'wahl', at, round: 1, watch: false, can: true, choice: null }, mem, 15000, 30000 + at * 30000);
+      const votes = run({ phase: 'wahl', at, round: 1, watch: false, can: true, choice: null }, mem, 20000, 30000 + at * 30000);
       check(votes.length === 1 && votes[0][0] >= 2000 && votes[0][0] <= 8100 && votes[0][1].d === at && [0, 1].includes(votes[0][1].s), 'Testspieler stimmt falsch ab: ' + JSON.stringify(votes));
     }
-    check(!run({ phase: 'wahl', at: 3, round: 1, watch: false, can: false, choice: null }, mem, 15000).length, 'Abstimmung ohne Recht');
+    check(!run({ phase: 'wahl', at: 3, round: 1, watch: false, can: false, choice: null }, mem, 20000).length, 'Abstimmung ohne Recht');
     check(!run({ ...view, watch: true, tasks: [{ i: 0, q: 'x', text: null }] }, memory(), total).length, 'Zuschauender Testspieler handelt');
   }
 }
@@ -244,7 +244,7 @@ for (const { n, guests, bots, rounds, watch, join } of [
   { n: 5, guests: ['Anna'], bots: 3, rounds: 3, watch: true, join: true },
   { n: 12, guests: ['Anna', 'Ben', 'Cleo', 'Dora', 'Emil', 'Fritz', 'Gina', 'Hans'], bots: 3, rounds: 2 },
 ]) {
-  room({ guests, bots, settings: { rounds, time: 30 } });
+  room({ guests, bots, settings: { rounds, time: 45 } });
   await wait(10);
   check(R.state.players.length === n && R.state.picked === 'schlecht', `Raum mit ${n}`);
   R.h.act('p1', { room: 'start' }); await wait(10);
@@ -281,7 +281,7 @@ check(sweeps > 0, 'Kein Keller-Sweep vorgekommen');
 // ---- Eigene Fragen: lang, mehrzeilig, geheim ----
 const OWN = Array.from({ length: 8 }, (_, i) => `Eigenfrage ${i}: Welcher Satz beendet jede Party im Partykeller sofort?`);
 const own = OWN.join('\n');
-room({ guests: ['Anna', 'Ben', 'Cleo'], settings: { rounds: 2, time: 30, own } });
+room({ guests: ['Anna', 'Ben', 'Cleo'], settings: { rounds: 2, time: 45, own } });
 await wait(10);
 let [anna, ben, cleo] = R.conns;
 check(own.length > 200 && R.state.settings.own === own, 'Lange Fragen oder Zeilenumbrüche gehen verloren');
@@ -291,7 +291,7 @@ R.h.act('p1', { room: 'set', key: 'own', value: 'x'.repeat(5000) }); await wait(
 check(R.state.settings.own.length === 1500 && R.state.settings.rounds === 2, 'Höchstlänge oder Gast darf einstellen');
 for (const [k, value] of [['own', 7], ['rounds', 4], ['time', 5], ['topics', []], ['topics', ['quatsch']]]) R.h.act('p1', { room: 'set', key: k, value });
 await wait(10);
-check(R.state.settings.own.length === 1500 && R.state.settings.rounds === 2 && R.state.settings.time === 30 && R.state.settings.topics.length > 0, 'Unsinn als Einstellung angenommen');
+check(R.state.settings.own.length === 1500 && R.state.settings.rounds === 2 && R.state.settings.time === 45 && R.state.settings.topics.length > 0, 'Unsinn als Einstellung angenommen');
 R.h.act('p1', { room: 'set', key: 'own', value: own }); R.h.act('p1', { room: 'start' }); await wait(10);
 check([...R.questions.get(0)].every(q => OWN.includes(q)), 'Eigene Fragen kommen nicht zuerst');
 check(OWN.filter(q => JSON.stringify(anna.inbox).includes(q)).length === 1, 'Gast kennt mehr als seine eigene Frage');
@@ -342,7 +342,7 @@ finished(2, 4);
 R.h.close();
 
 // ---- Lange weg: kampflos, danach wiederkommen ----
-room({ guests: ['Anna', 'Ben', 'Cleo'], settings: { rounds: 3, time: 30 } });
+room({ guests: ['Anna', 'Ben', 'Cleo'], settings: { rounds: 3, time: 45 } });
 await wait(10);
 R.h.act('p1', { room: 'start' }); await wait(10);
 [anna, ben, cleo] = R.conns;
@@ -362,7 +362,7 @@ check(R.state.podium.list.length === 4 && R.state.podium.list.every(p => p.score
 R.h.close();
 
 // ---- Beenden mitten in jeder Phase, sofort neu: kein alter Zeitgeber feuert ----
-room({ guests: ['Anna', 'Ben', 'Cleo'], settings: { rounds: 2, time: 30 } });
+room({ guests: ['Anna', 'Ben', 'Cleo'], settings: { rounds: 2, time: 45 } });
 await wait(10000);
 const idle = jobs.size;
 const start = () => R.h.act('p1', { room: 'start' });
@@ -384,7 +384,7 @@ for (const stopAt of ['schreiben', 'zeigen', 'wahl', 'aufloesung']) {
   const v = R.host.view();
   check(v.round === 0 && v.phase === 'schreiben' && v.done === 0 && v.tasks.every(t => t.text === null) && v.people.every(p => !p.done && !p.total), 'Neustart nicht sauber');
   check(R.state.players.every(p => !p.score), 'Punkte nicht zurückgesetzt');
-  await wait(29800);
+  await wait(44800);
   check(R.host.view().round === 0 && R.host.view().phase === 'schreiben', `Alter Zeitgeber aus ${stopAt} feuert`);
   await wait(400);
   check(!R.host.view() || R.host.view().phase !== 'schreiben' || R.host.view().round === 1, 'Zeit um, aber nichts passiert');

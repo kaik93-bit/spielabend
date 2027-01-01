@@ -179,25 +179,6 @@ function hiddenCheck() {
   }
 }
 
-// Pause im echten Raum: die Uhr steht für alle und läuft mit der Restzeit weiter, Testspieler warten
-room({ guests: ['Anna', 'Ben'], bots: 2, settings: { talk: 1 } });
-R.h.act('p1', { room: 'start' }); await wait(1000);
-{
-  const left = () => R.h.act('p1', {}) ?? R.state.game.left, round = R.host.view().round, [anna] = R.conns;
-  anna.act({ a: 'pause', r: round, on: true }); await wait(10);
-  const had = left(), seen = JSON.stringify(R.host.view());
-  ok(R.state.game.paused && anna.state.game.paused && had > 50000 && R.host.view().paused === 'Anna', 'Pause im Raum', had);
-  await wait(300000); R.h.update(); await flush();
-  ok(left() === had && JSON.stringify(R.host.view()) === seen, 'in der Pause läuft etwas weiter', left());
-  R.conns[1].act({ a: 'pause', r: round, on: false }); await wait(10);
-  ok(R.state.game.paused && !R.conns[1].view().canResume && anna.view().canResume && R.host.view().canResume, 'Ben beendet Annas Pause');
-  R.host.act({ a: 'pause', r: round, on: false }); await wait(10);
-  ok(!R.state.game.paused && Math.abs(R.state.game.left - had) < 500, 'nach der Pause falsche Restzeit', R.state.game.left);
-  const turn = R.host.view().nowId;
-  await wait(had + 100); ok(R.host.view().nowId !== turn, 'nach der Pause läuft die Uhr nicht ab');
-  R.h.close(); jobs.clear();
-}
-
 for (const cfg of [
   { name: 'klassisch', guests: ['Anna', 'Ben'], bots: 2, watch: true, set: { rounds: 5 } },
   { name: 'klassisch, mehr Testspieler', guests: ['Anna'], bots: 4, set: { rounds: 8 } },

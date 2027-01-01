@@ -12,7 +12,7 @@ Zwei Spieler beantworten heimlich dieselbe absurde Frage. Die anderen wählen an
 | Kai | `js/stand.js`, `js/schlecht/ereignisse.js`, docs, index.html, `js/games/index.js`, `js/bots.js`, `js/host.js`, `js/app.js`, `css/style.css`, `css/shell.css`, README, `test/zeitraffer.mjs`, Titelbild |
 
 ## Regeln
-- Einstellungen: `rounds` 2/3/5 (3), `time` 30/45/60 s (45), `own` (eigene Fragen: `text:true, secret:true, long:true, max:1500, def:''`), `topics` (multi).
+- Einstellungen: `rounds` 2/3/5 (3), `time` 45/60/90 s (60), `own` (eigene Fragen: `text:true, secret:true, long:true, max:1500, def:''`), `topics` (multi).
 - Je Runde bilden alle Mitspieler Paare, jedes Paar bekommt eine eigene Frage. Bei ungerader Zahl schreibt einer zwei Antworten für zwei verschiedene Duelle (reihum wechselnd, nie gegen sich selbst). So hat jeder jede Runde ein Duell. Paarungen wechseln zwischen den Runden so gut es geht.
 - Eigene Fragen: eine je Zeile, 5 bis 120 Zeichen, sie kommen zuerst dran, dann der Pool. Keine Wiederholung, solange Vorrat da ist.
 - Antwort: 1 bis 80 Zeichen, gesäubert mit `text()` aus js/util.js. Einmal abgeschickt ist sie fest. Haben alle alles abgeschickt, geht es sofort weiter.
@@ -22,7 +22,7 @@ Zwei Spieler beantworten heimlich dieselbe absurde Frage. Die anderen wählen an
 - Welche Antwort links steht, ist ausgelost.
 
 ## Phasen
-`schreiben` (Zeitlimit) → je Duell: `zeigen` (Frage, dann Antwort links, dann rechts, zusammen etwa 4 s) → `wahl` (15 s) → `aufloesung` (etwa 7 s) → nächste Runde oder `ctx.finish()`.
+`schreiben` (Zeitlimit) → je Duell: `zeigen` (Frage, dann Antwort links, dann rechts, zusammen etwa 4 s) → `wahl` (20 s) → `aufloesung` (etwa 7 s) → nächste Runde oder `ctx.finish()`.
 
 ## gameState = `view(pid)`
 ```

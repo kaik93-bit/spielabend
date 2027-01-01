@@ -802,6 +802,7 @@ export default {
     { key: 'words', label: 'Eigene Wörter (mit Komma trennen)', text: true, secret: true, def: '' },
     { key: 'only', label: 'Nur eigene Wörter', options: [[0, 'Nein'], [1, 'Ja']], def: 0 },
   ],
+  still: ['seg', 'shape', 'fill', 'undo', 'redo', 'clear'], // ein angefangener Strich darf in der Pause noch ankommen
   fit: true, // passt immer in ein Fenster, ohne Scrollen
   hurry: v => v.phase === 'draw', // letzte Sekunden ticken
   marks: v => ({ ...Object.fromEntries((v.got ?? []).map(id => [id, ['erraten', 'got']])), [v.drawerId]: [v.phase === 'pick' ? 'wählt' : 'malt', 'turn'] }),
