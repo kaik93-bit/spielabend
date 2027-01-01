@@ -18,6 +18,7 @@ export const roomUrl = (code, at = location) =>
 // Namen sind frei wählbar: Zeichen entschärfen, aus denen Discord Fettschrift, Links oder Erwähnungen macht
 const plain = s => String(s).replace(/[\\*_~`|>#[\]()<@:]/g, '\\$&');
 
+// Ohne game: Der Gastgeber sucht noch aus, dann lädt die Karte nur in den Raum ein
 export function message({ player, game, code, url, count, max, mode, live }, now = new Date()) {
   const name = plain(player);
   return {
@@ -26,12 +27,12 @@ export function message({ player, game, code, url, count, max, mode, live }, now
     embeds: [{
       color: live ? GREEN : ORANGE,
       author: { name: `👤 ${player} lädt euch ein!` },
-      title: `🎮 ${game} – Runde offen!`,
-      description: `**${name}** hat eine neue Runde **${game}** gestartet! Springt rein, bevor es losgeht.\n\n**[➜ Jetzt direkt beitreten](${url})**`,
+      title: game ? `🎮 ${game} – Runde offen!` : '🎮 Kellerkinder – Raum offen!',
+      description: `**${name}** hat ${game ? `eine neue Runde **${game}** gestartet` : 'einen Raum aufgemacht, das Spiel wird gerade ausgesucht'}! Springt rein, bevor es losgeht.\n\n**[➜ Jetzt direkt beitreten](${url})**`,
       fields: [
         { name: '🏠 Raum-Code', value: `\`${code}\``, inline: true },
         { name: '👥 Spieler', value: `**${count} / ${max}**`, inline: true },
-        { name: '⚙️ Modus', value: mode || 'Standard', inline: true },
+        game ? { name: '⚙️ Modus', value: mode || 'Standard', inline: true } : { name: '🎲 Spiel', value: 'Noch offen', inline: true },
       ],
       footer: { text: 'Kellerkinder Gaming • Live-Lobby' },
       timestamp: now.toISOString(),
@@ -85,7 +86,7 @@ export function shareButton(b, info, toast) {
       toast('Einladung ist in eurem Discord-Kanal.');
     } else {
       try {
-        await navigator.clipboard.writeText(`${data.player} lädt euch zu ${data.game} ein! Raum ${data.code}: ${data.url}`);
+        await navigator.clipboard.writeText(`${data.player} lädt euch zu ${data.game ?? 'den Kellerkindern'} ein! Raum ${data.code}: ${data.url}`);
         draw('copied', 'Link kopiert!', '✓');
         toast('Discord war nicht erreichbar. Die Einladung ist kopiert, füg sie im Chat ein.');
       } catch {

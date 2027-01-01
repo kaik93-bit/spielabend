@@ -38,6 +38,7 @@ export class Host {
     this.banned = new Set();
     this.nextId = 1;
     this.picked = GAMES[0].id;
+    this.door = null; // offene Tür beim Gastgeber; ohne Tür ist noch kein Spiel gewählt
     this.settings = Object.fromEntries(GAMES.map(g => [g.id, defaults(g)]));
     this.game = null;
     this.podium = null;
@@ -255,6 +256,7 @@ export class Host {
   }
 
   control(m) {
+    if (m.room === 'door') this.door = typeof m.id === 'string' ? m.id : null;
     if (m.room === 'pick' && !this.game && GAMES.some(g => g.id === m.id)) this.picked = m.id;
     if (m.room === 'set' && !this.game) {
       const value = setting(GAMES.find(g => g.id === this.picked).settings.find(f => f.key === m.key), m.value);
@@ -390,7 +392,7 @@ export class Host {
       if (p.id !== 'p1' && !p.conn) continue;
       const state = {
         code: this.code, you: p.id, host: 'p1', players, mayCrown: may.has(p), mute: this.mute(),
-        picked: this.picked, settings: p.id === 'p1' ? mine : theirs, podium: this.podium,
+        picked: this.picked, door: this.door, settings: p.id === 'p1' ? mine : theirs, podium: this.podium,
         game: g && g.run && { id: g.def.id, view: g.run.view(p.id), total: g.total, left: Math.max(0, g.ends - Date.now()) },
       };
       if (p.id === 'p1') this.onState(state); else this.net.send(p.conn, { t: 'state', state });

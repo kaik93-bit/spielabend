@@ -331,10 +331,11 @@ async function copy() {
 }
 // Was in der Discord-Einladung steht. Testspieler zählen nicht als Mitspieler.
 function invite() {
-  const s = state, def = GAMES.find(g => g.id === (s.game?.id ?? s.picked)) ?? GAMES[0];
-  const mode = def.settings.find(f => f.key === 'mode' || f.key === 'modus');
+  // Vor den Türen ist zwar schon ein Spiel vorgemerkt, aber noch keins ausgesucht
+  const s = state, def = s.game || s.podium ? GAMES.find(g => g.id === (s.game?.id ?? s.picked)) : inGroup(s.door).find(g => g.id === s.picked);
+  const mode = def?.settings.find(f => f.key === 'mode' || f.key === 'modus');
   return {
-    player: s.players.find(p => p.id === s.you)?.name ?? store.name, game: def.name, code: s.code, url: roomUrl(s.code),
+    player: s.players.find(p => p.id === s.you)?.name ?? store.name, game: def?.name, code: s.code, url: roomUrl(s.code),
     count: s.players.filter(p => p.online && !p.bot).length, max: MAX_PLAYERS, mode: mode && chosen(mode, s.settings[mode.key]), live: !!s.game,
   };
 }
@@ -525,7 +526,7 @@ const lamp = () => html`<svg class="lamp" viewBox="0 0 100 74" aria-hidden="true
 let knocked = 0;
 function lobby(el, s, isHost) {
   if (!isHost) return guestLobby(el, s);
-  const go = d => { door = d; render(state); $('#stage h2')?.focus(); };
+  const go = d => { door = d; link.act({ room: 'door', id: d }); render(state); $('#stage h2')?.focus(); };
   if (!door) {
     put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>
       <div class="doors"><div class="cellar" aria-hidden="true"><i class="wall"></i><i class="floor"></i></div>${DOORS.map(([id, name]) => { const n = inGroup(id).length; return html`<button class="door ${id === 'selfmade' ? 'self' : ''} ${n ? '' : 'locked'}" data-door="${id}" aria-disabled="${String(!n)}"><i class="glow"></i><i class="pool"></i>${lamp()}${part('tuer-rahmen', 'frame')}${part(id === 'selfmade' ? 'tuer-gruen' : 'tuer-holz', 'leaf')}

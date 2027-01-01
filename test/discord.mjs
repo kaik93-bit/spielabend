@@ -11,6 +11,8 @@ ok(e.description === '**Deazy** hat eine neue Runde **Der Spion** gestartet! Spr
 ok(e.fields.map(f => f.value).join() === '`ABCDE`,**3 / 12**,Standard' && e.fields.every(f => f.inline), 'Felder');
 ok(message({ ...base, mode: 'Endlos' }).embeds[0].fields[2].value === 'Endlos', 'Modus');
 ok(e.footer.text === 'Kellerkinder Gaming • Live-Lobby' && e.timestamp === '1970-01-01T00:00:00.000Z', 'Fußzeile');
+const open = message({ ...base, game: undefined }).embeds[0];
+ok(open.title === '🎮 Kellerkinder – Raum offen!' && open.fields[2].value === 'Noch offen' && !/undefined|neue Runde/.test(JSON.stringify(open)), 'noch kein Spiel gewählt');
 const evil = message({ ...base, player: '[x](http://a)' }).embeds[0].description;
 ok(!evil.includes('[x](') && m.allowed_mentions.parse.length === 0, 'Name kann weder Link noch Erwähnung sein');
 ok(roomUrl('ABCDE', new URL('http://localhost:8123/')) === 'https://kaik93-bit.github.io/spielabend/#ABCDE', 'localhost');
