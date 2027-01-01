@@ -189,6 +189,8 @@ R.h.act('p1', { room: 'start' }); await wait(1000);
   ok(R.state.game.paused && anna.state.game.paused && had > 50000 && R.host.view().paused === 'Anna', 'Pause im Raum', had);
   await wait(300000); R.h.update(); await flush();
   ok(left() === had && JSON.stringify(R.host.view()) === seen, 'in der Pause läuft etwas weiter', left());
+  R.conns[1].act({ a: 'pause', r: round, on: false }); await wait(10);
+  ok(R.state.game.paused && !R.conns[1].view().canResume && anna.view().canResume && R.host.view().canResume, 'Ben beendet Annas Pause');
   R.host.act({ a: 'pause', r: round, on: false }); await wait(10);
   ok(!R.state.game.paused && Math.abs(R.state.game.left - had) < 500, 'nach der Pause falsche Restzeit', R.state.game.left);
   const turn = R.host.view().nowId;

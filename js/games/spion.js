@@ -74,6 +74,7 @@ function create(ctx, s) {
   const canBuy = pid => !under && isSpy(pid) && (phase === 'talk' || phase === 'vote') && seen(pid) < most;
   // Auflösen: ein einziger Versuch, jederzeit vor der Auswertung. Nur wer weiß, dass er Spion ist.
   const canSolve = pid => !under && isSpy(pid) && (phase === 'talk' || phase === 'vote');
+  const canResume = pid => !!paused && (pid === paused || pid === ctx.hostId);
   const prize = pid => ESCAPE - PRICE * taken(pid);
   const voters = () => team.filter(p => ctx.online().includes(p));
   // Mehr als die Hälfte will abstimmen (oder nach der Auflösung weiter): dann muss niemand die Uhr abwarten
@@ -119,9 +120,10 @@ function create(ctx, s) {
   return {
     act(pid, m) {
       if (!ctx.online().includes(pid)) return;
-      // Jeder am Tisch darf anhalten und weiterspielen. Solange Pause ist, zählt nichts anderes.
+      // Jeder am Tisch darf anhalten, weiterspielen nur er selbst oder der Gastgeber. Solange Pause ist, zählt nichts anderes.
       if (m.a === 'pause') {
         if (m.r !== round || !(team.includes(pid) || pid === ctx.hostId) || !!m.on === !!paused) return;
+        if (paused && !canResume(pid)) return;
         paused = m.on ? pid : null;
         ctx.pause(!!paused);
         if (!paused) this.changed(); // ist in der Pause jemand gegangen?
@@ -174,7 +176,7 @@ function create(ctx, s) {
       const got = knows ? seen(pid) : 0;
       return {
         key: id + round + phase + (watch ? 'z' : ''),
-        deal: id + round, paused: paused && ctx.name(paused), canPause: inside || pid === ctx.hostId, phase, round, rounds: s.rounds, cat, watch, role, note,
+        deal: id + round, paused: paused && ctx.name(paused), canPause: inside || pid === ctx.hostId, canResume: canResume(pid), leader: ctx.name(ctx.hostId), phase, round, rounds: s.rounds, cat, watch, role, note,
         mode: under ? 'under' : 'classic', spyCount: spies.length,
         word: over ? word : !inside ? null : role === 'crew' ? (isSpy(pid) ? fake : word) : null,
         own: inside && isSpy(pid) && under && (over || caught.includes(pid)) ? fake : null,

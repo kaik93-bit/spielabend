@@ -402,7 +402,7 @@ part('Wort auflösen', () => {
 
 part('Pause', () => {
   const r = room(5), pause = (id, on, n = r.view().round) => r.run.act(id, { a: 'pause', r: n, on });
-  const [spy] = r.spies(), crew = r.crew(), word = r.view(crew[0]).word;
+  const [spy] = r.spies(), crew = r.crew().filter(i => i !== 'p1'), word = r.view(r.crew()[0]).word;
   pause('zz', true); pause(crew[0], true, 2); ok(!r.view().paused && !r.halt, 'Zuschauer oder falsche Runde hält an');
   pause(crew[0], true); ok(r.view().paused === 'N' + crew[0] && r.halt === true, 'Pause geht nicht');
   const before = snap(r, []);
@@ -411,9 +411,12 @@ part('Pause', () => {
   ok(snap(r, []) === before, 'in der Pause zählen noch Klicks');
   const all = [...r.ids];
   r.changed(all.filter(i => i !== spy)); ok(r.view().phase === 'talk', 'kurz weg in der Pause bricht ab');
-  r.changed(all); pause(crew[1], false);
+  r.changed(all); pause(crew[1], false); pause('zz', false);
+  ok(r.view().paused && r.halt === true, 'ein anderer beendet die Pause');
+  ok(r.all().every(i => r.view(i).canResume === (i === crew[0] || i === 'p1')), 'canResume bei den Falschen');
+  pause(crew[0], false);
   ok(!r.view().paused && r.halt === false && r.view().phase === 'talk', 'weiterspielen geht nicht');
-  pause(crew[0], true); r.changed(all.filter(i => i !== spy)); pause(crew[1], false);
+  pause(crew[0], true); r.changed(all.filter(i => i !== spy)); pause(spy === 'p1' ? crew[0] : 'p1', false);
   ok(r.view().result === 'gone', 'nach der Pause fehlt der Spion, es geht trotzdem weiter', r.view().phase);
 });
 

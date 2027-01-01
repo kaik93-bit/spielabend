@@ -10,7 +10,7 @@ let small; // genau eine Abfrage, sonst hält jeder Neuaufbau den alten fest
 
 // Überlebt den Neuaufbau zwischen den Phasen: ob die Akte offen ist und wen ich verdächtige.
 // Der Verdacht bleibt in diesem Browser und wird nie verschickt.
-let dealt = null, open = false, suspects = new Set();
+let dealt = null, open = false, suspects = new Set(), safe = new Set();
 let solving = false, choice = null; // löst der Spion gerade auf, und mit welchem Wort
 let bought = 0; // wann zuletzt ein Tipp geholt wurde: ein Doppelklick soll nicht gleich zwei kaufen
 
@@ -54,10 +54,11 @@ function face(v) {
 const FLAG = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 const PAUSE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>`;
+const CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>`;
 
 export function mount(el, v, send, ui) {
   small ??= matchMedia('(max-width:1100px)');
-  if (v.deal !== dealt) { dealt = v.deal; open = solving = false; choice = null; suspects = new Set(); }
+  if (v.deal !== dealt) { dealt = v.deal; open = solving = false; choice = null; suspects = new Set(); safe = new Set(); }
   if (v.phase === 'vote' && small.matches) open = false; // sonst verdeckt die Akte die Abstimmung
   // die Akte hat sich geändert, beim Raten liegen die Tipps gleich offen
   if ((v.mode === 'under' && v.role === 'spy') || v.canGuess) open = true;
@@ -157,8 +158,11 @@ export function mount(el, v, send, ui) {
   board.onclick = e => {
     const b = e.target.closest('button');
     if (b?.dataset.p) send({ a: 'vote', p: b.dataset.p });
-    if (b?.dataset.s) {
-      if (!suspects.delete(b.dataset.s)) suspects.add(b.dataset.s);
+    // Auge und Haken schließen sich aus: wer sicher ist, ist nicht mehr verdächtig
+    const id = b?.dataset.s ?? b?.dataset.t;
+    if (id) {
+      const [on, off] = b.dataset.s ? [suspects, safe] : [safe, suspects];
+      if (!on.delete(id)) { on.add(id); off.delete(id); }
       sound.click();
       draw();
     }
@@ -179,12 +183,14 @@ export function mount(el, v, send, ui) {
     rest.hidden = !last.paused;
     [...rest.parentNode.children].forEach(x => { if (x !== rest) x.inert = !!last.paused; });
     halt?.classList.toggle('spion-halt', !!last.paused);
+    if (halt) halt.disabled = !!last.paused && !last.canResume;
     fill(rest, last.paused ? html`<h2>Pause</h2><p>${last.paused} hat die Uhr angehalten.</p>
-      ${last.canPause && html`<button type="button" class="btn big" data-k="go">Weiterspielen</button>`}` : '');
+      ${last.canResume ? html`<button type="button" class="btn big" data-k="go">Weiterspielen</button>`
+        : html`<p>Weiter geht es, wenn ${last.paused === last.leader ? last.leader : `${last.paused} oder ${last.leader}`} auf „Weiterspielen“ drückt.</p>`}` : '');
     const v = last, inside = v.role !== 'watch', mine = v.people.some(p => p.me && p.turn);
     const [title, line] = {
       talk: mine ? ['Du bist dran!', `Fragerunde ${v.lap} von ${v.laps}. Du hast 1 Minute für deine Frage oder deinen Hinweis.`]
-        : v.now ? [`${v.now} ist dran`, `Fragerunde ${v.lap} von ${v.laps}. Jeder hat 1 Minute, ihr redet über Discord.`]
+        : v.now ? [`${v.now} ist dran`, `Fragerunde ${v.lap} von ${v.laps}. Jeder hat 1 Minute.`]
           : ['Freie Diskussion', 'Alle waren zweimal dran. Wer klang verdächtig?'],
       vote: [`Wer ist ${v.spyCount > 1 ? 'ein' : 'der'} Spion?`, `${v.voted} von ${v.of} haben abgestimmt.`],
       guess: v.canGuess ? ['Erwischt!', 'Tippe das richtige Wort an und rette dich.'] : [`${v.spy} ${v.people.filter(p => p.spy).length > 1 ? 'sind' : 'ist'} enttarnt`, 'Jetzt wird das Wort geraten.'],
@@ -206,16 +212,17 @@ export function mount(el, v, send, ui) {
       ${v.host && html`<button type="button" class="btn quiet" data-k="skip">Für alle weiter</button>`}`);
     const canVote = v.phase === 'vote' && inside, canMark = inside && v.phase !== 'reveal';
     fill(board, html`${v.people.map(p => {
-      const sus = suspects.has(p.id);
-      const tags = [p.turn && ['dran', 'spion-now'], p.ready && ['bereit', 'spion-ok'], p.spy && ['Spion', 'spion-red'], v.phase === 'vote' && p.done && ['hat gewählt', 'spion-ok']].filter(Boolean);
-      return html`<div data-seat="${p.id}" class="spion-seat ${p.turn ? 'spion-turn' : ''} ${p.spy ? 'spion-caught' : ''} ${p.gone ? 'spion-gone' : ''} ${sus && !p.me ? 'spion-sus' : ''}">
+      const sus = suspects.has(p.id), sure = safe.has(p.id);
+      const tags = [p.turn && ['dran', 'spion-now', '🎤'], p.ready && ['bereit', 'spion-ok', '✋'], p.spy && ['Spion', 'spion-red'], v.phase === 'vote' && p.done && ['gewählt', 'spion-ok', '🗳️']].filter(Boolean);
+      return html`<div data-seat="${p.id}" class="spion-seat ${p.turn ? 'spion-turn' : ''} ${p.spy ? 'spion-caught' : ''} ${p.gone ? 'spion-gone' : ''} ${sus && !p.me ? 'spion-sus' : ''} ${sure && !p.me ? 'spion-sure' : ''} ${canMark && !p.me ? 'spion-can' : ''}">
         ${avatar(ui, p.id)}
         <div class="spion-who"><b>${p.name}${p.me ? ' (du)' : ''}</b>
-          <p>${tags.map(([t, c]) => html`<span class="spion-badge ${c}">${t}</span>`)}${p.said && html`<q>${p.said}</q>`}
+          <p>${tags.map(([t, c, icon]) => html`<span class="spion-badge ${c}" title="${t}">${canMark && !p.me && icon && html`<i aria-hidden="true">${icon}</i>`}<span>${t}</span></span>`)}${p.said && html`<q>${p.said}</q>`}
             ${p.byIds && html`<strong>${p.byIds.length} ${p.byIds.length === 1 ? 'Stimme' : 'Stimmen'}</strong>`}</p></div>
-        ${canMark && !p.me && html`<button type="button" class="spion-eye" data-k="s${p.id}" data-s="${p.id}" aria-pressed="${String(sus)}" aria-label="${p.name} verdächtig" title="${sus ? 'Verdacht zurücknehmen' : 'Verdächtig? Siehst nur du.'}">${FLAG}</button>`}
+        ${canMark && !p.me && html`<div class="spion-marks"><button type="button" class="spion-eye" data-k="s${p.id}" data-s="${p.id}" aria-pressed="${String(sus)}" aria-label="${p.name} verdächtig" title="${sus ? 'Verdacht zurücknehmen' : 'Verdächtig? Siehst nur du.'}">${FLAG}</button>
+          <button type="button" class="spion-eye spion-check" data-k="t${p.id}" data-t="${p.id}" aria-pressed="${String(sure)}" aria-label="${p.name} sicher" title="${sure ? 'Haken wegnehmen' : 'Hältst du für sicher? Siehst nur du.'}">${CHECK}</button></div>`}
         ${p.byIds && p.byIds.length > 0 && html`<div class="spion-votes" aria-label="Verdächtigt von ${p.by.join(', ')}">${p.byIds.map((from, i) => html`<span style="animation-delay:${0.4 + i * 0.35}s" title="${p.by[i]}">${avatar(ui, from)}</span>`)}</div>`}
-        ${canVote && !p.me && html`<button type="button" class="btn quiet spion-vote" data-k="v${p.id}" data-p="${p.id}" aria-pressed="${String(p.my)}">${p.my ? 'Deine Stimme' : 'Abstimmen'}</button>`}</div>`;
+        ${canVote && !p.me && html`<button type="button" class="btn quiet spion-vote" data-k="v${p.id}" data-p="${p.id}" aria-pressed="${String(p.my)}">${p.my ? 'Gewählt' : 'Wählen'}</button>`}</div>`;
     })}`);
   };
   return { update(v) { last = v; draw(); } };
