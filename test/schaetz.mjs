@@ -2,6 +2,7 @@
 // Mit nachgebautem ctx und eigener Uhr, dauert Sekunden.
 const { TOPICS, QUESTIONS, parseOwn, show, read } = await import('../js/schaetz/fragen.js');
 const { create } = await import('../js/schaetz/regeln.js');
+const { BEATS, makeBeat, seedOf } = await import('../js/schaetz/beat.js');
 let now = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { console.error('FEHLER:', msg); process.exitCode = 1; } };
 const same = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: ${JSON.stringify(a)} statt ${JSON.stringify(b)}`);
@@ -26,7 +27,7 @@ const own = (...a) => a.map((v, i) => `Frage ${++own.no} ${i} = ${v}`).join('\n'
 own.no = 0;
 
 { // Fragenpool
-  ok(TOPICS.length === 6, 'sechs Themen');
+  ok(TOPICS.length === 7 && TOPICS.every(t => /^M[\d .a-zA-Z-]+$/.test(t[2])), 'sieben Themen mit Symbol');
   ok(QUESTIONS.length >= 72, 'mindestens 72 Fragen, sind ' + QUESTIONS.length);
   for (const [id, name] of TOPICS) ok(QUESTIONS.filter(q => q[0] === id).length >= 12, 'zu wenig in ' + name);
   ok(new Set(QUESTIONS.map(q => q[1])).size === QUESTIONS.length, 'doppelte Frage');
@@ -38,6 +39,36 @@ own.no = 0;
     ok(f.length <= 90, 'Zusatz zu lang: ' + q);
     ok(read(show(a, '')) === a, 'show/read: ' + q);
   }
+}
+{ // Musik: genug Fragen, jede mit Beat. Das Tempo verrät keine Antwort.
+  const music = QUESTIONS.filter(q => q[0] === 'musik');
+  ok(music.length >= 25, 'mindestens 25 Musikfragen, sind ' + music.length);
+  ok(QUESTIONS.every(q => q[0] === 'musik' ? BEATS.includes(q[5]) : !q[5]), 'Beat nur und immer bei Musik');
+  for (const [, q, a, unit, , style] of music) {
+    const b = makeBeat(style, seedOf(q));
+    same(makeBeat(style, seedOf(q)), b, 'gleicher Beat bei allen');
+    ok(b.ms >= 3000 && b.ms <= 9000 && b.notes.length > 8 && b.notes.length < 220, `Beat ${style}: ${b.ms} ms, ${b.notes.length} Noten`);
+    ok(b.notes.every(n => n.at >= 0 && n.len > 0 && (n.at + n.len) * 1000 <= b.ms + 400 && n.vol > 0 && n.vol <= 0.5 && (n.kind !== 'ton' || (n.f > 25 && n.f < 4000))), 'Noten ' + q);
+    if (unit === 'BPM') ok(b.bpm !== a, 'Tempo verrät die Antwort: ' + q);
+  }
+  const bots = ['b1', 'b2', 'b3'], tips = new Map();
+  for (let i = 0; i < 1500; i++) {
+    const r = room(bots, { topics: ['musik'], count: 5 }), { q, topicId, beat } = r.view();
+    ok(topicId === 'musik' && BEATS.includes(beat), 'Beat in der view');
+    for (const id of bots) tips.set(q, [...tips.get(q) ?? [], r.run.botTip(id).v]);
+    r.run.act('b1', null);
+    const all = music.find(m => m[1] === q);
+    ok(all, 'Frage aus dem Musiktopf');
+  }
+  ok(tips.size > 5, 'viele verschiedene Musikfragen');
+  for (const [q, list] of tips) {
+    const [, , a, unit] = music.find(m => m[1] === q), sorted = [...list].sort((x, y) => x - y), mid = sorted[list.length >> 1];
+    ok(sorted[0] > 0 && list.every(Number.isFinite) && (list.length < 30 || new Set(list).size > 2), 'Bot-Tipps ' + q);
+    if (list.length >= 60) ok(Math.abs(mid - a) <= (unit === 'Jahr' ? 4 : Math.max(1, a * 0.2)), `Musik-Mitte ${q}: ${mid}`);
+    if (unit === 'BPM') ok(sorted[0] >= 50 && sorted.at(-1) <= 220, 'BPM-Bereich ' + sorted[0] + ' bis ' + sorted.at(-1));
+    if (unit === 'Jahr') ok(sorted[0] >= 1950 && sorted.at(-1) <= 2026, 'Musikjahre');
+  }
+  ok(room(['p1'], { own: 'Eigene Musik = 5' }).view().beat === '', 'eigene Fragen ohne Beat');
 }
 { // read
   const cases = {
@@ -88,7 +119,7 @@ own.no = 0;
       rounds++;
     }
     ok(rounds === 10, 'zehn Runden');
-    ok(Object.keys(topics).length === 6 && Math.max(...Object.values(topics)) <= 2, 'Themen gemischt ' + JSON.stringify(topics));
+    ok(Object.keys(topics).length === 7 && Math.max(...Object.values(topics)) <= 2, 'Themen gemischt ' + JSON.stringify(topics));
   }
   const r = room(['p1'], { topics: ['anime'] });
   ok(r.view().topicId === 'anime' && r.view().topic === 'Anime', 'nur gewähltes Thema');

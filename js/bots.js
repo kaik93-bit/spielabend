@@ -23,7 +23,7 @@ const PLAY = {
         p.push(Math.round(500 + Math.cos(t) * t * 15), Math.round(350 + Math.sin(t) * t * 15));
       }
       mem.step++;
-      return [{ a: 'seg', n: 1, c: mem.ink ??= Math.floor(rand(2, 9)), w: 1, p }];
+      return [{ a: 'seg', n: 1, c: mem.ink ??= pick(['#ff6a13', '#e3211c', '#1f4fd8', '#15703a', '#7331b8', '#d81b84']), w: 1, p }];
     }
     if (!v.can) return [];
     mem.solve ??= rand(15000, 35000);

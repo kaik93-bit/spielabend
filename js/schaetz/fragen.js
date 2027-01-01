@@ -1,7 +1,16 @@
 // Schätz-Duell: Themen, Fragenpool, eigene Fragen und Zahlen lesen/zeigen. Vertrag: docs/schaetz.md
-export const TOPICS = [['gaming', 'Gaming'], ['anime', 'Anime'], ['alltag', 'Alltag'], ['erde', 'Geografie'], ['wissen', 'Wissen'], ['keller', 'Keller-Chaos']];
+// Themen: [id, Name, Symbol (SVG-Pfad, 24 × 24)]
+export const TOPICS = [
+  ['gaming', 'Gaming', 'M7 8h10a5 5 0 0 1 5 5c0 5-3.500 5.500-5 3l-1-1H8l-1 1c-1.500 2.500-5 2-5-3a5 5 0 0 1 5-5ZM8 10.500v3M6.500 12h3M16 11v.100M18 13v.100'],
+  ['anime', 'Anime', 'M2.500 12S6 6 12 6s9.500 6 9.500 6S18 18 12 18s-9.500-6-9.500-6ZM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6'],
+  ['alltag', 'Alltag', 'M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4ZM17 10h1.500a2.500 2.500 0 0 1 0 5H17M9 5V3M13 5V3'],
+  ['erde', 'Geografie', 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18'],
+  ['wissen', 'Wissen', 'M9 18h6M10 21h4M8.500 15C5 12 5.500 4 12 4s7 8 3.500 11Z'],
+  ['musik', 'Musik', 'M9 18V5l11-2v13M9 9l11-2M6.500 15.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5ZM17.500 13.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5'],
+  ['keller', 'Keller-Chaos', 'M3 20h5v-5h5v-5h5V5h3'],
+];
 
-// [thema, Frage, Antwort, Einheit, Zusatz?]. Einheit 'Jahr' = Jahreszahl
+// [thema, Frage, Antwort, Einheit, Zusatz?, Beat?]. Einheit 'Jahr' = Jahreszahl. Beat (nur Musik): Stil aus beat.js
 export const QUESTIONS = [
   ['gaming', 'In welchem Jahr erschien „Super Mario Bros.“ in Japan?', 1985, 'Jahr', 'Seitdem ist die Prinzessin ständig in einem anderen Schloss.'],
   ['gaming', 'In welchem Jahr kam der erste Game Boy in Japan in die Läden?', 1989, 'Jahr', 'Vier Batterien und Grüntöne, mehr brauchte es nicht.'],
@@ -90,6 +99,41 @@ export const QUESTIONS = [
   ['wissen', 'Wie viel Prozent der Luft sind Sauerstoff?', 21, 'Prozent'],
   ['wissen', 'Wie viele Chromosomen hat eine normale menschliche Körperzelle?', 46, 'Stück'],
   ['wissen', 'Wie weit ist der Mond im Mittel von der Erde entfernt?', 384400, 'km'],
+
+  ['musik', 'In welchem Jahr erschien Michael Jacksons Album „Thriller“?', 1982, 'Jahr', '', 'pop'],
+  ['musik', 'In welchem Jahr erschien „Nevermind“ von Nirvana?', 1991, 'Jahr', '', 'rock'],
+  ['musik', 'In welchem Jahr erschien „99 Luftballons“ von Nena?', 1983, 'Jahr', '', 'pop'],
+  ['musik', 'In welchem Jahr kam „Du hast“ von Rammstein heraus?', 1997, 'Jahr', '', 'rock'],
+  ['musik', 'In welchem Jahr ging MTV in den USA auf Sendung?', 1981, 'Jahr', 'Damals liefen dort noch Musikvideos.', 'pop'],
+  ['musik', 'In welchem Jahr stellte Apple den ersten iPod vor?', 2001, 'Jahr', '', 'techno'],
+  ['musik', 'In welchem Jahr erschien „A Cruel Angel’s Thesis“, der Song aus „Evangelion“?', 1995, 'Jahr', '', 'anime'],
+  ['musik', 'In welchem Jahr erschien „Gurenge“, das erste Opening von „Demon Slayer“?', 2019, 'Jahr', '', 'anime'],
+  ['musik', 'In welchem Jahr knackte erstmals ein Song eine Milliarde Streams bei Spotify?', 2016, 'Jahr', 'Das war „One Dance“ von Drake.', 'hiphop'],
+  ['musik', 'Welches Tempo hat „Sandstorm“ von Darude?', 136, 'BPM', '', 'techno'],
+  ['musik', 'Welches Tempo hat „Blinding Lights“ von The Weeknd?', 171, 'BPM', '', 'pop'],
+  ['musik', 'Welches Tempo hat „Stayin’ Alive“ von den Bee Gees (gerundet)?', 103, 'BPM', 'Genau richtig für eine Herzdruckmassage.', 'pop'],
+  ['musik', 'Wie lang ist „Bohemian Rhapsody“ von Queen in der Albumfassung?', 355, 'Sekunden', 'Also 5:55 Minuten.', 'rock'],
+  ['musik', 'Wie lang ist „You Suffer“ von Napalm Death, der kürzeste Song der Welt?', 1.316, 'Sekunden', 'Schon vorbei.', 'rock'],
+  ['musik', 'Wie lange soll das Orgelstück von John Cage in Halberstadt insgesamt dauern?', 639, 'Jahre', 'Es läuft seit 2001 und endet 2640.', 'orchester'],
+  ['musik', 'Wie lang ist das Stück „4′33″“ von John Cage, in dem niemand spielt?', 273, 'Sekunden', '4 Minuten und 33 Sekunden Stille.', 'orchester'],
+  ['musik', 'Wie lang ist das Album „Minecraft – Volume Alpha“ von C418 (gerundet)?', 59, 'Minuten', '', 'chip'],
+  ['musik', 'Wie viele Stücke hat das Album „Minecraft – Volume Alpha“?', 24, 'Stücke', '', 'chip'],
+  ['musik', 'Wie viele Stücke hat der Soundtrack von „Undertale“?', 101, 'Stücke', '', 'chip'],
+  ['musik', 'Wie lang ist der komplette Soundtrack von „Undertale“ (gerundet)?', 130, 'Minuten', '', 'chip'],
+  ['musik', 'Wie viele Stücke hat der Original-Soundtrack von „Final Fantasy VII“ (1997)?', 85, 'Stücke', 'Verteilt auf vier CDs.', 'orchester'],
+  ['musik', 'Wie viele Stimmen kann der Soundchip des C64 gleichzeitig spielen?', 3, 'Stimmen', '', 'chip'],
+  ['musik', 'Wie viele Wochen stand „Old Town Road“ auf Platz 1 der US-Charts?', 19, 'Wochen', '', 'hiphop'],
+  ['musik', 'Wie viele Wochen war „Blinding Lights“ insgesamt in den US-Single-Charts?', 90, 'Wochen', '', 'pop'],
+  ['musik', 'Wie viele Wochen am Stück war „Idol“ von YOASOBI 2023 die Nr. 1 in Japan?', 21, 'Wochen', 'Der Song gehört zum Anime „Oshi no Ko“.', 'anime'],
+  ['musik', 'Wie viele Punkte holte Lena 2010 beim Eurovision Song Contest?', 246, 'Punkte', '', 'pop'],
+  ['musik', 'Wie viele Zuschauer passen in die Berliner Waldbühne?', 22290, 'Leute', '', 'rock'],
+  ['musik', 'Wie viele Plätze hat der Große Saal der Elbphilharmonie (gerundet)?', 2100, 'Plätze', '', 'orchester'],
+  ['musik', 'Wie viele Tickets gab es für das Wacken Open Air 2025?', 85000, 'Tickets', 'Ausverkauft, trotz Schlamm.', 'rock'],
+  ['musik', 'Wie viele Konzerte spielte Taylor Swift auf ihrer „Eras Tour“?', 149, 'Konzerte', 'Insgesamt kamen gut zehn Millionen Leute.', 'pop'],
+  ['musik', 'Wie viele Streams im Jahr braucht ein Song bei Spotify mindestens, um Geld zu bringen?', 1000, 'Streams', 'Regel seit 2024.', 'hiphop'],
+  ['musik', 'Wie viele Vinyl-LPs wurden 2023 in Deutschland verkauft (gerundet)?', 4600000, 'LPs', '', 'hiphop'],
+  ['musik', 'Wie viele Platten von „God Save the Queen“ ließ A&M 1977 pressen und fast alle vernichten?', 25000, 'Platten', 'Die übrigen sind heute ein Vermögen wert.', 'rock'],
+  ['musik', 'Wie oft dreht sich eine LP pro Minute (auf eine Stelle gerundet)?', 33.3, 'mal', '', 'hiphop'],
 
   ['keller', 'Wie viele Sekunden hat ein ganzer Tag?', 86400, 'Sekunden'],
   ['keller', 'Wie viele Minuten hat eine Woche?', 10080, 'Minuten'],

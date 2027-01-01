@@ -1,6 +1,7 @@
 // Schätz-Duell: Oberfläche. Baut das HTML einmal je Frage und setzt danach nur noch Werte. Vertrag: docs/schaetz.md
 import { html, put, $ } from '../util.js';
-import { read, show } from './fragen.js';
+import { sound } from '../sauger/ton.js';
+import { read, show, TOPICS } from './fragen.js';
 
 const MAX = 1e15;
 const KEYS = ['1', '2', '3', 'weg', '4', '5', '6', '-', '7', '8', '9', ',', '0'];
@@ -11,7 +12,7 @@ const LOESCHEN = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h
 const kurz = new Intl.NumberFormat('de-DE', { notation: 'compact', maximumSignificantDigits: 5 });
 
 export function createAnsicht(el, stand, send, ui) {
-  const first = stand.view;
+  const first = stand.view, symbol = TOPICS.find(t => t[0] === first.topicId)?.[2];
   const face = p => { const f = ui?.fig?.(p.id); return html`<span class="schaetz-kopf">${f || html`<i>${p.name.slice(0, 1)}</i>`}</span>`; };
   // Zahl und Einheit getrennt, damit enge Karten die Einheit weglassen können
   const zahl = (v, unit) => Math.abs(v) >= 1e10 && unit !== 'Jahr' ? kurz.format(v) : show(v, unit === 'Jahr' ? unit : '');
@@ -23,7 +24,8 @@ export function createAnsicht(el, stand, send, ui) {
   put(el, html`<div class="schaetz schaetz-still"><div class="schaetz-in">
     <header class="schaetz-oben">
       <div class="schaetz-lauf"><b>Frage ${first.n + 1} von ${first.of}</b><span class="schaetz-schritte" aria-hidden="true">${Array.from({ length: first.of }, (_, i) => html`<i class="${i < first.n ? 'war' : i === first.n ? 'jetzt' : ''}"></i>`)}</span></div>
-      <span class="schaetz-thema">${first.topic}</span>
+      <div class="schaetz-kat"><span class="schaetz-thema">${symbol && html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbol}"/></svg>`}${first.topic}</span>${first.beat
+        && html`<button type="button" class="schaetz-beat" aria-pressed="false" aria-label="Beat anhören" title="Ein kurzer Beat zur Einstimmung, kein Hinweis"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><b>Beat</b></button>`}</div>
       <div class="schaetz-uhr"><span><i></i></span><b></b></div><p class="schaetz-folge" hidden></p>
     </header>
     <h2 class="schaetz-frage"><span>${first.q}</span></h2>
@@ -117,6 +119,20 @@ export function createAnsicht(el, stand, send, ui) {
     insert(b.dataset.taste);
     stand.emit('ui:taste');
   };
+  // Beat zur Musikfrage. Der Ton-Schalter oben gilt auch hier.
+  const beat = q('.schaetz-beat');
+  const beatText = text => { once($('b', beat), text); beat.setAttribute('aria-label', text === 'Beat' ? 'Beat anhören' : text); };
+  const mute = () => { beat.classList.toggle('stumm', !sound.on); beatText(sound.on ? 'Beat' : 'Ton ist aus'); };
+  if (beat) {
+    beat.onclick = () => { stand.emit('ui:beat'); if (offen(stand.view) && !touch) input.focus({ preventScroll: true }); };
+    stand.on('beat', ({ on, stumm }) => {
+      beat.setAttribute('aria-pressed', String(on));
+      if (on) beatText('Stopp'); else mute();
+      if (stumm) once(sagen, 'Der Ton ist aus. Schalte ihn oben in der Leiste ein.');
+    });
+    addEventListener('kellerkinder-ton', mute);
+    mute();
+  }
   function onKey(e) {
     if (!root.isConnected || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !offen(stand.view)) return;
     if (e.target.closest?.('input,textarea,select,[contenteditable],dialog') || document.querySelector('dialog[open]')) return;
@@ -290,6 +306,7 @@ export function createAnsicht(el, stand, send, ui) {
     const folge = q('.schaetz-folge');
     folge.hidden = v.phase !== 'auf';
     once(folge, `Tipp ${Math.max(1, v.step)} von ${v.steps}`);
+    if (beat) beat.disabled = v.phase === 'auf'; // da läuft der Trommelwirbel
     if (ask) { drawBox(v); drawPeople(v); fit(); } else drawStage(v);
     tick(stand.left() || v.left, v.total);
   }
@@ -319,6 +336,7 @@ export function createAnsicht(el, stand, send, ui) {
   });
   stand.on('ende', () => {
     document.removeEventListener('keydown', onKey);
+    removeEventListener('kellerkinder-ton', mute);
     clearTimeout(back);
     sizes.disconnect();
   });

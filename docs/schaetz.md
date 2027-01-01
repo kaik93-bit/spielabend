@@ -33,6 +33,7 @@ watch         bool, Zuschauer
 mine          eigener Tipp oder null
 joker         'frei' | 'gesetzt' (in dieser Frage) | 'weg' | 'aus' (abgeschaltet oder Zuschauer)
 done, all     eingeloggt / Mitspieler
+beat          Stil des Beats zur Musikfrage (js/schaetz/beat.js), sonst ''
 step, steps   schon aufgeklappte / alle Karten (0 außerhalb von auf und wahr)
 answer        Zahl, erst in 'wahr', sonst null
 fact          kurzer Zusatz zur Antwort, erst in 'wahr', sonst ''
@@ -55,9 +56,10 @@ Vom Stand: `stand {view, old}` (immer zuerst) · `frage {n,of}` · `getippt {id,
 Von der Oberfläche: `ui:taste {}` (Ziffer am Nummernblock) · `ui:joker {on}` · `ui:tipp {v,x}` (eingeloggt, sofort beim Klick) · `ui:fehler {}` (Eingabe leer oder unlesbar)
 
 ## Module
-- `fragen.js`: `TOPICS [[id, Name]]`, `QUESTIONS [[topicId, Frage, Antwort, Einheit, Zusatz?]]`, `parseOwn(text) -> [{q,answer,unit}]`, `show`, `read`
+- `fragen.js`: `TOPICS [[id, Name, Symbol]]`, `QUESTIONS [[topicId, Frage, Antwort, Einheit, Zusatz?, Beat?]]`, `parseOwn(text) -> [{q,answer,unit}]`, `show`, `read`
 - `regeln.js`: `create(ctx, settings) -> { act, changed, view, botTip(pid) }`. `botTip(pid) -> { v, x, wait }` je Frage fest, Streuung passend zur Größenordnung; `v` null, wenn der Bot nicht tippt. Steht nie in einer `view`.
 - `ansicht.js`: `createAnsicht(el, stand, send, ui)`, baut das HTML und hört auf `stand`
+- `beat.js`: `makeBeat(stil, seed) -> { bpm, ms, notes }`, frei gewürfelt, keinem Song nachgebaut. `ui:beat` startet und stoppt ihn, ton.js meldet `beat {on, ms, stumm}` zurück
 - `ton.js`: `createTon(stand)`; `juice.js`: `createJuice(el, stand)`
 - `js/games/schaetz.js`: `mount(el, v, send, ui)` ruft der Reihe nach `createStand(el, v)`, `createAnsicht`, `createTon`, `createJuice` und liefert `{ update: v => stand.take(v) }`. app.js ruft `update` gleich nach `mount` auf.
 

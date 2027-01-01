@@ -87,7 +87,7 @@ Die Tür ist nur mit Kette und Schloss zu, solange kein Spiel mit `group:'selfma
 - `fold: 'zu'` startet mit eingeklappter linker Spalte. `ctx.isBot(id)` und `ctx.fig(id)` gibt es für alle Spiele.
 - Allein wartet das Spiel ohne Uhr auf „Spielen“, mit mehreren Menschen startet es spätestens nach `R.ready`.
 
-### Pfand-Chaos
+### Pfand-Chaos (gerade nicht in der Auswahl)
 - Aufbau, Dateien und Netzereignisse stehen in [pfand.md](pfand.md). Alle Preise und Formeln: `js/pfand/zahlen.js`, zum Umbalancieren reicht diese Datei. Gastgeberlogik: `js/pfand/regeln.js`.
 - Modelle neu bauen: `assets/quelle/pfand-garage.py` und `assets/quelle/pfand-maschinen.py` mit Blender.
 

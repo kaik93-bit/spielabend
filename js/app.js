@@ -506,7 +506,7 @@ function options(def, s) {
       ? html`<label class="${cls}" for="s-${f.key}">${f.label}${f.long
         ? html`<textarea id="s-${f.key}" data-key="${f.key}" maxlength="${f.max ?? 200}" rows="3" autocomplete="off" spellcheck="false" placeholder="${f.hint ?? ''}">\n${s.settings[f.key]}</textarea>`
         : html`<input id="s-${f.key}" data-key="${f.key}" maxlength="${f.max ?? 200}" autocomplete="off" value="${s.settings[f.key]}">`}</label>`
-      : html`<fieldset class="${cls}"><legend>${f.label}</legend><div class="seg">${f.options.map(([, l], j) => html`<button type="button" data-key="${f.key}" data-i="${j}">${l}</button>`)}</div></fieldset>`;
+      : html`<fieldset class="${cls}"><legend>${f.label}</legend><div class="seg">${f.options.map(([, l, pic], j) => html`<button type="button" data-key="${f.key}" data-i="${j}">${pic && html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pic}"/></svg>`}${l}</button>`)}</div></fieldset>`;
   });
 }
 const lamp = () => html`<svg class="lamp" viewBox="0 0 100 74" aria-hidden="true"><rect x="41" y="0" width="18" height="24" rx="5" fill="#26393d"/><path d="M50 12v18" stroke="#3b5358" stroke-width="7" stroke-linecap="round"/><circle class="bulb" cx="50" cy="60" r="11"/><path d="M50 24c-20 0-33 14-36 34h72c-3-20-16-34-36-34Z" fill="#1c2c30"/><path d="M50 24c-20 0-33 14-36 34h9c3-17 11-29 27-34Z" fill="#fff" opacity=".13"/><path class="rim" d="M13 58h74" stroke-width="4" stroke-linecap="round"/></svg>`;

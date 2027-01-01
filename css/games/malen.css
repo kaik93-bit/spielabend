@@ -45,16 +45,19 @@
 .malen-dot{display:block;background:currentColor;border-radius:50%}
 .malen-d0{width:5px;height:5px}.malen-d1{width:11px;height:11px}.malen-d2{width:21px;height:21px}
 .malen-swatch{display:block;width:28px;height:28px;border-radius:9px;background:var(--i);box-shadow:inset 0 0 0 2px #ffffffb3}
-.malen-quick{display:flex;gap:4px;padding:0 4px}
+/* Schnellzugriff in zwei Reihen: links die Grundfarben, rechts die letzten sechs */
+:is(.malen-quick,.malen-recent){display:grid;grid-template-rows:repeat(2,20px);grid-auto-flow:column;grid-auto-columns:24px;gap:4px;padding:0 4px;margin:-3px 0}
+.malen-recent{border-left:1px solid var(--edge);padding-left:8px}:is(.malen-quick,.malen-recent) .malen-ink{width:24px;height:20px;border-radius:7px}
 .malen-ink{width:28px;height:28px;flex:none;border:0;border-radius:9px;padding:0;background:var(--i);box-shadow:inset 0 0 0 1.500px #ffffff40;transition:transform .16s,box-shadow .16s}
 @media(hover:hover){.malen-ink:hover{transform:scale(1.12);box-shadow:inset 0 0 0 1.500px #ffffff80,0 0 14px var(--i)}}
+.malen-free{background:none;box-shadow:inset 0 0 0 1.500px var(--edge)!important;pointer-events:none}
 .malen-ink[aria-pressed=true]{outline:2.500px solid var(--text);outline-offset:1px}
 .malen-colors{display:none;position:absolute;z-index:4;right:0;bottom:calc(100% + 8px);padding:12px;border-radius:20px;background:var(--raise);box-shadow:0 0 0 1px var(--edge),0 20px 50px -10px #000;animation:rise .18s}
-[data-open=color] .malen-colors{display:grid;gap:10px}
-.malen-inks{display:grid;grid-template-columns:repeat(10,36px);gap:6px}.malen-colors .malen-ink{width:36px;height:36px}
-.malen-recent{display:flex;align-items:center;gap:6px}.malen-recent:empty{display:none}.malen-recent small{color:var(--dim);margin-right:4px}
-@container(max-width:930px){.malen-quick .malen-ink:nth-child(n+5){display:none}}
-@container(max-width:830px){.malen-quick{display:none}}
+[data-open=color] .malen-colors{display:flex;gap:16px}
+/* Alle 32 Farben in zwei Reihen */
+.malen-inks small{display:block;margin-bottom:6px;color:var(--dim);font-size:13px;line-height:1}.malen-inks>div{display:grid;grid-template-columns:repeat(12,30px);gap:6px}.malen-inks:first-child>div{grid-template-columns:repeat(4,30px)}
+.malen-colors .malen-ink{width:30px;height:34px}.malen-last{display:none}
+@container(max-width:760px){.malen-quick{display:none}}
 /* Schmal: Werkzeug und Stärke klappen über die Leiste auf */
 @container(max-width:670px){
   .malen-tools{width:100%;justify-content:space-between}
@@ -63,7 +66,9 @@
   [data-open=tool] .malen-kinds{display:grid!important;grid-template-columns:repeat(4,52px);gap:4px}[data-open=size] .malen-sizes{display:flex!important}
   .malen-kinds .malen-b,.malen-sizes .malen-b{width:52px;height:46px}
   .malen-acts{gap:6px}
-  .malen-colors{padding:10px}.malen-inks{grid-template-columns:repeat(7,40px);gap:5px}.malen-colors .malen-ink{width:40px;height:40px}
+  .malen-recent{display:none}
+  [data-open=color] .malen-colors{display:grid;gap:8px;padding:10px;left:0;right:0}.malen-inks>div,.malen-inks:first-child>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.malen-inks small{margin-bottom:4px}
+  .malen-colors .malen-ink{width:auto;height:30px}.malen-last{display:block}
 }
 .malen-dock .btn{display:flex;align-items:center;gap:8px}.malen-dock .btn svg{width:22px}
 .malen-dock .btn[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
@@ -90,3 +95,5 @@
   .malen-log{border-radius:16px;padding:7px}
   .malen-gains{padding:6px;font-size:15px}.malen-gains ul{gap:4px;margin-top:4px}.malen-gains li{padding:3px 8px;grid-template-columns:auto auto auto}.malen-gains li .malen-fig{display:none}.malen-gains li :is(b,strong){grid-column:auto}.malen-gains li small{grid-column:1/-1;font-size:12.500px}
 }
+/* Handy quer: flache Farbfelder, damit das Fenster ins Blatt passt */
+@media(max-height:520px){.malen-main .malen-colors .malen-ink{height:28px}.malen-main .malen-inks small{display:none}}

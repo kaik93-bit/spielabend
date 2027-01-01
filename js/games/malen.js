@@ -2,16 +2,26 @@ import { html, put, $, shuffle, text, norm, distance } from '../util.js';
 import { DRAW_WORDS } from './woerter.js';
 import { sound } from '../sauger/ton.js';
 
-// Zwei Reihen: oben kräftig, unten hell. Die Stelle in der Liste ist die Farbnummer im Netz.
-const INKS = ['#1b1a24', '#6b6b76', '#b42318', '#e8600c', '#e0a100', '#15803d', '#0d7f8c', '#1f4fbf', '#6d28a8', '#7a4a21',
-  '#ffffff', '#c2c3cb', '#f0483e', '#ff9a2e', '#ffdc2e', '#5cc24a', '#33c4c4', '#5bb4f5', '#f27fb6', '#f5c9a0'];
-const INK_NAMES = ['Schwarz', 'Grau', 'Dunkelrot', 'Dunkelorange', 'Gold', 'Dunkelgrün', 'Petrol', 'Dunkelblau', 'Violett', 'Braun',
-  'Weiß', 'Hellgrau', 'Rot', 'Orange', 'Gelb', 'Hellgrün', 'Türkis', 'Hellblau', 'Rosa', 'Hautfarbe'];
+// Palette in zwei Gruppen. Im Netz steht immer der Farbwert selbst (#rrggbb), so sehen alle genau denselben Ton.
+const PALETTE = [
+  ['Basis', [['#14131a', 'Schwarz'], ['#3a3d46', 'Anthrazit'], ['#ffffff', 'Weiß'], ['#ff6a13', 'Neon-Orange'],
+    ['#6fe01e', 'Toxic-Grün'], ['#e3211c', 'Signal-Rot'], ['#1f4fd8', 'Kobalt'], ['#ffd91f', 'Gelb']]],
+  ['Zwischentöne', [['#ffe0c7', 'Pfirsich'], ['#f5c9a0', 'Haut hell'], ['#d99a6c', 'Haut mittel'], ['#8d5a3a', 'Haut dunkel'],
+    ['#c9a06a', 'Karton'], ['#9a6536', 'Holz'], ['#6f431f', 'Braun'], ['#45291a', 'Dunkelbraun'],
+    ['#9fe8c9', 'Mint'], ['#2fc4bf', 'Türkis'], ['#0d6f7d', 'Petrol'], ['#15703a', 'Dunkelgrün'],
+    ['#8cc9f7', 'Hellblau'], ['#1b2c66', 'Marineblau'], ['#7331b8', 'Violett'], ['#bd9cf0', 'Flieder'],
+    ['#d81b84', 'Magenta'], ['#f792c0', 'Rosa'], ['#ff7f6b', 'Koralle'], ['#8a1530', 'Weinrot'],
+    ['#e0a60f', 'Gold'], ['#b5781b', 'Ocker'], ['#64748b', 'Slate'], ['#c3c7d0', 'Hellgrau']]],
+];
+const INK_NAMES = new Map(PALETTE.flatMap(([, list]) => list));
+export const INKS = [...INK_NAMES.keys()];
+const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c);
+const inkName = c => INK_NAMES.get(c) ?? 'Eigener Ton';
 const SIZES = [5, 14, 36];
-const QUICK = [0, 10, 12, 13, 14, 15, 7, 9]; // Farben direkt in der Leiste, alle anderen im Farbfenster
+const RECENT = 6; // so viele zuletzt benutzte Farben
 const PEN = 0, MARKER = 1, RUBBER = 2;
 const SHAPES = ['line', 'rect', 'oval'];
-const W = 1000, H = 700, TOL = 48;
+const W = 1000, H = 700, TOL = 48, SAME = 6;
 // Obergrenzen pro Bild: Punktezahlen, gemalte Länge, Schritte, Füllungen
 const MAX_VALUES = 50000, MAX_LENGTH = 200000, MAX_OPS = 1500, MAX_FILLS = 150, CHUNK = 400;
 
@@ -46,7 +56,8 @@ function edit(book, m) {
 
 // ---- Eigener Rasterer: nur Grundrechenarten und Wurzel, damit jedes Gerät pixelgleich malt ----
 const WHITE = 0xffffffff;
-const RGB = INKS.map(h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; });
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+const hexOf = p => '#' + [p & 255, p >>> 8 & 255, p >>> 16 & 255].map(v => v.toString(16).padStart(2, '0')).join('');
 const pack = (r, g, b) => (0xff000000 | b << 16 | g << 8 | r) >>> 0;
 const diff = (a, b) => Math.max(Math.abs((a & 255) - (b & 255)), Math.abs((a >>> 8 & 255) - (b >>> 8 & 255)), Math.abs((a >>> 16 & 255) - (b >>> 16 & 255)));
 
@@ -67,7 +78,9 @@ function outline(kind, [x1, y1, x2, y2]) {
   return out;
 }
 
-function surface() {
+// Gemalt und gefüllt wird immer auf 1000 × 700, egal wie groß oder scharf (devicePixelRatio) der Bildschirm ist.
+// So füllt der Eimer bei allen dieselben Pixel. Auf Bildschirmgröße bringt das Blatt erst der Browser.
+export function surface() {
   const px = new Uint32Array(W * H).fill(WHITE);
   const under = new Uint32Array(W * H), mask = new Uint8Array(W * H);
   let used = null, dirty = null;
@@ -114,7 +127,9 @@ function surface() {
     const target = px[sy * W + sx], paint = pack(...col);
     if (diff(target, paint) <= 2) return;
     const done = new Uint8Array(W * H), spans = [], stack = [sx, sy];
-    const free = i => !done[i] && diff(px[i], target) <= TOL;
+    // Ähnliche Farbflächen (Pfirsich neben Haut) sind eigene Flächen, nur die weichen Ränder dazwischen gehören dazu
+    const flat = i => { const p = px[i], x = i % W; return (x > 0 && px[i - 1] === p || x < W - 1 && px[i + 1] === p) && (i >= W && px[i - W] === p || i < W * (H - 1) && px[i + W] === p); };
+    const free = i => { if (done[i]) return false; const d = diff(px[i], target); return d <= SAME || d <= TOL && !flat(i); };
     while (stack.length) {
       const y = stack.pop(), x = stack.pop(), row = y * W;
       if (!free(row + x)) continue;
@@ -159,10 +174,10 @@ function surface() {
     reset(data) { if (data) px.set(data); else px.fill(WHITE); begin(); all(); },
     draw(op, from = 0) {
       if (op.k === 'clear') { px.fill(WHITE); all(); return; }
-      if (op.k === 'fill') { fill(op.p[0], op.p[1], RGB[op.c]); return; }
+      if (op.k === 'fill') { fill(op.p[0], op.p[1], rgb(op.c)); return; }
       if (from === 0) begin();
       const shape = op.k !== 's';
-      const col = op.t === RUBBER ? [255, 255, 255] : RGB[op.c];
+      const col = op.t === RUBBER ? [255, 255, 255] : rgb(op.c);
       const r = SIZES[op.w] * (!shape && op.t ? 2 : 1) / 2, alpha = op.t === MARKER ? 0.4 : 1;
       const p = shape ? outline(op.k, op.p) : op.p;
       if (p.length === 2) segment(p[0], p[1], p[0], p[1], r, col, alpha);
@@ -201,7 +216,7 @@ function painter(canvas, changed) {
   return {
     get ops() { return book.ops; },
     get redo() { return book.redo; },
-    colorAt: (x, y) => s.px[y * W + x],
+    colorAt: (x, y) => { rebuild(); return hexOf(s.px[y * W + x]); },
     apply(m) {
       if (m.k === 'undo') {
         if (!edit(book, m)) return;
@@ -336,7 +351,7 @@ function create(ctx, s) {
     if (k === 'undo' || k === 'redo') return { k };
     if (!int(m.n, 0, 1e9)) return null;
     if (k === 'clear') return { k, n: m.n };
-    if (!int(m.c, 0, INKS.length - 1)) return null;
+    if (!isHex(m.c)) return null;
     if (k === 'fill') return points(m.p, 2, 2) && int(m.p[0], 0, W - 1) && int(m.p[1], 0, H - 1) ? { k, n: m.n, c: m.c, p: [...m.p] } : null;
     if (!int(m.w, 0, SIZES.length - 1)) return null;
     if (k === 'shape') return SHAPES.includes(m.s) && points(m.p, 4, 4) ? { k, s: m.s, n: m.n, c: m.c, w: m.w, p: [...m.p] } : null;
@@ -426,9 +441,9 @@ const ICON_REDO = icon(html`<path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/>`);
 const ICON_CLEAR = icon(html`<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>`);
 const ICON_THUMB = icon(html`<path d="M7 11v9H3v-9zM7 11l5-8c2 0 3 1.500 2 4l-.500 2H19c2 0 2.500 1.500 2 3l-2 7c-.300 1-1 1.500-2 1.500H7"/>`);
 const PANELS = [['tool', 'Werkzeug'], ['size', 'Strichstärke']];
-const prefs = { tool: 'pen', c: 0, w: 1, recent: [] }; // bleibt von Bild zu Bild
+const prefs = { tool: 'pen', c: INKS[0], w: 1, recent: [] }; // bleibt von Bild zu Bild
 
-const ink = (c, label = '') => html`<button type="button" class="malen-ink" data-c="${c}" style="--i:${INKS[c]}" title="${INK_NAMES[c]}" aria-label="${label}${INK_NAMES[c]}"></button>`;
+const ink = (c, label = '') => html`<button type="button" class="malen-ink" data-c="${c}" style="--i:${c}" title="${inkName(c)}" aria-label="${label}${inkName(c)}"></button>`;
 
 // Eine flache Leiste. Ist sie schmal, klappen Werkzeuge und Stärken nach oben auf.
 function toolbar() {
@@ -442,12 +457,13 @@ function toolbar() {
       <button type="button" class="malen-b" data-do="clear" title="Alles löschen (lässt sich rückgängig machen)" aria-label="Alles löschen">${ICON_CLEAR}</button>
     </div>
     <div class="malen-group malen-paint">
-      <button type="button" class="malen-b malen-more" data-panel="color" title="Alle Farben" aria-label="Alle Farben zeigen" aria-expanded="false"></button>
-      <div class="malen-quick">${QUICK.map(c => ink(c))}</div>
+      <button type="button" class="malen-b malen-more" data-panel="color" title="Alle Farben" aria-label="Alle Farben zeigen" aria-expanded="false"><i class="malen-swatch"></i></button>
+      <div class="malen-quick" role="group" aria-label="Grundfarben">${PALETTE[0][1].map(([c]) => ink(c))}</div>
+      <div class="malen-recent" role="group" aria-label="Zuletzt benutzte Farben"></div>
     </div>
     <div class="malen-colors" data-p="color">
-      <div class="malen-inks">${INKS.map((c, i) => ink(i))}</div>
-      <div class="malen-recent" id="malen-recent" aria-label="Zuletzt benutzte Farben"></div>
+      ${PALETTE.map(([name, list]) => html`<div class="malen-inks" role="group" aria-label="${name}"><small>${name}</small><div>${list.map(([c]) => ink(c))}</div></div>`)}
+      <div class="malen-inks malen-last" role="group" aria-label="Zuletzt benutzte Farben"><small>Zuletzt</small><div></div></div>
     </div>
   </div>`;
 }
@@ -506,10 +522,15 @@ function mount(el, v, send, ui) {
       return [lim((e.clientX - r.left) / r.width * W, W - 1), lim((e.clientY - r.top) / r.height * H, H - 1)];
     };
     const used = c => {
-      prefs.recent = [c, ...prefs.recent.filter(x => x !== c)].slice(0, 5);
+      prefs.recent = [c, ...prefs.recent.filter(x => x !== c)].slice(0, RECENT);
       recent();
     };
-    const recent = () => put($('#malen-recent', el), html`${prefs.recent.length > 0 && html`<small>Zuletzt</small>`}${prefs.recent.map(c => ink(c, 'Zuletzt benutzt: '))}`);
+    const recent = () => {
+      const list = html`${Array.from({ length: RECENT }, (_, i) => prefs.recent[i] ? ink(prefs.recent[i], 'Zuletzt benutzt: ') : html`<i class="malen-ink malen-free"></i>`)}`;
+      put($('.malen-recent', tools), list);
+      put($('.malen-last div', tools), list);
+      mark();
+    };
 
     // Glättung: Kurven durch die Mitten der Mauspunkte, verschickt wird schon die fertige Linie
     const smooth = p => {
@@ -532,7 +553,7 @@ function mount(el, v, send, ui) {
       og.clearRect(0, 0, W, H);
       if (!act?.to) return;
       const p = outline(act.shape, [...act.from, ...act.to]);
-      og.strokeStyle = INKS[style.c];
+      og.strokeStyle = style.c;
       og.lineWidth = SIZES[style.w];
       og.lineCap = og.lineJoin = 'round';
       og.beginPath();
@@ -571,6 +592,7 @@ function mount(el, v, send, ui) {
       const brush = !['fill', 'pick'].includes(prefs.tool);
       ring.hidden = !open || !brush || !e || e.pointerType === 'touch';
       cv.classList.toggle('malen-brush', brush);
+      if (prefs.tool === 'pick') swatch(e && open && e.pointerType !== 'touch' ? sheet.colorAt(...at(e)) : prefs.c); // Vorschau unter der Pipette
       if (ring.hidden) return;
       const r = cv.getBoundingClientRect();
       const d = SIZES[prefs.w] * (prefs.tool === 'marker' || prefs.tool === 'rubber' ? 2 : 1);
@@ -579,13 +601,18 @@ function mount(el, v, send, ui) {
       ring.style.top = e.clientY - r.top + 'px';
     };
 
+    const swatch = c => {
+      const b = $('.malen-more', tools);
+      $('i', b).style.setProperty('--i', c);
+      b.title = `Aktive Farbe: ${inkName(c)}. Alle Farben zeigen`;
+    };
     const mark = () => {
       tools.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === prefs.tool)));
-      tools.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c === prefs.c)));
+      tools.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === prefs.c)));
       tools.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === prefs.w)));
       const [, , , svg] = TOOLS.find(t => t[0] === prefs.tool);
       put($('[data-panel=tool]', el), svg);
-      put($('[data-panel=color]', el), html`<i class="malen-swatch" style="--i:${INKS[prefs.c]}"></i>`);
+      swatch(prefs.c);
       put($('[data-panel=size]', el), html`<i class="malen-dot malen-d${prefs.w}"></i>`);
     };
     const choose = tool => {
@@ -623,9 +650,11 @@ function mount(el, v, send, ui) {
       shut();
       const p = at(e), tool = prefs.tool;
       if (tool === 'pick') {
-        const rgb = sheet.colorAt(...p);
-        const off = c => (RGB[c][0] - (rgb & 255)) ** 2 + (RGB[c][1] - (rgb >>> 8 & 255)) ** 2 + (RGB[c][2] - (rgb >>> 16 & 255)) ** 2;
-        return color(INKS.map((c, i) => i).reduce((a, b) => (off(b) < off(a) ? b : a)));
+        const c = sheet.colorAt(...p); // genau der Ton vom Blatt, auch gemischte vom Marker
+        sound.tool();
+        color(c);
+        used(c);
+        return cursor(e);
       }
       if (tool === 'fill') {
         const m = { n, c: prefs.c, p };
@@ -655,7 +684,7 @@ function mount(el, v, send, ui) {
     };
     cv.onpointerup = e => { if (act && e.pointerId === act.id) finish(); };
     cv.onpointercancel = e => { if (act && e.pointerId === act.id) finish(true); };
-    cv.onpointerleave = () => { ring.hidden = true; };
+    cv.onpointerleave = () => { ring.hidden = true; if (prefs.tool === 'pick') swatch(prefs.c); };
     cv.oncontextmenu = e => e.preventDefault();
 
     const shut = () => {
@@ -675,7 +704,7 @@ function mount(el, v, send, ui) {
       }
       if (d.tool || d.c || d.w) sound.tool();
       if (d.tool) choose(d.tool);
-      if (d.c) { finish(); color(+d.c); }
+      if (d.c) { finish(); color(d.c); }
       if (d.w) { finish(); prefs.w = +d.w; mark(); }
       if (d.do) step(d.do);
       shut();

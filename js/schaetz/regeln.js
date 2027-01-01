@@ -14,7 +14,7 @@ function draw(topics, count, own) {
     .slice(0, count);
   let pool = QUESTIONS.filter(q => Array.isArray(topics) && topics.includes(q[0]));
   if (!pool.length) pool = QUESTIONS;
-  pool = pool.map(([topicId, q, answer, unit, fact = '']) => ({ topicId, q, answer, unit, fact }));
+  pool = pool.map(([topicId, q, answer, unit, fact = '', beat = '']) => ({ topicId, q, answer, unit, fact, beat }));
   const taken = new Set(list.map(q => q.q)), seen = new Map();
   while (list.length < count) {
     let fresh = pool.filter(q => !used.has(q.q) && !taken.has(q.q));
@@ -36,7 +36,28 @@ function draw(topics, count, own) {
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 const between = (a, b) => a + Math.random() * (b - a);
 
-function guess({ answer: a, unit }) {
+// Musik schätzt man anders: Tempo gern doppelt oder halb gezählt, Längen in runden Sekunden, Jahre im richtigen Jahrzehnt
+function guessMusic({ answer: a, unit }) {
+  const r = Math.random(), near = r < 0.08, far = r > 0.93, side = Math.random() < 0.5 ? -1 : 1;
+  if (unit === 'BPM') {
+    const beat = far ? (a > 110 ? a / 2 : a * 2) : a;
+    const v = beat + gauss() * (near ? 2 : 16);
+    return Math.round(Math.max(50, Math.min(220, Math.random() < 0.6 ? Math.round(v / 5) * 5 : v)));
+  }
+  if (unit === 'Jahr' && a >= 1950) {
+    const v = a + (far ? side * between(9, 18) : gauss() * (near ? 0.6 : a >= 2000 ? 3 : 4.5));
+    return Math.round(Math.max(1950, Math.min(2026, v)));
+  }
+  if (unit === 'Sekunden' && a >= 60) {
+    const v = a * Math.exp(far ? side * between(0.5, 0.9) : gauss() * (near ? 0.03 : 0.2));
+    return Math.max(30, Math.round(v / 5) * 5);
+  }
+  return null; // alles andere wie sonst
+}
+
+function guess(q) {
+  const { answer: a, unit } = q, music = q.topicId === 'musik' ? guessMusic(q) : null;
+  if (music !== null) return music;
   const r = Math.random(), near = r < 0.06, far = r > 0.94;
   const side = Math.random() < 0.5 ? -1 : 1;
   if (unit === 'Jahr') {
@@ -174,7 +195,7 @@ export function create(ctx, s = {}) {
       const mine = watch ? undefined : tips.get(pid);
       return {
         key: 'q' + n, phase, n, of: list.length,
-        topic: TOPICS.find(t => t[0] === q.topicId)?.[1] ?? 'Eigene Frage', topicId: q.topicId, q: q.q, unit: q.unit,
+        topic: TOPICS.find(t => t[0] === q.topicId)?.[1] ?? 'Eigene Frage', topicId: q.topicId, q: q.q, unit: q.unit, beat: q.beat ?? '',
         // Beim Aufklappen zählt die ganze Bühne, nicht nur der laufende Schritt
         left: flipping ? (order.length - step) * stepMs + ctx.left() : ctx.left(),
         total: flipping ? stepMs * (order.length + 1) : solved ? WAHR_MS : time,

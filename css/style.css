@@ -35,6 +35,7 @@ fieldset{border:0;margin:0;padding:0}
 .seg button{flex:0 1 auto;min-height:44px;border:0;border-radius:99px;background:var(--glass);padding:4px 17px;transition:background .15s,transform .16s}
 @media(hover:hover){.seg button:hover:not([aria-pressed=true]){background:var(--glass-2)}}
 .seg button:active{transform:scale(.95)}
+.seg button svg{width:19px;height:19px;margin:-3px 7px -4px 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg button[aria-pressed=true]{background:var(--lamp);color:var(--ink);font-weight:700}
 .center{flex:1;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;min-height:320px}.center .row{justify-content:center}
 .fig,.pawn{display:block;width:56px;height:auto}

@@ -18,6 +18,17 @@
 .schaetz-schritte{display:flex;gap:4px}.schaetz-schritte i{flex:1;height:6px;border-radius:9px;background:var(--glass-2)}
 .schaetz-schritte .war{background:var(--mint)}.schaetz-schritte .jetzt{background:var(--sofa);box-shadow:0 0 12px var(--sofa)}
 .schaetz-thema{padding:6px 18px;border-radius:99px;background:var(--green);color:#fff;font:800 16px/1.3 var(--display);white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff40,0 0 24px -6px #2fc98a}
+.schaetz-thema svg{width:1.250em;height:1.250em;margin:-.15em .45em -.25em 0;stroke-width:2.200}
+.schaetz-kat{display:flex;align-items:center;gap:8px}
+/* Beat-Knopf: drei Balken, die beim Abspielen hüpfen */
+.schaetz-beat{position:relative;display:flex;align-items:center;gap:3px;min-height:36px;padding:0 14px;border:0;border-radius:99px;background:var(--sofa);color:var(--ink);font:800 15px/1 var(--display);white-space:nowrap}
+.schaetz-beat::after{content:"";position:absolute;inset:-6px 0}
+.schaetz-beat i{width:4px;height:15px;border-radius:3px;background:currentColor;transform:scaleY(.45);transition:transform .15s}.schaetz-beat i:nth-child(2){transform:none}
+.schaetz-beat b{margin-left:6px}
+.schaetz-beat[aria-pressed=true]{background:var(--lamp);box-shadow:0 0 22px -3px var(--lamp)}.schaetz-beat[aria-pressed=true] i{animation:schaetz-beat .32s ease-in-out infinite alternate}.schaetz-beat i:nth-child(2){animation-delay:-.2s!important}.schaetz-beat i:nth-child(3){animation-delay:-.1s!important}
+.schaetz-beat:disabled{opacity:.45}
+.schaetz-beat.stumm{background:var(--glass-2);color:var(--dim)}
+@keyframes schaetz-beat{from{transform:scaleY(.3)}to{transform:scaleY(1.100)}}
 .schaetz-uhr{display:flex;align-items:center;gap:14px}
 .schaetz-uhr span{flex:1;height:14px;padding:3px;border-radius:99px;background:var(--field);box-shadow:inset 0 0 0 1px var(--hair)}
 .schaetz-uhr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--lamp) 45%,var(--sofa));transform-origin:0 50%;transition:transform .12s linear}
@@ -210,7 +221,7 @@
 @container schaetz (min-width:560px) and (max-height:330px){
   .schaetz-in{gap:6px 12px;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.100fr)}
   .schaetz-oben{min-height:28px;gap:4px 14px}[data-phase=frage] .schaetz-oben{grid-column:1;grid-template-columns:minmax(0,1fr) auto}[data-phase=frage] .schaetz-uhr{grid-column:1/-1;line-height:1}[data-phase=frage] .schaetz-uhr b{font-size:21px}.schaetz-lauf{gap:4px;min-width:112px}.schaetz-lauf b{font-size:15px}.schaetz-schritte i{height:4px}
-  .schaetz-thema{padding:2px 12px;font-size:14px}.schaetz-uhr span{height:11px;padding:2px}.schaetz-uhr b{font-size:24px}.schaetz-folge{font-size:16px}
+  .schaetz-thema{padding:2px 12px;font-size:14px}.schaetz-beat{min-height:24px;padding:0 10px;font-size:13px}.schaetz-beat i{height:11px}.schaetz-uhr span{height:11px;padding:2px}.schaetz-uhr b{font-size:24px}.schaetz-folge{font-size:16px}
   .schaetz-frage{padding:6px 14px;font-size:clamp(14px,3.200cqw,22px);border-radius:18px}
   .schaetz-box{grid-column:2;grid-row:1/4;padding:6px 10px;border-radius:18px;align-self:center;width:100%}
   .schaetz-leute{grid-column:1;gap:10px}.schaetz-leute p{display:grid;gap:2px;font-size:12px}.schaetz-leute p b{font-size:19px}.schaetz-leute li{--k:26px}.schaetz-leute li>b{display:none}
@@ -226,7 +237,7 @@
 /* ---- Schmal: Handy hochkant ---- */
 @container schaetz (max-width:559px){
   .schaetz-in{--gap:8px;gap:8px}
-  .schaetz-oben{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;min-height:0}.schaetz-lauf{display:contents}.schaetz-lauf b{font-size:16px;align-self:center}.schaetz-thema{justify-self:end;padding:2px 12px;font-size:14px}
+  .schaetz-oben{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;min-height:0}.schaetz-lauf{display:contents}.schaetz-lauf b{font-size:16px;align-self:center}.schaetz-kat{justify-self:end}.schaetz-beat{min-height:28px;padding:0 10px;font-size:13px}.schaetz-beat i{height:12px}.schaetz-thema{padding:2px 12px;font-size:14px}
   .schaetz-schritte{align-self:center;grid-row:2;grid-column:1/-1;margin-right:62%}.schaetz-schritte i{height:5px}.schaetz-uhr{grid-row:2;grid-column:1/-1;margin-left:42%;gap:8px}.schaetz-uhr span{height:11px;padding:2px}.schaetz-uhr b{font-size:21px;line-height:20px}
   .schaetz-folge{grid-row:2;grid-column:1/-1;font-size:16px;line-height:20px}
   .schaetz-frage{padding:8px 12px;font-size:clamp(17px,min(6.400cqw,6cqh),30px);border-radius:18px}.schaetz-frage span{hyphens:auto}

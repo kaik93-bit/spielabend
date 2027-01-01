@@ -1,5 +1,6 @@
 // Schätz-Duell: alle Töne, live mit Web Audio. Der Ton-Schalter ist der gemeinsame aus der Kopfzeile.
 import { sound } from '../sauger/ton.js';
+import { makeBeat, seedOf } from './beat.js';
 
 // Ein AudioContext für das ganze Spiel: createTon läuft bei jeder Frage neu und bekommt nur einen eigenen Regler
 let ac = null, out = null, grain = null, drums = null;
@@ -35,7 +36,7 @@ function drumLoop() {
 }
 
 export function createTon(stand) {
-  let alive = true, bus = null, roll = null, lastTap = 0, lastFlip = 0, lastGet = 0;
+  let alive = true, bus = null, roll = null, teaser = null, into = null, lastTap = 0, lastFlip = 0, lastGet = 0;
   const live = new Set(), offs = [];
 
   function wake() {
@@ -57,7 +58,7 @@ export function createTon(stand) {
 
   // Quelle merken, damit Stumm, Tab-Wechsel und Ende sie erwischen
   function keep(src, nodes) {
-    const item = { src, nodes };
+    const item = { src, nodes, into };
     live.add(item);
     src.onended = () => { live.delete(item); for (const n of nodes) n.disconnect(); };
   }
@@ -74,7 +75,7 @@ export function createTon(stand) {
     o.type = type;
     o.frequency.setValueAtTime(from, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len);
-    o.connect(g).connect(bus);
+    o.connect(g).connect(into ?? bus);
     keep(o, [o, g]);
     o.start(t);
     o.stop(t + len + 0.01);
@@ -87,7 +88,7 @@ export function createTon(stand) {
     f.Q.value = q;
     f.frequency.setValueAtTime(from, t);
     f.frequency.exponentialRampToValueAtTime(to, t + len);
-    s.connect(f).connect(g).connect(bus);
+    s.connect(f).connect(g).connect(into ?? bus);
     keep(s, [s, f, g]);
     s.start(t, Math.random() * 0.4, len + 0.02);
   }
@@ -142,7 +143,37 @@ export function createTon(stand) {
     r.gain.gain.setTargetAtTime(0, t, fade);
     for (const s of [r.drum, ...r.oscs]) { try { s.stop(t + fade * 5); } catch { /* schon aus */ } }
   }
+  // ---- Beat zur Musikfrage: auf Knopfdruck, nur bei einem selbst ----
+  function startBeat() {
+    const v = stand.view;
+    if (teaser || !v.beat || v.phase === 'auf' || !ready()) return;
+    const { ms, notes } = makeBeat(v.beat, seedOf(v.q)), g = ac.createGain();
+    g.gain.value = 0.8;
+    g.connect(bus);
+    into = g;
+    for (const n of notes) {
+      const at = n.at + 0.04;
+      if (n.kind === 'kick') tone(140, 45, n.len, n.vol, 'sine', at);
+      else if (n.kind === 'snare') noise(1900, 1300, n.len, n.vol, 0.8, at);
+      else if (n.kind === 'hat') noise(7000, 8000, n.len, n.vol, 1, at, 'highpass');
+      else tone(n.f, n.f, n.len, n.vol, n.type, at, 0.008);
+    }
+    into = null;
+    teaser = { g, end: setTimeout(stopBeat, ms + 60) };
+    stand.emit('beat', { on: true, ms });
+  }
+  function stopBeat() {
+    if (!teaser) return;
+    const { g, end } = teaser, t = ac.currentTime;
+    teaser = null;
+    clearTimeout(end);
+    g.gain.setTargetAtTime(0, t, 0.015);
+    for (const item of [...live]) if (item.into === g) { try { item.src.stop(t + 0.08); } catch { /* schon aus */ } }
+    setTimeout(() => g.disconnect(), 150);
+    stand.emit('beat', { on: false });
+  }
   function silence() {
+    stopBeat();
     stopRoll(0.008);
     for (const { src } of [...live]) { try { src.stop(ac.currentTime + 0.03); } catch { /* schon aus */ } }
   }
@@ -187,6 +218,11 @@ export function createTon(stand) {
     tone(660, 660, 0.09, 0.18, 'triangle', 0.04);
     tone(990, 990, 0.2, 0.2, 'triangle', 0.11);
   }));
+  stand.on('ui:beat', () => {
+    if (teaser) return stopBeat();
+    if (!sound.on) return stand.emit('beat', { on: false, stumm: true });
+    now(startBeat);
+  });
   stand.on('ui:joker', d => now(() => {
     const [a, b] = d.on ? [520, 1040] : [620, 310];
     tone(a, a, 0.08, 0.17, 'triangle');
@@ -209,7 +245,7 @@ export function createTon(stand) {
     tone(f / 4, f / 5, 0.09, v * 1.2);
     if (sec <= 2) tone(f * 1.12, f * 0.9, 0.04, v * 0.7, 'triangle', sec === 1 ? 0.25 : 0.5);
   });
-  stand.on('buehne', () => { wake(); startRoll(); });
+  stand.on('buehne', () => { stopBeat(); wake(); startRoll(); });
   stand.on('aufdecken', d => {
     if (performance.now() - lastFlip > 60) { // Flip-Klack
       lastFlip = performance.now();
@@ -221,7 +257,7 @@ export function createTon(stand) {
     stepRoll(d.step / d.of);
     if (d.last) stopRoll(0.025, 0.4); // kurz hochdrehen, dann Stille bis zur Antwort
   });
-  stand.on('wahr', reveal);
+  stand.on('wahr', d => { stopBeat(); reveal(d); });
   stand.on('stand', ({ view }) => { if (view.phase !== 'auf') stopRoll(); });
 
   const listen = (target, name, fn) => {
