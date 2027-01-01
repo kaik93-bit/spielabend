@@ -464,7 +464,8 @@ let ticked = 0;
 setInterval(() => {
   const c = $('#clock');
   if (!c) return;
-  const left = ends ? Math.max(0, ends - performance.now()) : 0, total = state?.game?.total || 1;
+  const still = !!state?.game?.paused; // Pause: die Uhr steht
+  const left = still ? state.game.left : ends ? Math.max(0, ends - performance.now()) : 0, total = state?.game?.total || 1;
   c.parentNode.style.display = ends ? '' : 'none';
   c.style.width = Math.min(100, left / total * 100) + '%';
   c.classList.toggle('hot', left < 10000);
@@ -473,7 +474,7 @@ setInterval(() => {
   // hurry: true tickt die letzten 10 Sekunden, eine Zahl entsprechend kürzer
   const hurry = state?.game && GAMES.find(g => g.id === state.game.id)?.hurry?.(state.game.view);
   if (sec !== ticked && sec > 0 && hurry && sec <= (hurry === true ? 10 : hurry)) sound.tick(sec);
-  c.parentNode.classList.toggle('last', !!hurry && left > 0 && left <= 5000);
+  c.parentNode.classList.toggle('last', !!hurry && !still && left > 0 && left <= 5000);
   ticked = sec;
 }, 200);
 

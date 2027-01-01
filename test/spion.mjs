@@ -116,7 +116,7 @@ function room(k = 5, set = {}) {
   r.run = def.create({
     hostId: 'p1', online: () => [...r.ids], isOnline: id => r.ids.includes(id), isBot: () => false, name: id => 'N' + id, fig: () => null,
     score: (id, x) => { r.pts[id] = (r.pts[id] ?? 0) + x; },
-    phase: (ms, fn) => { r.phases++; r.timer = fn; }, left: () => 1000, update() {}, emit() {}, to() {}, also() {}, every() {}, finish: () => { r.done++; r.timer = null; },
+    phase: (ms, fn) => { r.phases++; r.ms = ms; r.timer = fn; }, pause: on => { r.halt = on; }, left: () => 1000, update() {}, emit() {}, to() {}, also() {}, every() {}, finish: () => { r.done++; r.timer = null; },
   }, { rounds: 3, talk: 3, mode: 0, spies: 1, words: '', tipps: 3, ...set });
   r.view = (id = 'p1') => r.run.view(id);
   r.all = () => [...r.ids, 'zz'];
@@ -369,6 +369,104 @@ part('Aussteiger', () => {
   const crew = r.crew();
   r.changed(r.ids.filter(i => i !== spy));
   ok(r.view(crew[0]).phase === 'reveal' && r.view(crew[0]).result === 'caught' && r.pts[crew[0]] === 100, 'Rater weg: nicht als geschnappt gewertet');
+});
+
+part('Wort auflösen', () => {
+  const solve = (r, id, g, n = r.view().round) => r.run.act(id, { a: 'solve', r: n, g });
+  const fresh = (set, k = 5) => { const r = room(k, set), spies = r.spies(), crew = r.crew(); return { r, spies, crew, word: r.view(crew[0]).word }; };
+  for (const phase of ['talk', 'vote']) {
+    let { r, spies: [spy], crew, word } = fresh();
+    if (phase === 'vote') r.toVote();
+    const list = r.view(spy).liste;
+    ok(list.length === WORDS[r.view().cat].length && list.includes(word) && same(list, [...list].sort((a, b) => a.localeCompare(b, 'de'))), 'Liste unvollständig oder unsortiert');
+    ok(crew.concat('zz').every(i => r.view(i).liste === null), 'Liste bei anderen');
+    const before = snap(r, []);
+    crew.concat('zz').forEach(i => solve(r, i, word)); solve(r, spy, word, 2); solve(r, spy, 'Quatsch'); solve(r, spy); solve(r, spy, 'constructor');
+    ok(snap(r, []) === before, 'Unbefugte, falsche Runde oder fremdes Wort lösen auf');
+    r.tip(spy); solve(r, spy, word);
+    ok(r.view().phase === 'reveal' && r.view().result === 'solved' && r.view().guess === word && r.view().liste === null, 'richtig aufgelöst zählt nicht', r.view().result);
+    points(r, { [spy]: 150 }, 'richtig aufgelöst: Punkte');
+    solve(r, spy, word); points(r, { [spy]: 150 }, 'zweimal aufgelöst');
+    ({ r, spies: [spy], crew, word } = fresh());
+    if (phase === 'vote') r.toVote();
+    solve(r, spy, r.view(spy).liste.find(w => w !== word)); solve(r, spy, word);
+    ok(r.view().result === 'failed', 'falsch aufgelöst zählt nicht', r.view().result);
+    points(r, Object.fromEntries(crew.map(i => [i, 100])), 'falsch aufgelöst: Punkte');
+  }
+  const two = fresh({ spies: 2 }, 6);
+  solve(two.r, two.spies[0], two.word); points(two.r, Object.fromEntries(two.spies.map(i => [i, 200])), 'zwei Spione aufgelöst: Punkte');
+  const u = fresh({ mode: 1 });
+  ok(u.r.ids.every(i => u.r.view(i).liste === null), 'ähnliches Wort: Liste verrät den Spion');
+  u.spies.forEach(i => solve(u.r, i, u.word)); ok(u.r.view().phase === 'talk', 'ähnliches Wort: auflösen möglich');
+});
+
+part('Pause', () => {
+  const r = room(5), pause = (id, on, n = r.view().round) => r.run.act(id, { a: 'pause', r: n, on });
+  const [spy] = r.spies(), crew = r.crew(), word = r.view(crew[0]).word;
+  pause('zz', true); pause(crew[0], true, 2); ok(!r.view().paused && !r.halt, 'Zuschauer oder falsche Runde hält an');
+  pause(crew[0], true); ok(r.view().paused === 'N' + crew[0] && r.halt === true, 'Pause geht nicht');
+  const before = snap(r, []);
+  r.ids.forEach(i => { r.run.act(i, { a: 'ready', r: 1 }); r.run.act(i, { a: 'pass', r: 1, p: r.view().nowId }); });
+  r.run.act('p1', { a: 'skip', r: 1 }); r.run.act(spy, { a: 'solve', r: 1, g: word }); r.tip(spy); pause(crew[1], true);
+  ok(snap(r, []) === before, 'in der Pause zählen noch Klicks');
+  const all = [...r.ids];
+  r.changed(all.filter(i => i !== spy)); ok(r.view().phase === 'talk', 'kurz weg in der Pause bricht ab');
+  r.changed(all); pause(crew[1], false);
+  ok(!r.view().paused && r.halt === false && r.view().phase === 'talk', 'weiterspielen geht nicht');
+  pause(crew[0], true); r.changed(all.filter(i => i !== spy)); pause(crew[1], false);
+  ok(r.view().result === 'gone', 'nach der Pause fehlt der Spion, es geht trotzdem weiter', r.view().phase);
+});
+
+part('Jeder hat seine Minute', () => {
+  const r = room(5), order = [];
+  for (let i = 0; i < 10; i++) {
+    const v = r.view(), before = r.phases; order.push(v.nowId);
+    ok(v.phase === 'talk' && v.nowId && r.ms === 60000, 'keine eigene Minute', `${v.phase} ${v.nowId} ${r.ms}`);
+    if (i < 2) r.run.act(order[i], { a: 'ready', r: 1 }); // zwei von fünf sind keine Mehrheit
+    ok(v.lap === (i < 5 ? 1 : 2) && v.laps === 2, 'falsche Fragerunde', `${i} ${v.lap}`);
+    ok(r.phases === before, 'bereit startet die Minute neu');
+    r.fire();
+  }
+  ok(new Set(order).size === 5 && same(order.slice(0, 5), order.slice(5)), 'nicht jeder war zweimal in gleicher Reihe dran', order.join());
+  const q = room(5), now = () => q.view().nowId;
+  const first = now(); q.run.act(first, { a: 'pass', r: 1, p: first });
+  ok(now() !== first && q.ms === 60000 && q.phases === 2, 'fertig startet keine frische Minute', q.phases);
+  const gone = now(); q.changed(q.ids.filter(i => i !== gone));
+  ok(q.view().phase !== 'talk' || (now() !== gone && q.ms === 60000 && q.phases === 3), 'Aussteiger hält die Runde auf', q.phases);
+  const z = room(5, { talk: 2 }); for (let i = 0; i < 10; i++) z.fire();
+  ok(z.view().phase === 'talk' && z.view().nowId === null && z.ms === 120000, 'freie Diskussion hat nicht ihre eigene Zeit', z.ms);
+  z.fire();
+  ok(z.view().phase === 'vote', 'nach der Diskussion keine Abstimmung');
+});
+
+part('Weiter nach der Auflösung', () => {
+  const press = (r, id, a = 'weiter', n = r.view().round) => r.run.act(id, { a, r: n });
+  let r = room(5);
+  press(r, 'p1'); press(r, 'p1', 'weiter');
+  ok(r.view().phase === 'talk' && r.view().count === 0, 'weiter wirkt schon beim Besprechen');
+  r.voteOut();
+  ok(r.view().phase === 'reveal' && r.view().count === 0 && r.view().need === 3, 'Auflösung startet nicht bei 0 von 3');
+  const pts = JSON.stringify(r.pts), [a, b, c, d] = r.ids;
+  press(r, a); press(r, a); press(r, 'zz'); press(r, b, 'weiter', 2);
+  ok(r.view().phase === 'reveal' && r.view().count === 1 && r.view(a).ready && !r.view(b).ready, 'Doppelklick, Zuschauer oder falsche Runde zählt', r.view().count);
+  press(r, b);
+  ok(r.view().phase === 'reveal' && r.view().round === 1, 'zu früh weiter');
+  press(r, c);
+  ok(r.view().phase === 'talk' && r.view().round === 2 && r.view().count === 0, 'Mehrheit kommt nicht weiter');
+  press(r, d, 'weiter', 1); press(r, 'p1', 'skip', 1);
+  ok(r.view().phase === 'talk' && r.view().round === 2, 'verspäteter Klick überspringt die nächste Runde');
+  ok(JSON.stringify(r.pts) === pts, 'weiter ändert Punkte');
+  r.voteOut();
+  press(r, r.ids.find(i => i !== 'p1'), 'skip');
+  ok(r.view().phase === 'reveal', 'Gast darf für alle weiter drücken');
+  press(r, 'p1', 'skip');
+  ok(r.view().phase === 'talk' && r.view().round === 3, 'Gastgeber kann nicht für alle weiter');
+  r.voteOut(); r.fire();
+
+  r = room(5); r.voteOut(); // jemand geht, damit reichen die bisherigen Klicks
+  press(r, r.ids[0]); press(r, r.ids[1]);
+  r.changed(r.ids.slice(0, 3));
+  ok(r.view().phase === 'talk' && r.view().round === 2, 'Aussteiger hält alle auf');
 });
 
 for (const [msg, [c, d]] of [...bad].slice(0, 14)) console.error(`FEHLER (${c}x): ${msg}${d ? ' | ' + d : ''}`);

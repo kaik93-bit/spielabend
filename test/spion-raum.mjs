@@ -96,10 +96,12 @@ function judge(r, end, seen) {
     const copy = structuredClone(s);
     copy.game.view.people.forEach(p => { p.said = null; });
     copy.game.view.options = null;
+    copy.game.view.liste = null; // alle Wörter des Themas, verrät nichts
     if (copy.settings) copy.settings.words = '';
     const json = JSON.stringify(copy), at = `${pid} ${v.phase} ${word}`;
     const knows = spy && (!end.fake || v.phase === 'guess' && v.role === 'spy');
     ok(v.alleTipps === null && v.people.every(p => p.tipps === null) && v.fake === null, 'alleTipps, people.tipps oder fake vor der Auflösung', at);
+    ok(!!v.liste === (spy && !end.fake && (v.phase === 'talk' || v.phase === 'vote')), 'Wortliste bei der falschen Person', at);
     if (!knows) {
       ok(v.tipps === null && v.gewinn === null, 'tipps/gewinn bei jemandem, der nichts wissen darf', `${at} ${JSON.stringify([v.tipps, v.gewinn])}`);
       ok(v.role !== 'spy' && v.own === null && !v.mates.length, 'Rolle verraten', at);
@@ -175,6 +177,23 @@ function hiddenCheck() {
     const v = w.view();
     if (v.phase === 'guess' && v.role === 'spy' && v.tipps) ok(!v.tipps.kann, 'beim Raten noch ein Tipp holbar');
   }
+}
+
+// Pause im echten Raum: die Uhr steht für alle und läuft mit der Restzeit weiter, Testspieler warten
+room({ guests: ['Anna', 'Ben'], bots: 2, settings: { talk: 1 } });
+R.h.act('p1', { room: 'start' }); await wait(1000);
+{
+  const left = () => R.h.act('p1', {}) ?? R.state.game.left, round = R.host.view().round, [anna] = R.conns;
+  anna.act({ a: 'pause', r: round, on: true }); await wait(10);
+  const had = left(), seen = JSON.stringify(R.host.view());
+  ok(R.state.game.paused && anna.state.game.paused && had > 50000 && R.host.view().paused === 'Anna', 'Pause im Raum', had);
+  await wait(300000); R.h.update(); await flush();
+  ok(left() === had && JSON.stringify(R.host.view()) === seen, 'in der Pause läuft etwas weiter', left());
+  R.host.act({ a: 'pause', r: round, on: false }); await wait(10);
+  ok(!R.state.game.paused && Math.abs(R.state.game.left - had) < 500, 'nach der Pause falsche Restzeit', R.state.game.left);
+  const turn = R.host.view().nowId;
+  await wait(had + 100); ok(R.host.view().nowId !== turn, 'nach der Pause läuft die Uhr nicht ab');
+  R.h.close(); jobs.clear();
 }
 
 for (const cfg of [

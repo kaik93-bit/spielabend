@@ -51,6 +51,7 @@ function guess(v) {
 }
 
 export function bot(v, mem, age, h) {
+  if (v.paused) return [];
   mem.wait ??= rand(1500, 4000);
   const out = [];
   // Weiteren Tipp holen: läuft nebenher, damit sich an den Wartezeiten nichts ändert
@@ -58,12 +59,14 @@ export function bot(v, mem, age, h) {
     out.push({ a: 'tipp', r: v.round, n: v.tipps.list.length });
   }
   if (v.phase === 'talk' && h.hostView().ready && mem.once('ready')) return [...out, { a: 'ready', r: v.round }];
+  // Nach der Auflösung drängeln sie nicht, sondern ziehen mit dem Gastgeber mit
+  if (v.phase === 'reveal') return v.role !== 'watch' && h.hostView().ready && mem.once('weiter') ? [{ a: 'weiter', r: v.round }] : out;
   if (v.phase === 'talk') { // Hinweis erst, wenn er an der Reihe ist
     if (!v.people.some(p => p.me && p.turn)) return out;
-    mem.from ??= age;
+    if (mem.lap !== v.lap) { mem.lap = v.lap; mem.from = age; } // jede Fragerunde neu überlegen
     if (age - mem.from < mem.wait) return out;
   }
-  if (age < mem.wait || !mem.once('go')) return out;
+  if (age < mem.wait || !mem.once('go' + (v.phase === 'talk' ? v.lap : ''))) return out;
   if (v.phase === 'talk' && v.role !== 'watch') out.push({ a: 'say', r: v.round, h: hint(v) });
   else if (v.phase === 'vote' && v.role !== 'watch') out.push({ a: 'vote', p: suspect(v).id });
   else if (v.canGuess) out.push({ a: 'guess', g: guess(v) });

@@ -25,5 +25,5 @@ export function tippKarte(v) {
     })}${Array.from({ length: zu }, (_, i) => html`<li class="spion-tipp-zu" aria-label="Tipp ${t.list.length + i + 1} ist noch geschwärzt"></li>`)}</ol>
     <div class="spion-tipp-fuss">
       ${t.kann && html`<button type="button" class="spion-tipp-knopf" data-k="tipp"><strong>Nächster Tipp</strong> kostet ${t.preis} Punkte</button>`}
-      ${v.gewinn != null && html`<p class="spion-tipp-gewinn">Entkommen bringt gerade ${v.gewinn} Punkte</p>`}</div></div>`;
+      ${v.gewinn != null && html`<p class="spion-tipp-gewinn">Entkommen oder Auflösen bringt gerade ${v.gewinn} Punkte</p>`}</div></div>`;
 }

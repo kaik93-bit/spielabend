@@ -307,10 +307,21 @@ export class Host {
         g.timers = ms ? [setTimeout(alive(fn), ms)] : [];
         g.total = ms;
         g.ends = Date.now() + ms;
+        g.fn = fn;
+        g.rest = null;
+      },
+      // Uhr der Phase anhalten und später mit der Restzeit weiterlaufen lassen
+      pause: on => {
+        if (on === (g.rest != null) || !g.total) return;
+        g.timers.forEach(clearTimeout);
+        if (on) { g.rest = Math.max(0, g.ends - Date.now()); g.timers = []; return; }
+        g.ends = Date.now() + g.rest;
+        g.timers = [setTimeout(alive(g.fn), g.rest)];
+        g.rest = null;
       },
       every: (ms, fn) => g.stops.push(ticker(ms, () => { if (this.game === g) fn(); })), // ohne neue Ansicht
       also: (ms, fn) => g.timers.push(setTimeout(alive(fn), ms)),
-      left: () => Math.max(0, g.ends - Date.now()),
+      left: () => g.rest ?? Math.max(0, g.ends - Date.now()),
       update: () => this.update(),
       emit: (ev, except) => this.players.forEach(p => { if (p.id !== except) this.event(p, ev); }),
       to: (id, ev) => { const p = this.players.find(q => q.id === id); if (p) this.event(p, ev); },
@@ -393,7 +404,7 @@ export class Host {
       const state = {
         code: this.code, you: p.id, host: 'p1', players, mayCrown: may.has(p), mute: this.mute(),
         picked: this.picked, door: this.door, settings: p.id === 'p1' ? mine : theirs, podium: this.podium,
-        game: g && g.run && { id: g.def.id, view: g.run.view(p.id), total: g.total, left: Math.max(0, g.ends - Date.now()) },
+        game: g && g.run && { id: g.def.id, view: g.run.view(p.id), total: g.total, left: g.rest ?? Math.max(0, g.ends - Date.now()), paused: g.rest != null },
       };
       if (p.id === 'p1') this.onState(state); else this.net.send(p.conn, { t: 'state', state });
     }
