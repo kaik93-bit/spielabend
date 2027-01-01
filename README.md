@@ -7,7 +7,7 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 ## So geht's
 
 1. Namen eingeben und deine Figur zusammenstellen.
-2. Raum öffnen, Link kopieren, in Discord schicken.
+2. Raum öffnen und auf „In Discord teilen“ klicken (oder Link kopieren und selbst schicken). Kanal und Text stehen in `js/discord.js`.
 3. Wer den Link öffnet, ist dabei (bis zu 12 Leute).
 4. Der Gastgeber wählt das Spiel und startet.
 

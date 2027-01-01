@@ -29,6 +29,8 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .fit .watching{flex:none;padding:4px 8px 4px 18px}.fit .watching .btn{min-height:36px}
 .fit #stage{min-height:0;overflow:auto;padding:6px 14px 12px;gap:0}
 
+/* Im Spiel zählt jeder Zentimeter: nur das Discord-Zeichen */
+.fit #discord{min-width:46px;padding:4px 10px}.fit #discord .lang{display:none}.fit #discord:not([data-state=idle]) svg{display:none}.fit #discord:not([data-state=idle]) .kurz{display:inline}
 @media(max-width:1200px){.fit .bar strong{display:none}}
 /* Handy und Tablet hochkant: Kopf, Spieler, Blatt, Tipps untereinander */
 @media(max-width:900px){

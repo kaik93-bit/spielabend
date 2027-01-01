@@ -1,6 +1,6 @@
 import { html, put, $, text } from './util.js';
 import { newCode, cleanCode, joinRoom } from './net.js';
-import { Host, savedRoom, forgetRoom } from './host.js';
+import { Host, savedRoom, forgetRoom, MAX_PLAYERS } from './host.js';
 import { GAMES } from './games/index.js';
 import { figure, cleanFig, randomFig } from './figur.js';
 import { openFigur } from './figurbau.js';
@@ -8,6 +8,7 @@ import { myId, myStats, rankEvent, loadRanks, clearRanks, syncOnline, top } from
 import { badges } from './abzeichen.js';
 import { logo, backdrop, tilt } from './start.js';
 import { sound } from './sauger/ton.js';
+import { shareButton, roomUrl } from './discord.js';
 
 const app = $('#app');
 const REACTIONS = [['😂', 'Lachen'], ['🔥', 'Feuer'], ['👏', 'Applaus'], ['😱', 'Schock'], ['🤔', 'Grübeln'], ['💀', 'Totenkopf'], ['❤️', 'Herz'], ['🤡', 'Clown']];
@@ -233,6 +234,7 @@ function frame() {
   put(app, html`<div class="room">
     <header class="bar"><button type="button" class="mute" id="sidebtn" aria-controls="side" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500ZM10 4v16"/><path class="arrow" d="m16.500 9.500-2.500 2.500 2.500 2.500"/></svg><i hidden></i></button><strong>Kellerkinder</strong><div class="hud" id="hudbar"><div id="hud"></div></div><div class="row">
       <button class="btn quiet" id="copy" title="Einladungslink kopieren"><em>Raum </em><b>${state.code}</b> <span>Link kopieren</span></button>
+      <button type="button" class="btn quiet" id="discord" title="Schickt deinen Namen, das Spiel und den Raumlink in euren Discord-Kanal"></button>
       <button class="btn quiet" id="chatbtn" aria-expanded="false" aria-controls="chat">Chat<i hidden></i></button>
       <button class="btn quiet" id="rank"><span>Rangliste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H3.500C3.500 9 5 10.500 7.500 11M17 5.500h3.500c0 3.500-1.500 5-4 5.500M12 14v4M8 20h8"/></svg></button>
       <button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button><button type="button" class="mute" id="mute" aria-label="Ton"></button></div></header>
@@ -246,6 +248,7 @@ function frame() {
       <div class="clock" style="display:none"><i id="clock"></i></div><div id="stage"></div></main></div>`);
   muteButton();
   $('#copy').onclick = copy;
+  shareButton($('#discord'), invite, toast);
   $('#rank').onclick = showRanks;
   $('#leave').onclick = e => sure(e.currentTarget, leave);
   $('#stopgame').onclick = e => sure(e.currentTarget, () => link.act({ room: 'stop' }));
@@ -325,6 +328,15 @@ function sure(b, fn, label = 'Wirklich?') {
 async function copy() {
   const url = location.origin + location.pathname + '#' + state.code;
   try { await navigator.clipboard.writeText(url); toast('Link kopiert. Ab damit in den Discord-Chat!'); } catch { toast(url); }
+}
+// Was in der Discord-Einladung steht. Testspieler zählen nicht als Mitspieler.
+function invite() {
+  const s = state, def = GAMES.find(g => g.id === (s.game?.id ?? s.picked)) ?? GAMES[0];
+  const mode = def.settings.find(f => f.key === 'mode' || f.key === 'modus');
+  return {
+    player: s.players.find(p => p.id === s.you)?.name ?? store.name, game: def.name, code: s.code, url: roomUrl(s.code),
+    count: s.players.filter(p => p.online && !p.bot).length, max: MAX_PLAYERS, mode: mode && chosen(mode, s.settings[mode.key]), live: !!s.game,
+  };
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 // Emojis steigen über den Bildschirm: eigene vom Knopf aus, fremde vom Mitspieler aus

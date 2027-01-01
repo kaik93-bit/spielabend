@@ -7,7 +7,7 @@ import { BOT_NAMES, playBots } from './bots.js';
 import { cleanFig, randomFig } from './figur.js';
 import { myId, isPub, myStats, loadRanks, mergeRanks, top, addResult } from './rangliste.js';
 
-const MAX_PLAYERS = 12;
+export const MAX_PLAYERS = 12;
 const GRACE = 8000; // so lange darf jemand neu laden, bevor das Spiel ohne ihn weitergeht
 const SAVE = 'kellerkinder-host';
 const REACT_EVERY = 700, CHAT_EVERY = 500, CHAT_KEEP = 60, STATS_EVERY = 1000;

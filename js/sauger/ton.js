@@ -119,6 +119,8 @@ export const sound = {
     const play = () => { if (strong) { tone(330, 350, 0.09, 0.2, 'triangle'); tone(495, 520, 0.14, 0.2, 'triangle', 0.06); } else tone(620, 420, 0.05, 0.16, 'triangle'); };
     if (wake()) play(); else ac?.resume().then(play, () => {});
   },
+  // Einladung an Discord verschickt: kurzer Klick, dann saust sie davon
+  send() { tone(620, 420, 0.04, 0.16, 'triangle'); noise(600, 3600, 0.24, 0.16, 1.2, 0.03); tone(660, 660, 0.1, 0.16, 'sine', 0.12); tone(990, 990, 0.2, 0.18, 'sine', 0.2); },
   // Montagsmaler: Werkzeug wechseln, Blatt abwischen, Treffer (mine: selbst erraten), letzte Sekunden
   tool() { tone(880, 1180, 0.05, 0.13, 'triangle'); },
   wipe() { this.swish(); tone(520, 130, 0.22, 0.16, 'triangle', 0.02); },
