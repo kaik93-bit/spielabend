@@ -1,14 +1,14 @@
 /* Gemeinsame Hülle für Spiele mit fit: Kopfzeile mit Uhr, links Spieler und Chat, alles in einem Fenster */
 .hud-who{line-height:1.2;white-space:nowrap;overflow:hidden}.hud-who small{display:block;font-size:13px;color:var(--dim)}.hud-who b{display:block;overflow:hidden;text-overflow:ellipsis}
 /* Ganzer Raum in einem Fenster */
-.room.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-template:auto minmax(0,1fr)/264px minmax(0,1fr);gap:0 14px;padding:0 16px 14px}
+.room.fit{height:calc(100vh - var(--oben));height:calc(100dvh - var(--oben));min-height:0;overflow:hidden;grid-template:auto minmax(0,1fr)/264px minmax(0,1fr);gap:0 14px;padding:0 16px max(14px,var(--unten))}
 .hud,.panel{display:none}
 .fit .bar{flex-wrap:nowrap;padding:10px 0;gap:18px}.fit .bar strong{font-size:23px;flex:none}.fit .bar .row{flex:none;flex-wrap:nowrap;gap:6px}
 .fit .bar .btn{min-height:40px;padding:4px 14px;font-size:15px}.fit .bar .mute{display:grid;width:40px;height:40px}.fit :is(#copy span,#rank){display:none}
 .fit .hud{display:flex;align-items:center;gap:16px;flex:1}
 #hud{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:1}
 .fit .clock{margin:0;width:clamp(96px,13vw,190px);padding-right:44px}.fit .clock::before{right:44px}
-body:has(.fit) #toast{bottom:auto;top:62px}
+body:has(.fit) #toast{bottom:auto;top:calc(62px + var(--oben))}
 .fit .clock:has(.hot)::after{color:var(--sofa)}
 .fit .side{padding:0;height:auto;min-height:0;position:static;align-self:stretch;gap:10px}
 .fit #players{flex:0 1 auto;min-height:104px;gap:5px}
@@ -37,7 +37,7 @@ body:has(.fit) #toast{bottom:auto;top:62px}
   .room.fit{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);gap:6px;padding:0 8px max(8px,env(safe-area-inset-bottom))}
   .fit .bar{flex-wrap:wrap;padding:8px 0 0;gap:6px}.fit .bar .row{width:100%}.fit .bar .btn{padding:4px 11px}
   .fit .hud{order:2;flex:1 0 100%;gap:10px}#hud{gap:10px}
-  body:has(.fit) #toast{top:134px}
+  body:has(.fit) #toast{top:calc(134px + var(--oben))}
   .fit .clock{width:auto;flex:0 1 130px}
   .hud-who b{font-size:15px}.fit:has(.malen-word) .hud-who b{max-width:104px}
   .fit #players{min-height:0;padding:0;gap:6px;scroll-snap-type:x proximity}

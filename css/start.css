@@ -7,8 +7,8 @@
 .sky>i{border-radius:50%;background:currentColor;opacity:.6;box-shadow:0 0 14px 2px currentColor}
 @keyframes drift{from{transform:translate(-14px,26px) rotate(calc(var(--r,0deg)*-1))}to{transform:translate(18px,-30px) rotate(var(--r,0deg))}}
 
-.start{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,2.6vh,28px);padding:clamp(56px,7vh,96px) 20px 22px}
-.start>.mute{position:absolute;top:16px;right:16px;z-index:2}
+.start{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,2.6vh,28px);padding:clamp(56px,7vh,96px) 20px calc(22px + var(--unten))}
+.start>.mute{position:absolute;top:calc(16px + var(--oben));right:calc(16px + env(safe-area-inset-right,0px));z-index:2}
 
 .logo{width:min(760px,100%)}
 .logo>[aria-hidden]{display:flex;gap:1%;filter:drop-shadow(0 10px 34px #ff7a4738)}
@@ -55,7 +55,7 @@ button.play:active{transform:scale(.98)}
 .start footer{margin-top:auto;padding:8px 0 0;font-size:14px;text-align:center;color:var(--dim)}.start footer p{max-width:70ch;text-wrap:balance}
 
 @media(max-width:600px){
-  .start{padding:66px 16px 24px}
+  .start{padding:74px 16px calc(24px + var(--unten))}
   .logo>[aria-hidden]{flex-direction:column;gap:4px;width:min(300px,84%);margin:auto}.logo svg{flex:none;width:100%}
   .menu{padding:22px 18px;border-radius:24px}
   .games{gap:10px}.games li{flex-basis:calc((100% - 20px)/3);padding:10px 5px 12px;border-radius:17px}.games b{font-size:13.500px}.games small{font-size:12px}

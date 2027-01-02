@@ -1,9 +1,14 @@
 /* Kellerkinder: gemeinsame Grundelemente, Startseite, Raum, Fenster. Spiele haben eigene Dateien in css/games. */
 *{box-sizing:border-box;min-width:0}
+/* Die Seite ist schon dunkel: Browser sollen die Farben nicht noch einmal abdunkeln */
+:root,html,body{color-scheme:dark}
+/* Statusleiste und Aussparungen am Handy, sonst überall 0 */
+:root{--oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px)}
 html,body,#app{margin:0;height:100%}
+body{padding:var(--oben) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
 html,body{overscroll-behavior:none} /* kein Neuladen durch Herunterziehen, auch nicht mitten im Spiel */
 html{background:var(--bg);scrollbar-color:var(--raise-2) var(--bg)}
-body{color-scheme:dark;color:var(--text);font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{color:var(--text);font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.022em;line-height:1.14;margin:0;text-wrap:balance;overflow-wrap:break-word}
 h2{font-size:clamp(25px,3vw,36px)}h3{font-size:20px}
 p{margin:0}small{font-size:14px}[hidden]{display:none!important}
@@ -74,7 +79,7 @@ fieldset{border:0;margin:0;padding:0}
 #discord[data-state=sent]{background:#00e676;color:var(--ink);font-weight:700;animation:shared .7s ease-out}#discord[data-state=copied]{background:var(--sofa);color:var(--ink);font-weight:700}#discord:is([data-state=sent],[data-state=copied]) svg{color:inherit}
 @keyframes shared{0%{box-shadow:0 0 0 0 #00e676cc}100%{box-shadow:0 0 0 16px #00e67600}}
 #copy b{letter-spacing:.08em}#copy em{font-style:normal}#copy span{color:var(--lamp);margin-left:6px}
-.side{padding:4px 0 22px 22px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;align-self:start;height:calc(100svh - 72px);min-height:560px}
+.side{padding:4px 0 22px 22px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;align-self:start;height:calc(100svh - 72px - var(--oben));min-height:560px}
 #players{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;overflow-y:auto;scrollbar-width:none;min-height:140px}
 .player{position:relative;border-radius:18px;background:var(--glass)}
 .player{flex:none}.pbody{display:flex;align-items:center;gap:12px;padding:4px 4px 0 12px;min-height:62px}
@@ -132,7 +137,7 @@ fieldset{border:0;margin:0;padding:0}
 .floor{top:100%;height:120vh;transform-origin:50% 0;transform:perspective(520px) rotateX(58deg);background:repeating-linear-gradient(90deg,#0006 0 3px,transparent 3px 150px) 50% 0,repeating-linear-gradient(#0005 0 3px,transparent 3px 130px),linear-gradient(#2a3f42,#101e21 50%)}
 .floor::before{content:"";position:absolute;inset:0 0 auto;height:46px;background:linear-gradient(#000b,transparent)}
 .cellar::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 75% 80% at 56% 52%,transparent 35%,#030a0ccc)}
-.door{--l:#ff8420;position:relative;width:min(340px,42%,calc((100svh - var(--wish,0px) - 346px)*.571));min-width:130px;aspect-ratio:4/7;padding:0;border:0;background:none;perspective:900px;isolation:isolate}
+.door{--l:#ff8420;position:relative;width:min(340px,42%,calc((100svh - var(--wish,0px) - var(--oben) - 346px)*.571));min-width:130px;aspect-ratio:4/7;padding:0;border:0;background:none;perspective:900px;isolation:isolate}
 .door.self{--l:#35f08f}
 .door .frame{filter:drop-shadow(0 6px 16px #000a)}
 .door::before{content:"";position:absolute;z-index:-1;left:-16%;right:-16%;bottom:-24px;height:46px;background:radial-gradient(closest-side,#000d,#0008 55%,transparent)}
@@ -227,7 +232,7 @@ fieldset{border:0;margin:0;padding:0}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--t)) rotateX(720deg)}}
 
 /* ---- Fenster: Figur und Rangliste ---- */
-dialog.sheet{border:0;border-radius:30px;padding:0;background:var(--panel);color:var(--text);width:min(920px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;box-shadow:inset 0 1px 0 var(--hair),0 40px 90px -20px #000;scrollbar-color:var(--raise-2) transparent}
+dialog.sheet{border:0;border-radius:30px;padding:0;background:var(--panel);color:var(--text);width:min(920px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px - 2*max(var(--oben),var(--unten)));overflow:auto;overscroll-behavior:contain;box-shadow:inset 0 1px 0 var(--hair),0 40px 90px -20px #000;scrollbar-color:var(--raise-2) transparent}
 dialog.sheet[open]{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}}
 dialog::backdrop{background:#04100fcc}
@@ -302,7 +307,7 @@ dialog.ranks{padding:28px}
   .bar{padding:10px 12px;gap:8px}.bar strong{display:none}.bar .row{gap:5px;width:100%}.bar .btn{padding:4px 11px;font-size:15px}#rank span{display:none}#rank svg{display:block}#leave{margin-left:auto}#copy :is(span,em){display:none}
   .room.ingame :is(#rank,#discord){display:none}
   .room:not(.ingame) .bar .row{gap:4px}.room:not(.ingame) .bar .btn{padding:4px 8px;font-size:14px}.room:not(.ingame) #discord{min-width:42px}.room:not(.ingame) .bar .mute{width:42px}
-  .doors{--floor:44px;gap:28px;padding:66px 6px 0}.door{flex:0 1 auto;width:min(41vw,calc((100svh - var(--wish,0px) - 470px)*.571))}.lamp{width:64px}.pool{bottom:-60px}
+  .doors{--floor:44px;gap:28px;padding:66px 6px 0}.door{flex:0 1 auto;width:min(41vw,calc((100svh - var(--wish,0px) - var(--oben) - 470px)*.571))}.lamp{width:64px}.pool{bottom:-60px}
   .plate{padding:5px 11px 7px;top:18%}
   .lobby-head h2{flex:1 0 100%;order:-1}.lobby-head{gap:10px}
   .picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -321,7 +326,7 @@ dialog.ranks{padding:28px}
 /* App installieren: nur sichtbar, wenn der Browser es anbietet, im Spiel nie */
 .install{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--text)}.install[hidden],.ingame .install{display:none}
 .install svg{flex:none;width:20px;fill:none;stroke:var(--mint);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
-.start>.install{position:absolute;top:16px;left:16px;z-index:2;min-height:46px;padding:0 16px 0 12px;border:1px solid var(--hair);border-radius:14px;background:var(--glass);font-weight:600;font-size:15px}
+.start>.install{position:absolute;top:calc(16px + var(--oben));left:calc(16px + env(safe-area-inset-left,0px));z-index:2;min-height:46px;padding:0 16px 0 12px;border:1px solid var(--hair);border-radius:14px;background:var(--glass);font-weight:600;font-size:15px}
 @media(hover:hover){.start>.install:hover{background:var(--glass-2)}}
 /* Am Handy ist die Kopfzeile voll, dort steht der Knopf neben „Figur ändern“ */
 .lobby-head .install{display:none}
