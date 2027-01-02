@@ -18,6 +18,8 @@
 //   Gastgeber -> Spieler   { k: 'ranks', list: { [pub]: Eintrag } }
 //                          { k: 'result', id, name, fig, sec, pts, won, lost, games }
 //   Eintrag: { name, fig, sec, pts, lost, won, games, days, was? }
+//   by = Zähler je Spiel: { [Spiel]: [sec, pts, won, lost, games] }, fehlt ohne gewertetes Spiel.
+//   by steht nicht in Firestore (die Regeln kennen es nicht), es kommt nur von Mitspielern im Raum.
 //   was = frühere lokale ID desselben Spielers. Damit verschwindet der alte Eintrag auch bei anderen.
 //
 // ONLINE: Dokument ranks/{uid}. Die uid der anonymen Anmeldung ist dann die pub. Gelesen wird
@@ -46,6 +48,9 @@ export const MAX_ENTRIES = 200;
 export const LIMITS = { sec: 36e6, pts: 1e7, lost: 1e5, won: 1e5, games: 1e5, days: 5000 };
 const PER_RESULT = { sec: 6 * 3600, pts: PTS_PER_GAME, won: 1, lost: 1, games: 1 };
 const FIELDS = Object.keys(LIMITS);
+// Spiele mit eigener Rangliste. Nur diese Namen werden Schlüssel, test/rangliste.mjs vergleicht sie mit js/games.
+export const SPIELE = ['malen', 'stadt', 'spion', 'quiz', 'schaetz', 'schlecht', 'farbe', 'claim'];
+const JE = ['sec', 'pts', 'won', 'lost', 'games'];
 
 // Lokale ID (16 Hex-Zeichen) oder uid von Firebase. Nichts anderes wird Schlüssel.
 const isLocal = v => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v);
@@ -64,10 +69,21 @@ let ID = isPub(credentials().uid) ? credentials().uid : await derive();
 export const myId = () => ID;
 
 const count = (v, max) => Number.isFinite(v) && v > 0 ? Math.min(max, Math.floor(v)) : 0;
+// Zähler je Spiel prüfen; mit zweitem Stand gilt je Zahl die größere
+function cleanBy(a, b) {
+  const out = {}, row = (x, id) => x && typeof x === 'object' && Object.hasOwn(x, id) && Array.isArray(x[id]) ? x[id] : [];
+  for (const id of SPIELE) {
+    const p = row(a, id), q = row(b, id), n = JE.map((f, i) => Math.max(count(p[i], LIMITS[f]), count(q[i], LIMITS[f])));
+    if (n.some(Boolean)) out[id] = n;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 function cleanEntry(e) {
   const out = { name: text(e.name, 16) || 'Gast', fig: cleanFig(e.fig) };
   for (const f of FIELDS) out[f] = count(e[f], LIMITS[f]);
   if (isLocal(e.was)) out.was = e.was;
+  const by = cleanBy(e.by);
+  if (by) out.by = by;
   return out;
 }
 // Nur echte IDs als Schlüssel: damit fallen auch __proto__, constructor usw. heraus
@@ -97,14 +113,18 @@ function save(ranks) {
   return out;
 }
 
-const most = (a, b) => Object.fromEntries(FIELDS.map(f => [f, Math.max(a[f], b[f])]));
+const most = (a, b) => ({ ...Object.fromEntries(FIELDS.map(f => [f, Math.max(a[f], b[f])])), by: cleanBy(a.by, b.by) });
 const covers = (a, b) => FIELDS.every(f => a[f] >= b[f]);
 
 // Wer die ID gewechselt hat, steht nur noch unter der neuen da
 function sweep(ranks) {
   for (const [pub, e] of Object.entries(ranks)) {
     const old = e.was;
-    if (old && old !== pub && old !== ID && Object.hasOwn(ranks, old) && covers(e, ranks[old])) delete ranks[old];
+    if (old && old !== pub && old !== ID && Object.hasOwn(ranks, old) && covers(e, ranks[old])) {
+      const by = cleanBy(e.by, ranks[old].by);
+      if (by) e.by = by;
+      delete ranks[old];
+    }
   }
   return ranks;
 }
@@ -151,9 +171,11 @@ export function clearRanks() {
   });
 }
 
-export function top(ranks, field, n = 10) {
-  if (!FIELDS.includes(field)) return [];
-  return Object.entries(ranks ?? {}).map(([pub, e]) => ({ pub, ...e }))
+// game: Liste für ein einzelnes Spiel, sonst über alle
+export function top(ranks, field, n = 10, game = null) {
+  if (!FIELDS.includes(field) || (game && !SPIELE.includes(game))) return [];
+  const numbers = e => game ? Object.fromEntries(JE.map((f, i) => [f, e.by?.[game]?.[i] ?? 0])) : {};
+  return Object.entries(ranks ?? {}).map(([pub, e]) => ({ pub, ...e, ...numbers(e) }))
     .filter(e => e[field] > 0)
     .sort((a, b) => b[field] - a[field] || a.name.localeCompare(b.name, 'de') || a.pub.localeCompare(b.pub))
     .slice(0, n);
@@ -188,6 +210,7 @@ export function addResult(r) {
   for (const [f, max] of Object.entries(PER_RESULT)) add[f] = count(r[f], max);
   if (add.won) add.lost = 0;
   for (const f in add) me[f] += add[f];
+  if (SPIELE.includes(r.game)) me.by = { ...me.by, [r.game]: JE.map((f, i) => (me.by?.[r.game]?.[i] ?? 0) + add[f]) };
   if ((add.games || add.sec >= 60) && read(DAY) !== today()) { me.days++; write(DAY, today()); }
   ranks[ID] = cleanEntry({ ...me, name: r.name ?? me.name, fig: r.fig ?? me.fig });
   save(ranks);
@@ -243,7 +266,10 @@ async function pull() {
   for (const pub in known) {
     if (pub === ID || isLocal(pub)) continue;
     if (!online[pub]) delete known[pub];
-    else if (known[pub].was) online[pub].was = known[pub].was;
+    else {
+      if (known[pub].was) online[pub].was = known[pub].was;
+      if (known[pub].by) online[pub].by = known[pub].by; // steht nicht online
+    }
   }
   delete online[ID];
   save(sweep({ ...known, ...online }));

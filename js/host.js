@@ -2,7 +2,7 @@
 // Jeder Spieler bekommt nur die Ansicht, die er sehen darf.
 import { openRoom } from './net.js';
 import { GAMES } from './games/index.js';
-import { text, ticker } from './util.js';
+import { pick, text, ticker } from './util.js';
 import { BOT_NAMES, playBots } from './bots.js';
 import { cleanFig, randomFig } from './figur.js';
 import { myId, isPub, myStats, loadRanks, mergeRanks, top, addResult } from './rangliste.js';
@@ -72,7 +72,7 @@ export class Host {
     const look = cleanFig(fig);
     const p = {
       id: 'p' + this.nextId++, token, conn, name, nick: name, fig: look, color: look.c, score: 0, wins: 0, online: true,
-      pub: null, crownOn: true, watch: false, late: false,
+      pub: null, crownOn: true, watch: false, late: false, want: null,
     };
     this.players.push(p);
     return p;
@@ -177,6 +177,10 @@ export class Host {
       p.watch = m.on;
       p.late = false;
       if (this.game) { this.clock(p, true); return this.changed(); }
+    } else if (m.me === 'want') {
+      // Wunsch für das nächste Spiel, eine Stimme je Spieler. Der Gastgeber sucht selbst aus.
+      if (this.game || p.id === 'p1' || !(m.id === null || GAMES.some(g => g.id === m.id))) return;
+      p.want = m.id;
     } else if (m.me === 'pause') {
       return this.pause(p, m.on);
     } else if (m.me === 'react') {
@@ -249,7 +253,7 @@ export class Host {
       this.clock(p, false);
       const race = finished && best > 0 && !g.def.coop, won = race && p.score === best;
       const result = {
-        k: 'result', id: g.uid, name: p.nick, fig: p.fig, sec: Math.round(g.part.get(p).ms / 1000),
+        k: 'result', id: g.uid, game: g.def.id, name: p.nick, fig: p.fig, sec: Math.round(g.part.get(p).ms / 1000),
         pts: finished ? p.score : 0, won: +won, lost: +(race && !won), games: +finished,
       };
       if (p.id === 'p1') { if (addResult(result)) this.share(); }
@@ -282,6 +286,7 @@ export class Host {
         return this.changed();
       }
     }
+    if (!this.game) this.players.forEach(p => { if (p.bot) p.want ??= pick(GAMES).id; }); // Testspieler wünschen sich irgendwas
     this.update();
   }
 
@@ -291,7 +296,7 @@ export class Host {
     const team = this.players.filter(p => p.online && !p.watch);
     if (team.length < def.min) return;
     this.podium = null;
-    this.players.forEach(p => { p.score = 0; });
+    this.players.forEach(p => { p.score = 0; p.want = null; }); // nach dem Spiel wird neu abgestimmt
     const alive = fn => () => { if (this.game === g) { fn(); this.update(); } };
     const g = this.game = { def, timers: [], stops: [], ends: 0, total: 0, run: null, uid: newId(), part: new Map(), halt: null, off: 0 };
     g.now = () => (g.halt ? g.halt.at : Date.now()) - g.off;
@@ -424,9 +429,11 @@ export class Host {
     const g = this.game;
     const mine = this.settings[this.picked], theirs = this.hidden(mine);
     const may = this.crowns();
+    // Sind echte Gäste da, zählen die Wünsche der Testspieler nicht
+    const guests = this.players.some(p => !p.bot && p.id !== 'p1' && p.online);
     const players = this.players.map(p => {
       const { id, name, fig, color, score, wins, online, bot, watch } = p;
-      return { id, name, fig, color, score, wins, online, bot, watch, crown: p.crownOn && may.has(p) };
+      return { id, name, fig, color, score, wins, online, bot, watch, crown: p.crownOn && may.has(p), want: p.online && !(p.bot && guests) ? p.want ?? null : null };
     });
     for (const p of this.players) {
       if (p.id !== 'p1' && !p.conn) continue;
@@ -442,9 +449,9 @@ export class Host {
     }
     sessionStorage.setItem(SAVE, JSON.stringify({
       code: this.code, nextId: this.nextId,
-      players: this.players.map(({ id, token, name, nick, fig, color, wins, bot, pub, crownOn, watch, late }) =>
+      players: this.players.map(({ id, token, name, nick, fig, color, wins, bot, pub, crownOn, watch, late, want }) =>
         // Nach einem Neuladen läuft kein Spiel mehr, also spielen Zuspätgekommene mit
-        ({ id, token, name, nick, fig, color, wins, bot, pub, crownOn, watch: watch && !late })),
+        ({ id, token, name, nick, fig, color, wins, bot, pub, crownOn, want, watch: watch && !late })),
     }));
   }
 

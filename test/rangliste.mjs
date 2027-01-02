@@ -68,6 +68,29 @@ check(me.sec <= 300 + 6 * 3600 && me.pts === 600 && me.won === 4 && me.lost === 
 check(!R.addResult({ ...res, id: '__proto__' }) && !R.addResult(null) && !R.addResult({ sec: 5 }), 'Ergebnis ohne gültige ID zählt');
 check(!R.rankEvent({ k: 'toast', text: 'x' }) && !R.rankEvent(null), 'Fremde Ereignisse werden geschluckt');
 
+// ---- Rangliste je Spiel ----
+{
+  const { GAMES: alle } = await import('../js/games/index.js');
+  check(JSON.stringify(alle.map(g => g.id).sort()) === JSON.stringify([...R.SPIELE].sort()), 'SPIELE in js/rangliste.js passt nicht zu js/games');
+  const vor = R.loadRanks()[ME], C = 'c'.repeat(16);
+  R.addResult({ ...res, id: id(20), game: 'quiz', pts: 70 });
+  R.addResult({ ...res, id: id(21), game: 'quiz', pts: 30, won: 0, lost: 1 });
+  R.addResult({ ...res, id: id(22), game: 'malen', pts: 5 });
+  for (const [i, game] of ['gibtsnicht', '__proto__', 'constructor', 7, ['quiz']].entries()) R.addResult({ ...res, id: id(23 + i), game });
+  let ich = R.loadRanks()[ME];
+  check(JSON.stringify(ich.by) === JSON.stringify({ malen: [100, 5, 1, 0, 1], quiz: [200, 100, 1, 1, 2] }), 'Zähler je Spiel: ' + JSON.stringify(ich.by));
+  check(ich.pts === vor.pts + 105 + 5 * 200 && ich.games === vor.games + 8, 'Gesamtliste zählt nicht mehr alles');
+  R.mergeRanks({ [C]: entry('Cleo', { pts: 900, sec: 9, by: { quiz: [5, 80, 1, 0, 1], spion: [4, 9, 0, 0, 1], quatsch: [1, 1, 1, 1, 1], malen: 'x', stadt: [-5, NaN, 'a', null] } }) });
+  R.mergeRanks({ [C]: entry('Cleo', { by: { quiz: [9, 20, 0, 3, 2] } }) });
+  check(JSON.stringify(R.loadRanks()[C].by) === JSON.stringify({ spion: [4, 9, 0, 0, 1], quiz: [9, 80, 1, 3, 2] }), 'Zusammenführen je Spiel: ' + JSON.stringify(R.loadRanks()[C].by));
+  const names = (f, g) => R.top(R.loadRanks(), f, 10, g).map(e => e.name + e[f]).join();
+  check(names('pts', 'quiz') === 'Ich100,Cleo80' && names('lost', 'quiz') === 'Cleo3,Ich1' && names('pts', 'spion') === 'Cleo9' && !names('pts', 'claim') && !names('pts', 'constructor'), 'Liste je Spiel: ' + names('pts', 'quiz'));
+  R.mergeRanks({ [ME]: entry('Ich', { by: { quiz: [9e5, 9e5, 1, 1, 1] } }) });
+  check(R.loadRanks()[ME].by.quiz[1] === 100, 'Fremde ändern die eigenen Zähler je Spiel');
+  // Aufräumen, die folgenden Prüfungen rechnen mit dem alten Stand
+  const roh = JSON.parse(localStorage.getItem('kellerkinder-rang')); roh[ME] = vor; delete roh[C]; localStorage.setItem('kellerkinder-rang', JSON.stringify(roh));
+}
+
 // ---- Zusammenführen und Manipulation ----
 me = JSON.stringify(R.loadRanks()[ME]);
 R.mergeRanks({ [ME]: entry('Fälscher', { pts: 9e9, lost: 50 }), [A]: entry('Anna', { pts: 10, sec: 50 }) }, ME);
@@ -371,6 +394,16 @@ const message = await O.putOwn(entry('x')).catch(e => e.message + e.stack);
 check(message.includes('403') && !message.includes(TOKEN) && !message.includes('id-token') && !message.includes('test-key'), 'Geheimes in der Fehlermeldung');
 deny = false;
 check(!JSON.stringify(R.myStats()).includes(TOKEN) && !calls.some(c => c.url.includes(TOKEN) || (c.url.includes('firestore') && c.body?.includes(TOKEN))), 'Refresh-Token geht raus');
+
+// Je Spiel: bleibt beim Lesen aus dem Netz erhalten und geht nicht an Firestore
+{
+  R.addResult({ id: id(220), game: 'claim', pts: 3, games: 1 });
+  R.mergeRanks({ [FRIEND]: { ...entry('F'), by: { claim: [1, 7, 1, 0, 1] } } });
+  const freund = R.loadRanks()[FRIEND]?.by?.claim?.[1];
+  await wait(6 * 60000); await R.syncOnline();
+  check(freund === 7 && R.loadRanks()[FRIEND].by?.claim[1] === 7 && R.loadRanks()[UID].by?.claim[1] === 3, 'Je Spiel geht beim Abgleich verloren');
+  check(!calls.some(c => c.url.includes('firestore') && /claim|"by"/.test(c.body ?? '')), 'Je Spiel geht an Firestore, die Regeln lehnen das ab');
+}
 
 // Alles löschen
 check(await R.clearRanks() && !server.has(UID) && server.has(FRIEND) && !Object.keys(R.loadRanks()).length, 'Löschen');

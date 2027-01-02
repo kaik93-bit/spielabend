@@ -84,6 +84,8 @@ Jeder baut sich seine Figur aus Farbe, Gesicht, Hut, Oberteil und Extra (zum Bei
 
 ## Chat
 
+Vor dem Spiel stimmen die Gäste ab, was sie spielen möchten: eine Stimme je Person, noch einmal tippen nimmt sie zurück. Der Gastgeber sieht die Zahlen auf den Spielkarten und darüber eine Liste mit Namen; ein Klick darauf öffnet das Spiel. Aussuchen und starten kann weiterhin nur er. Nach jedem Spielstart wird neu abgestimmt. Testspieler stimmen nur mit ab, solange keine echten Gäste da sind. Geprüft von `test/wunsch.mjs`.
+
 In jedem Spiel gibt es oben den Pause-Knopf (vor „Beenden“). Anhalten darf jeder, der mitspielt; weiter geht es, wenn derjenige oder der Gastgeber auf „Weiterspielen“ drückt. Solange stehen Uhr, Testspieler und Eingaben still, nur der Chat läuft weiter. Die Pause sitzt in `js/host.js` (`pause`) und `js/app.js` (`drawBreak`), geprüft von `test/pause.mjs`.
 
 Für alle ohne Mikro gibt es im Raum einen Chat (am Handy über den Knopf „Chat“). Er geht über den Gastgeber direkt an die Mitspieler, wird nirgends gespeichert und ist weg, sobald der Raum zu ist. Beim Malen macht er Pause, damit niemand das Wort verrät.
@@ -91,6 +93,8 @@ Für alle ohne Mikro gibt es im Raum einen Chat (am Handy über den Knopf „Cha
 ## Rangliste und Abzeichen
 
 Die Rangliste liegt online bei Google Firebase (kostenloser Tarif, Frankfurt), dazu eine Kopie in jedem Browser. Ohne Netz zu Firebase gleichen sich die Listen ab, wenn ihr zusammen spielt.
+
+Oben lässt sich ein einzelnes Spiel auswählen. Diese Listen je Spiel liegen nicht bei Firebase, sie gleichen sich zwischen den Browsern ab, sobald ihr zusammen in einem Raum seid. Gezählt wird seit Januar 2027; ältere Ergebnisse stehen nur unter „Alle Spiele“. Ein neues Spiel muss in `js/rangliste.js` bei `SPIELE` eingetragen werden.
 
 - Gezählt werden unter anderem Spielzeit, Punkte, Siege, Niederlagen und Spieltage.
 - Testspieler zählen nicht. Allein mit Testspielern wird nichts gewertet.

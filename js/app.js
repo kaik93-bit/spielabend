@@ -552,12 +552,44 @@ function options(def, s) {
   });
 }
 const lamp = () => html`<svg class="lamp" viewBox="0 0 100 74" aria-hidden="true"><rect x="41" y="0" width="18" height="24" rx="5" fill="#26393d"/><path d="M50 12v18" stroke="#3b5358" stroke-width="7" stroke-linecap="round"/><circle class="bulb" cx="50" cy="60" r="11"/><path d="M50 24c-20 0-33 14-36 34h72c-3-20-16-34-36-34Z" fill="#1c2c30"/><path d="M50 24c-20 0-33 14-36 34h9c3-17 11-29 27-34Z" fill="#fff" opacity=".13"/><path class="rim" d="M13 58h74" stroke-width="4" stroke-linecap="round"/></svg>`;
+// ---- Wünsche für das nächste Spiel ----
+const groupOf = g => g.group ?? 'klassiker';
+const stimmen = n => n === 1 ? '1 Stimme' : `${n} Stimmen`;
+const voters = (s, id) => s.players.filter(p => p.want === id).map(p => p.name);
+const box = (g, pressed) => html`<button class="box b-${g.id}" data-id="${g.id}" aria-pressed="${String(pressed)}">${art(g)}<b>${g.name}</b><span class="votes" hidden></span></button>`;
+// Zahl auf jeder Spielkarte und an den Türen, beim Gastgeber dazu die Liste mit Namen
+function showVotes(el, s) {
+  el.querySelectorAll('.box[data-id]').forEach(b => {
+    const who = voters(s, b.dataset.id), v = $('.votes', b);
+    v.hidden = !who.length;
+    v.textContent = who.length;
+    b.title = who.length ? `${stimmen(who.length)}: ${who.join(', ')}` : '';
+    b.setAttribute('aria-label', $('b', b).textContent + (who.length ? `, ${b.title}` : ''));
+  });
+  const bar = $('.wishes', el);
+  if (!bar) return;
+  const list = GAMES.map(g => [g, voters(s, g.id)]).filter(([, w]) => w.length).sort((a, b) => b[1].length - a[1].length);
+  const guests = s.players.some(p => p.id !== s.host);
+  bar.hidden = !guests;
+  const markup = html`<b>Gewünscht</b>${list.length ? list.map(([g, w]) => html`<button type="button" class="wish b-${g.id}" data-wish="${g.id}" title="${g.name} öffnen, gewünscht von ${w.join(', ')}"><i>${w.length}</i><span>${g.name}<small>${w.join(', ')}</small></span></button>`)
+    : html`<span class="muted">Noch hat niemand abgestimmt.</span>`}`;
+  if (bar.dataset.s !== markup.s) { bar.dataset.s = markup.s; put(bar, markup); }
+}
+const wishes = () => html`<div class="wishes" role="group" aria-label="Was sich die anderen wünschen" hidden></div>`;
 let knocked = 0;
 function lobby(el, s, isHost) {
   if (!isHost) return guestLobby(el, s);
   const go = d => { door = d; link.act({ room: 'door', id: d }); render(state); $('#stage h2')?.focus(); };
+  // Ein Wunsch in der Liste führt direkt zum Spiel
+  const follow = e => {
+    const g = GAMES.find(x => x.id === e.target.closest('[data-wish]')?.dataset.wish);
+    if (!g) return false;
+    link.act({ room: 'pick', id: g.id });
+    if (door !== groupOf(g)) go(groupOf(g));
+    return true;
+  };
   if (!door) {
-    put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>
+    put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>${wishes()}
       <div class="doors"><div class="cellar" aria-hidden="true"><i class="wall"></i><i class="floor"></i></div>${DOORS.map(([id, name]) => { const n = inGroup(id).length; return html`<button class="door ${id === 'selfmade' ? 'self' : ''} ${n ? '' : 'locked'}" data-door="${id}" aria-disabled="${String(!n)}"><i class="glow"></i><i class="pool"></i>${lamp()}${part('tuer-rahmen', 'frame')}${part(id === 'selfmade' ? 'tuer-gruen' : 'tuer-holz', 'leaf')}
         <span class="plate"><b>${name}</b><small>${n ? n === 1 ? '1 Spiel' : `${n} Spiele` : 'Kommt später'}</small></span>${!n && html`${part('kette', 'chains')}${part('schloss', 'chains padlock')}`}</button>`; })}</div></div>`);
     $('#myfig', el).onclick = editMe;
@@ -581,12 +613,13 @@ function lobby(el, s, isHost) {
         setTimeout(() => { if (b.isConnected) go(b.dataset.door); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
       };
     });
-    return null;
+    $('.wishes', el).onclick = follow;
+    return { update: s => showVotes(el, s) };
   }
   const games = inGroup(door), def = games.find(g => g.id === s.picked);
   const head = html`<div class="lobby-head"><button class="btn quiet" id="back">Zu den Türen</button><h2 tabindex="-1">${DOORS.find(d => d[0] === door)[1]}</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>`;
-  put(el, html`<div class="lobby">${head}
-      <div class="picks">${games.map(g => html`<button class="box b-${g.id}" data-id="${g.id}" aria-pressed="${String(g === def)}">${art(g)}<b>${g.name}</b></button>`)}</div>
+  put(el, html`<div class="lobby">${head}${wishes()}
+      <div class="picks">${games.map(g => box(g, g === def))}</div>
       ${def ? html`<section class="rules b-${def.id} ${def.settings.length < 2 ? 'single' : ''}"><div class="about">${about(def)}
         <div class="launch"><button class="play" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500Z"/></svg>Spiel starten</button><div><p id="need" role="status"></p><button class="btn quiet" id="bots"></button></div></div></div>
       <div class="opts">${options(def, s)}</div></section>` : html`<p>Such dir ein Spiel aus.</p>`}</div>`);
@@ -594,7 +627,7 @@ function lobby(el, s, isHost) {
   $('#myfig', el).onclick = editMe;
   el.onclick = e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || follow(e)) return;
     if (b.dataset.id) {
       if (b.dataset.id !== state.picked) sound.swish();
       link.act({ room: 'pick', id: b.dataset.id });
@@ -609,10 +642,11 @@ function lobby(el, s, isHost) {
     if (b.id === 'bots') link.act({ room: 'bots' });
     if (b.id === 'go') link.act({ room: 'start' });
   };
-  if (!def) return null;
+  if (!def) return { update: s => showVotes(el, s) };
   el.oninput = e => { if (e.target.dataset.key) link.act({ room: 'set', key: e.target.dataset.key, value: e.target.value }); };
   return {
     update(s) {
+      showVotes(el, s);
       el.querySelectorAll('[data-i]').forEach(b => {
         const f = def.settings.find(x => x.key === b.dataset.key), v = f.options[b.dataset.i][0], now = s.settings[f.key];
         b.setAttribute('aria-pressed', String(f.multi ? now.includes(v) : now === v));
@@ -627,14 +661,26 @@ function lobby(el, s, isHost) {
 
 function guestLobby(el, s) {
   const def = GAMES.find(g => g.id === s.picked) ?? GAMES[0];
-  put(el, html`<div class="lobby"><div class="lobby-head"><h2>Der Gastgeber sucht ein Spiel aus</h2><button class="btn quiet" id="myfig">Figur ändern</button><button class="btn quiet" id="watch"></button></div>
+  put(el, html`<div class="lobby"><div class="lobby-head"><h2>Was wollt ihr spielen?</h2><button class="btn quiet" id="myfig">Figur ändern</button><button class="btn quiet" id="watch"></button></div>
+    <p>Tippe auf dein Wunschspiel. Der Gastgeber sieht eure Stimmen und sucht dann aus.</p>
+    <div class="picks vote">${GAMES.map(g => box(g, false))}</div>
+    <h3>Gerade ausgesucht</h3>
     <div class="guest"><div class="box b-${def.id}">${art(def)}<b>${def.name}</b></div>
       <section class="rules b-${def.id}"><div class="about">${about(def)}</div><dl class="facts"></dl></section></div>
     <p id="need" role="status"></p></div>`);
   $('#myfig', el).onclick = editMe;
   $('#watch', el).onclick = () => link.act({ me: 'watch', on: !state.players.find(p => p.id === state.you)?.watch });
+  $('.vote', el).onclick = e => {
+    const id = e.target.closest('[data-id]')?.dataset.id;
+    if (!id) return;
+    sound.swish();
+    link.act({ me: 'want', id: state.players.find(p => p.id === state.you)?.want === id ? null : id }); // noch einmal tippen nimmt die Stimme zurück
+  };
   return {
     update(s) {
+      showVotes(el, s);
+      const mine = s.players.find(p => p.id === s.you)?.want;
+      el.querySelectorAll('.vote .box').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === mine)));
       put($('.facts', el), html`${def.settings.map(f => html`<dt>${f.label}</dt><dd>${chosen(f, s.settings[f.key])}</dd>`)}`);
       const watch = !!s.players.find(p => p.id === s.you)?.watch;
       $('#watch', el).textContent = watch ? 'Mitspielen' : 'Nur zuschauen';
@@ -665,21 +711,24 @@ const time = sec => { const m = Math.round(sec / 60); return m < 1 ? 'unter 1 Mi
 const LISTS = [['sec', 'Meiste Spielzeit', time], ['pts', 'Meiste Punkte', num], ['lost', 'Meiste Niederlagen', num]];
 function showRanks() {
   const d = document.createElement('dialog');
-  let field = 'sec';
+  let field = 'sec', game = null; // null: alle Spiele zusammen
   d.className = 'sheet ranks';
   d.setAttribute('aria-labelledby', 'rk-title');
   put(d, html`<div class="ranks-top"><h2 id="rk-title">Rangliste</h2><button class="btn quiet" id="rk-close">Schließen</button></div>
+    <div class="rank-games" role="group" aria-label="Für welches Spiel?"><button type="button" data-g="">Alle Spiele</button>${GAMES.map(g => html`<button type="button" class="b-${g.id}" data-g="${g.id}">${art(g)}${g.name}</button>`)}</div>
     <div class="tabs" role="group" aria-label="Wonach sortieren?">${LISTS.map(([f, l]) => html`<button data-f="${f}">${l}</button>`)}</div>
     <div class="ranks-in"><div id="rk-list"></div><section id="rk-badges"></section></div>
-    <p class="muted">Die Liste kommt aus dem Netz und gleicht sich zusätzlich ab, wenn ihr zusammen spielt.</p>`);
+    <p class="muted">„Alle Spiele“ kommt aus dem Netz. Die Listen je Spiel gleichen sich ab, wenn ihr zusammen in einem Raum seid.</p>`);
   const draw = () => {
-    const ranks = loadRanks(), mine = badges(ranks[myId()]), list = top(ranks, field, 10), fmt = LISTS.find(l => l[0] === field)[2];
+    const ranks = loadRanks(), mine = badges(ranks[myId()]), list = top(ranks, field, 10, game), fmt = LISTS.find(l => l[0] === field)[2];
     d.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === field)));
+    d.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === (game ?? ''))));
     put($('#rk-list', d), list.length ? html`<ol>${list.map((e, i) => html`<li class="${e.pub === myId() ? 'me' : ''}"><i>${i + 1}</i>${figure(e.fig)}<b>${e.name}</b><span>${fmt(e[field])}</span></li>`)}</ol>`
-      : html`<div class="none">${figure(store.fig ?? { c: 1, f: 1, h: 3 })}<h3>Noch steht hier niemand</h3><p>${field === 'lost' ? 'Sobald jemand verliert, landet er hier.' : 'Spielt eine Runde zusammen, dann füllt sich die Liste.'}</p></div>`);
+      : html`<div class="none">${figure(store.fig ?? { c: 1, f: 1, h: 3 })}<h3>Noch steht hier niemand</h3><p>${game ? `${GAMES.find(g => g.id === game).name}: Spielt eine Runde zusammen, dann füllt sich die Liste. Frühere Spiele stehen nur unter „Alle Spiele“.` : field === 'lost' ? 'Sobald jemand verliert, landet er hier.' : 'Spielt eine Runde zusammen, dann füllt sich die Liste.'}</p></div>`);
     put($('#rk-badges', d), html`<h3>Deine Abzeichen (${mine.filter(b => b.got).length} von ${mine.length})</h3><ul class="badges">${mine.map(b => html`<li class="${b.got ? 'got' : ''}">${medal(b.got)}<div><b>${b.name}${b.got ? html`<span class="sr"> (geschafft)</span>` : ''}</b>${b.desc}</div></li>`)}</ul>`);
   };
   $('.tabs', d).onclick = e => { const b = e.target.closest('[data-f]'); if (b) { field = b.dataset.f; draw(); } };
+  $('.rank-games', d).onclick = e => { const b = e.target.closest('[data-g]'); if (b) { game = b.dataset.g || null; draw(); } };
   $('#rk-close', d).onclick = () => d.close();
   d.onclick = e => { if (e.target === d) d.close(); };
   d.onclose = () => d.remove();
