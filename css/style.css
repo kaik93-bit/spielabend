@@ -273,7 +273,7 @@ dialog.ranks{padding:28px}
 .badges b{display:block;font-size:15px;color:var(--text)}.badges svg{width:32px}.badges li:not(.got) b{color:var(--dim)}
 .ranks .muted{font-size:15px;margin-top:20px}
 
-#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px) scale(.96);background:var(--text);color:#0a2024;font-weight:600;padding:13px 24px;border-radius:24px;box-shadow:0 18px 40px -10px #000;opacity:0;pointer-events:none;transition:.25s cubic-bezier(.3,1.4,.5,1);max-width:calc(100vw - 32px);width:max-content;overflow-wrap:anywhere;z-index:9}
+#toast{position:fixed;left:50%;bottom:calc(28px + var(--unten));transform:translate(-50%,20px) scale(.96);background:var(--text);color:#0a2024;font-weight:600;padding:13px 24px;border-radius:24px;box-shadow:0 18px 40px -10px #000;opacity:0;pointer-events:none;transition:.25s cubic-bezier(.3,1.4,.5,1);max-width:calc(100vw - 32px);width:max-content;overflow-wrap:anywhere;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .offline .room main{opacity:.5}
 
@@ -287,9 +287,9 @@ dialog.ranks{padding:28px}
   .pop{left:32px;top:12px;font-size:38px}
   .reacts{grid-row:4;position:sticky;bottom:0;z-index:3;grid-template-columns:repeat(8,1fr);gap:0;padding:4px 6px max(4px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -12px 30px -12px #000a}
   .room main{grid-row:3;margin:4px 12px 20px}
-  #toast{bottom:76px}
+  #toast{bottom:calc(76px + var(--unten))}
   #chatbtn{display:block}
-  .chat{display:none;position:fixed;inset:auto 0 0;z-index:6;height:min(62dvh,480px);max-height:none;border-radius:28px 28px 0 0;box-shadow:0 -20px 60px #000c;padding-bottom:env(safe-area-inset-bottom)}
+  .chat{display:none;position:fixed;inset:auto 0 0;z-index:6;height:min(62dvh,480px);max-height:none;border-radius:28px 28px 0 0;box-shadow:0 -20px 60px #000c;padding:0 env(safe-area-inset-right,0px) var(--unten) env(safe-area-inset-left,0px)}
   .chat.open{display:flex;animation:rise .25s cubic-bezier(.2,.9,.3,1)}
   .chat-top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 0 20px;font:800 20px var(--display)}
 }
@@ -331,3 +331,16 @@ dialog.ranks{padding:28px}
 /* Am Handy ist die Kopfzeile voll, dort steht der Knopf neben „Figur ändern“ */
 .lobby-head .install{display:none}
 @media(max-width:900px){.bar .install{display:none}.lobby-head .install:not([hidden]){display:flex}}
+
+/* Anleitung für iPhone und iPad */
+dialog.ios{width:min(400px,calc(100vw - 32px));padding:24px;text-align:center}dialog.ios:not([open]){display:none}
+.ios img{display:block;margin:0 auto 12px;border-radius:18px;box-shadow:0 10px 30px -8px #000}.ios h2{font-size:25px}
+.ios ol{list-style:none;margin:18px 0 14px;padding:0;display:grid;gap:10px;text-align:left}
+.ios li{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--raise)}.ios li p{margin:0;line-height:1.35}
+.ios li svg{flex:none;width:44px;height:44px;padding:9px;border-radius:13px;background:#0b1d21;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ios .tipp{margin:0 0 18px;color:var(--dim);font-size:14px;line-height:1.4}.ios .btn{width:100%}
+
+/* Schnelles Tippen zoomt nicht, Halten markiert nichts. Lesen und Kopieren im Chat und in Eingabefeldern geht weiter */
+html,body,button,label,input,select,a{touch-action:manipulation}
+button,.btn,label,.bar,.ingame main,#players,.reacts,.doors,.picks{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],#talk{-webkit-user-select:text!important;user-select:text!important}

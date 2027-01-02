@@ -175,9 +175,9 @@ Dann http://localhost:8123 öffnen. Mehrere Tabs zählen als mehrere Spieler.
 
 ## Als App auf dem Handy
 
-Auf Android (Chrome, Samsung Internet) erscheint auf der Startseite und in der Lobby „App installieren“. Danach startet die Seite ohne Adressleiste. Fehlt der Knopf: Browser-Menü, „App installieren“ oder „Zum Startbildschirm“. Am iPhone: Teilen, „Zum Home-Bildschirm“.
+Die Seite erkennt das Gerät. Auf Android (Chrome, Samsung Internet) erscheint auf der Startseite und in der Lobby „App installieren“. Danach startet die Seite ohne Adressleiste. Fehlt der Knopf: Browser-Menü, „App installieren“ oder „Zum Startbildschirm“. Auf iPhone und iPad öffnet der Knopf eine Anleitung: Teilen, „Zum Home-Bildschirm“, „Hinzufügen“. Am PC und in der fertigen App gibt es keinen Knopf.
 
-`manifest.json` beschreibt die App, `sw.js` macht sie installierbar und speichert nichts, Spieldateien kommen immer frisch aus dem Netz. Symbol: `assets/quelle/icon.svg`, daraus `icon-192.png` und `icon-512.png`. Code: `js/installieren.js`.
+`manifest.json` beschreibt die App, `sw.js` macht sie installierbar und speichert nichts, Spieldateien kommen immer frisch aus dem Netz. Symbol: `assets/quelle/icon.svg`, daraus `icon-192.png`, `icon-512.png` und für Apple `icon-180.png` (ohne Transparenz). Code: `js/installieren.js`.
 
 ## Eigene Datenbank
 
