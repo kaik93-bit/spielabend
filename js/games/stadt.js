@@ -1,8 +1,7 @@
-import { html, put, $, shuffle, pick, text, norm } from '../util.js';
+import { html, put, $, pick, text, norm } from '../util.js';
+import { LETTERS, ziehen } from '../stapel.js';
 import { sound } from '../sauger/ton.js';
 
-const LETTERS = [...'ABDEFGHIJKLMNOPRSTUVWZ'];
-const HARD = ['Q', 'X', 'Y'];
 const PACKS = {
   1: ['Stadt', 'Land', 'Fluss', 'Tier', 'Essen', 'Beruf'],
   2: ['Videospiel', 'Spielfigur', 'Item oder Waffe', 'Gegner oder Boss', 'Spielwelt', 'Gamertag'],
@@ -24,13 +23,12 @@ function categories(pack, own) {
 
 function create(ctx, s) {
   const cats = categories(s.pack ?? 1, s.cats);
-  const letters = shuffle(s.hard ? [...LETTERS, ...HARD] : LETTERS);
   const totals = new Map();
   let round = 0, phase, letter, answers, vetos, lobs, ready, stopper, at;
 
   function next() {
     if (++round > s.rounds) return ctx.finish();
-    letter = letters[(round - 1) % letters.length];
+    letter = ziehen(!!s.hard);
     phase = 'draw'; answers = new Map(); vetos = new Map(); lobs = new Map(); ready = new Set(); stopper = null; at = 0;
     ctx.phase(DRAW_MS, write);
   }

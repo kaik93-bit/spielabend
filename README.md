@@ -192,6 +192,7 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 - `node test/zeitraffer.mjs` spielt alle Spiele mit den Testspielern im Zeitraffer durch.
 - `node test/rangliste.mjs` prüft die Rangliste.
 - `node test/raeume.mjs` prüft die offenen Räume.
+- `node test/stapel.mjs` prüft die Buchstaben-Ziehung von Stadt Land Fluss.
 - `node test/malen.mjs` prüft Farben und Fülleimer vom Montagsmaler.
 - `node test/schaetz.mjs` prüft Fragen und Regeln vom Schätz-Duell, `node test/schaetz-raum.mjs` das Spiel im Raum mit Gästen und Testspielern.
 - `node test/schlecht.mjs` und `node test/schlecht-raum.mjs` prüfen „Schlechte Antwort gewinnt“.

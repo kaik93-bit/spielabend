@@ -450,7 +450,7 @@ for (let g = 0; g < 4000 && Date.now() - start < 20000; g++) {
   zahl.partien++;
   let bis = 0, s = 0, runde = -1, neu = k;
   const ruhe = Math.random() < 0.2; // manche Partien ohne Kommen und Gehen
-  for (; s < 6000 && !r.done; s++) {
+  for (; s < 20000 && !r.done; s++) { // selten dauert eine Partie über 5000 Schritte
     const x = Math.random();
     if (x < 0.5) r.fire();
     else if (x < 0.8) { // ein Mensch spielt
