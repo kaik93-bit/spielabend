@@ -11,7 +11,7 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 3. Wer den Link öffnet, ist dabei (bis zu 12 Leute).
 4. Der Gastgeber wählt das Spiel und startet.
 
-## Die acht Spiele
+## Die elf Spiele
 
 | Spiel | Ab | Worum es geht |
 | --- | --- | --- |
@@ -21,10 +21,13 @@ Partyspiele für die Discord-Runde, direkt im Browser. Ohne Anmeldung, ohne Inst
 | Blitzquiz | 2 | Vier Antworten, eine stimmt, schnell sein lohnt sich |
 | Schätz-Duell | 2 | Alle schätzen geheim eine Zahl, wer am nächsten liegt, punktet |
 | Schlechte Antwort gewinnt | 3 | Zwei antworten auf dieselbe absurde Frage, der Rest stimmt ab |
+| Keller-Galgen | 1 | Buchstaben raten, bevor die Stoffpuppe baumelt: zusammen, mit Wort-Meister oder im Duell |
+| Keller-Karten | 1 | Karten loswerden, Strafen stapeln, „KELLER!“ rufen, KI füllt den Tisch auf |
 | Keller-Farbchaos | 2 | 3D-Paintball: 90 Sekunden jeder gegen jeden, treffen und den Keller färben |
 | Keller-Claim | 1 | Lauf Schleifen, nimm Fläche ein und kapp die Spuren der anderen, auch gegen KI |
+| Keller-Verräter | 1 | Aufgaben erledigen, Verräter entlarven, auch gegen KI |
 
-Die ersten sechs sind die Klassiker, Keller-Farbchaos und Keller-Claim stehen hinter der Tür „Selfmade“.
+Die ersten acht sind die Klassiker, Keller-Farbchaos, Keller-Claim und Keller-Verräter stehen hinter der Tür „Selfmade“.
 
 ### Montagsmaler
 
@@ -55,6 +58,20 @@ In welchem Jahr kam Minecraft raus? = 2011 Jahr
 - **Ablauf:** Immer zwei bekommen heimlich dieselbe absurde Frage. Danach stehen beide Antworten ohne Namen nebeneinander und alle anderen stimmen ab. Bei ungerader Spielerzahl schreibt einer zwei Antworten.
 - **Punkte:** Prozent der Stimmen sind die Punkte, die Mehrheit bringt 50 dazu. Holt jemand alle Stimmen (mindestens zwei), gibt der Keller-Sweep noch 100. Kommt nur eine Antwort, gewinnt sie kampflos 100.
 - **Einstellungen:** Themen, 2, 3 oder 5 Runden, 45, 60 oder 90 Sekunden zum Schreiben (20 zum Abstimmen), eigene Fragen (eine je Zeile). Eingebaute Fragen stehen in `js/schlecht/prompts.js`.
+
+### Keller-Galgen
+- Buchstaben raten, bevor die Stoffpuppe baumelt. Mit der Tastatur oder per Antippen. Runden dauern 45, 60 oder 90 Sekunden.
+- **Koop-Runde:** Alle raten zusammen ein Wort, Fehler zählen gemeinsam. **Wort-Meister:** Reihum gibt einer ein eigenes Wort mit Hinweis ein, die anderen raten. **Sabotage-Duell:** Alle dasselbe Wort, jeder sein eigener Galgen, wer zuerst löst, punktet.
+- Keller-Joker im Duell (abschaltbar, zwei je Runde): Buchstabe aufdecken, Kategorie-Tipp, Tasten abdunkeln, Falle für den Führenden (seine nächste Niete kostet zwei Leben).
+- Umlaute: A öffnet auch Ä, oder eigene Tasten (Einstellung).
+- Eigene Wörter: `js/galgen/wordPool.js`. Technik: [docs/galgen.md](docs/galgen.md).
+
+### Keller-Karten
+- 108 Karten in vier Farben. Leg gleiche Farbe oder gleichen Wert, wer zuerst keine Karte mehr hat, gewinnt. Mit der letzten Karte „KELLER!“ rufen, sonst können dich die anderen erwischen (zwei Strafkarten).
+- **Hausregeln (je An/Aus):** Strafen stapeln (+2 auf +2, +4 auf +4), 7 tauscht und 0 dreht alle Hände, Dazwischenwerfen mit der exakt gleichen Karte.
+- Einstellungen: KI füllt den Tisch auf 4, 5 oder 6, Runden, Zeit pro Zug, drei Kartenrücken. Wer geht, dessen Hand spielt die KI weiter.
+- **Tasten:** Pfeile wählen, Enter legt, Z zieht, B behält, K ruft, S sortiert nach Farbe oder Wert.
+- Technik: [docs/karten.md](docs/karten.md).
 
 ### Keller-Verräter
 - Die Kellerkinder machen den Bunker mit kleinen Aufgaben startklar. Ein oder zwei Verräter stecken sie in Kartoffelsäcke, kriechen durch Kohlenluken, schalten den Strom ab, überdrehen die Heizung und schließen Türen.
@@ -156,6 +173,12 @@ python test/server.py
 
 Dann http://localhost:8123 öffnen. Mehrere Tabs zählen als mehrere Spieler.
 
+## Als App auf dem Handy
+
+Auf Android (Chrome, Samsung Internet) erscheint auf der Startseite und in der Lobby „App installieren“. Danach startet die Seite ohne Adressleiste. Fehlt der Knopf: Browser-Menü, „App installieren“ oder „Zum Startbildschirm“. Am iPhone: Teilen, „Zum Home-Bildschirm“.
+
+`manifest.json` beschreibt die App, `sw.js` macht sie installierbar und speichert nichts, Spieldateien kommen immer frisch aus dem Netz. Symbol: `assets/quelle/icon.svg`, daraus `icon-192.png` und `icon-512.png`. Code: `js/installieren.js`.
+
 ## Eigene Datenbank
 
 Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffentlich gedacht), die Schutzregeln in `firestore.rules`. Änderungen an den Regeln gelten erst, wenn sie in der Firebase-Konsole veröffentlicht sind. Leere Werte schalten die Online-Rangliste aus.
@@ -167,6 +190,8 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 - `node test/malen.mjs` prüft Farben und Fülleimer vom Montagsmaler.
 - `node test/schaetz.mjs` prüft Fragen und Regeln vom Schätz-Duell, `node test/schaetz-raum.mjs` das Spiel im Raum mit Gästen und Testspielern.
 - `node test/schlecht.mjs` und `node test/schlecht-raum.mjs` prüfen „Schlechte Antwort gewinnt“.
+- `node test/galgen.mjs` und `node test/galgen-raum.mjs` prüfen Wörter, Regeln, Joker und Raum vom Keller-Galgen.
+- `node test/karten.mjs` und `node test/karten-raum.mjs` prüfen Regeln, KI und Raum von Keller-Karten.
 - `node test/sauger.mjs` prüft Regeln und Spielstände vom Staubsauger-Simulator (gerade nicht in der Auswahl).
 - `node test/spion.mjs` und `node test/spion-raum.mjs` prüfen Tipps, Punkte und Geheimhaltung beim Spion.
 - `node test/pfand.mjs` und `node test/pfand-raum.mjs` prüfen Regeln, Speichern und Raum von Pfand-Chaos (gerade nicht in der Auswahl).

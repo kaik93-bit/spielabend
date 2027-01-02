@@ -1,4 +1,4 @@
-// Übergabe der Leitung mitten im Spiel: alle neun Spiele, echter Gastgeber, Gäste, Testspieler. Simulierte Uhr.
+// Übergabe der Leitung mitten im Spiel: alle Spiele, echter Gastgeber, Gäste, Testspieler. Simulierte Uhr.
 let now = Date.parse('2026-12-31T20:00:00'), seq = 0;
 const T0 = now, jobs = new Map();
 Date.now = () => Math.floor(now);
@@ -60,6 +60,8 @@ for (const def of GAMES.filter(g => !only || g.id === only)) for (let run = 0; r
   h.act('p1', { room: 'bots' });
   h.act('p1', { room: 'pick', id });
   if (def.settings.some(f => f.key === 'modus') && run % 2) h.act('p1', { room: 'set', key: 'modus', value: 'showdown' });
+  if (id === 'galgen') h.act('p1', { room: 'set', key: 'mode', value: ['koop', 'meister', 'duell'][run % 3] });
+  if (id === 'karten') for (const key of ['siebennull', 'stapeln']) h.act('p1', { room: 'set', key, value: run % 2 });
   h.act('p1', { room: 'start' }); await wait(50);
   const all = m => { h.act(h.boss, m); for (const c of guests.values()) if (c.open) c.act(m); };
   if (id === 'farbe') all({ a: 'ready' });
@@ -74,6 +76,8 @@ for (const def of GAMES.filter(g => !only || g.id === only)) for (let run = 0; r
         const say2 = { malen: v.phase === 'pick' ? { a: 'pick', i: 0 } : v.mine ? { a: 'seg', n: k, c: '#e3211c', w: 1, p: [10 + k % 50, 10, 40, 60 + k % 9] } : { a: 'guess', g: 'Test' + k },
           stadt: v.phase === 'write' ? { a: 'ans', r: v.round, i: k % 6, v: (v.letter ?? 'A') + 'abc' + k } : { a: 'ready', r: v.round, i: v.at },
           spion: { a: k % 3 ? 'say' : 'tipp', r: v.round }, quiz: { a: 'pick', n: v.n, i: k % 4 }, schaetz: { a: 'tipp', n: v.n, v: 100 + k }, schlecht: { a: 'antwort', r: v.round, d: 0, t: 'Quatsch ' + k },
+          karten: v.phase === 'ende' ? { a: 'weiter', r: v.round } : v.kann?.rufen && k % 2 ? { a: 'ruf', r: v.round } : v.people?.some(p => p.fangbar && !p.me) ? { a: 'fang', r: v.round, p: v.people.find(p => p.fangbar && !p.me).id } : v.spielbar?.length ? { a: 'leg', r: v.round, k: v.spielbar[0], f: 'blau', z: v.people.find(p => !p.me).id } : { a: k % 2 ? 'zieh' : 'pass', r: v.round, n: v.zug },
+          galgen: v.phase === 'wort' ? { a: 'wort', r: v.round, w: 'Kellertür', h: 'Knarzt' } : v.phase === 'reveal' ? { a: 'weiter', r: v.round } : k % 5 ? { a: 'rate', r: v.round, l: 'ENRSTAIUL'[k % 9] } : { a: 'joker', r: v.round, t: ['falle', 'buchstabe', 'tipp'][k % 3] },
           farbe: { a: 'shot', n: k, o: [v.players?.find(p => p.id === pid)?.p[0] ?? 0, 1.5, v.players?.find(p => p.id === pid)?.p[2] ?? 0], d: [0.6, 0, 0.8] }, verrat: v.phase === 'sitzung' ? { a: 'stimme', nr: h.game.run.save().men.find(m => m.lebt && m.rolle === 'verraeter')?.nr ?? 0 } : k % 4 ? { a: 'sag', t: 'Test ' + k } : { a: 'auf', s: k % 17 }, claim: k % 8 === 1 ? { a: 'los', skin: 0, name: 'Ich' } : { a: 'w', w: k % 6, n: k % 64 } }[id];
         if (pid === h.boss) h.act(pid, say2); else h.players.find(p => p.id === pid).conn.act(say2);
       }

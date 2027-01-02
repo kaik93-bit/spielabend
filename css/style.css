@@ -1,6 +1,7 @@
 /* Kellerkinder: gemeinsame Grundelemente, Startseite, Raum, Fenster. Spiele haben eigene Dateien in css/games. */
 *{box-sizing:border-box;min-width:0}
 html,body,#app{margin:0;height:100%}
+html,body{overscroll-behavior:none} /* kein Neuladen durch Herunterziehen, auch nicht mitten im Spiel */
 html{background:var(--bg);scrollbar-color:var(--raise-2) var(--bg)}
 body{color-scheme:dark;color:var(--text);font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.022em;line-height:1.14;margin:0;text-wrap:balance;overflow-wrap:break-word}
@@ -55,7 +56,7 @@ fieldset{border:0;margin:0;padding:0}
 .box b{font:800 clamp(17px,1.6vw,22px)/1.15 var(--display);letter-spacing:-.015em}
 .box img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 12px #0005);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 /* --c trägt weißen Text, --g ist dieselbe Farbe als Licht */
-.b-verrat{--c:#5b3a8c;--g:#b48cf0}.b-malen{--c:#c22c63;--g:#ff5f9d}.b-stadt{--c:#a65300;--g:#ff9d3f}.b-spion{--c:#087658;--g:#35e09a}.b-quiz{--c:#3156cf;--g:#7097ff}.b-sauger{--c:#1f7a8c;--g:#4fd0e6}.b-farbe{--c:#a83a12;--g:#ff8a3d}.b-schaetz{--c:#7438c8;--g:#b98cff}.b-pfand{--c:#1d7a43;--g:#35f08f}.b-claim{--c:#a3421a;--g:#ff7a47}.b-schlecht{--c:#96700a;--g:#ffcf3a}.b-meme{--c:#0f7c8a;--g:#3fd6e6}
+.b-karten{--c:#a8323a;--g:#ffb13d}.b-galgen{--c:#8a5a2b;--g:#8fe36b}.b-verrat{--c:#5b3a8c;--g:#b48cf0}.b-malen{--c:#c22c63;--g:#ff5f9d}.b-stadt{--c:#a65300;--g:#ff9d3f}.b-spion{--c:#087658;--g:#35e09a}.b-quiz{--c:#3156cf;--g:#7097ff}.b-sauger{--c:#1f7a8c;--g:#4fd0e6}.b-farbe{--c:#a83a12;--g:#ff8a3d}.b-schaetz{--c:#7438c8;--g:#b98cff}.b-pfand{--c:#1d7a43;--g:#35f08f}.b-claim{--c:#a3421a;--g:#ff7a47}.b-schlecht{--c:#96700a;--g:#ffcf3a}.b-meme{--c:#0f7c8a;--g:#3fd6e6}
 @media(hover:hover){.box:hover img{transform:scale(1.06) rotate(-2deg)}}
 
 .wait{min-height:100%;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--lamp) 24%,transparent),transparent 340px)}.wait .fig{width:130px}
@@ -197,6 +198,7 @@ fieldset{border:0;margin:0;padding:0}
 @media(min-width:761px){.picks:has(.box:nth-child(5)){grid-template-columns:repeat(5,minmax(0,200px))}.picks:has(.box:nth-child(5)) .box{padding-inline:6px}.picks:has(.box:nth-child(5)) .box b{font-size:clamp(15px,1.35vw,20px)}}
 /* Ab sechs Spielen: am PC alle in einer Reihe, dazwischen vier je Reihe */
 @media(min-width:1101px){.picks:has(.box:nth-child(6)){grid-template-columns:repeat(6,minmax(0,190px));gap:12px}.picks:has(.box:nth-child(6)) .box{padding:4px 4px 10px}.picks:has(.box:nth-child(6)) .box b{font-size:clamp(13px,1.05vw,17px)}}
+@media(min-width:761px){.picks:has(.box:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.picks:has(.box:nth-child(7)) .box{aspect-ratio:1.7}.picks:has(.box:nth-child(7)) .box b{font-size:clamp(14px,1.2vw,18px)}}
 @media(min-width:761px) and (max-width:1100px){.picks:has(.box:nth-child(6)){grid-template-columns:repeat(4,minmax(0,170px));gap:12px}}
 @media(min-width:601px) and (max-width:760px){.picks:has(.box:nth-child(5)){grid-template-columns:repeat(3,minmax(0,210px))}}
 @media(max-width:600px){.picks .box:nth-child(odd):last-child{grid-column:1/-1;aspect-ratio:3}}
@@ -316,3 +318,11 @@ dialog.ranks{padding:28px}
   .badges{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
+/* App installieren: nur sichtbar, wenn der Browser es anbietet, im Spiel nie */
+.install{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--text)}.install[hidden],.ingame .install{display:none}
+.install svg{flex:none;width:20px;fill:none;stroke:var(--mint);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.start>.install{position:absolute;top:16px;left:16px;z-index:2;min-height:46px;padding:0 16px 0 12px;border:1px solid var(--hair);border-radius:14px;background:var(--glass);font-weight:600;font-size:15px}
+@media(hover:hover){.start>.install:hover{background:var(--glass-2)}}
+/* Am Handy ist die Kopfzeile voll, dort steht der Knopf neben „Figur ändern“ */
+.lobby-head .install{display:none}
+@media(max-width:900px){.bar .install{display:none}.lobby-head .install:not([hidden]){display:flex}}

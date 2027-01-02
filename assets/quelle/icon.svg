@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App-Symbol. Alles Wichtige liegt im mittleren Kreis (80 %), Android schneidet den Rand je nach Handy rund oder eckig. -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".46" r=".62"><stop stop-color="#1a3a30"/><stop offset=".55" stop-color="#10191b"/><stop offset="1" stop-color="#0b0d10"/></radialGradient>
+    <radialGradient id="tor" cx=".5" cy=".9" r="1"><stop stop-color="#1f7a52"/><stop offset="1" stop-color="#0c2a20"/></radialGradient>
+    <linearGradient id="o" x1=".2" x2=".8" y2="1"><stop stop-color="#ffb15c"/><stop offset=".45" stop-color="#ff6b00"/><stop offset="1" stop-color="#c94400"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M138 396V232a118 118 0 0 1 236 0V396Z" fill="url(#tor)"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M138 396V232a118 118 0 0 1 236 0V396" stroke="#35e09a" stroke-opacity=".22" stroke-width="40"/>
+    <path d="M138 396V232a118 118 0 0 1 236 0V396" stroke="#5fe8ae" stroke-width="15"/>
+  </g>
+  <ellipse cx="256" cy="397" rx="120" ry="17" fill="#04080a" opacity=".65"/>
+  <path fill="url(#o)" d="M256 232c35 36 43 92 71 133 10 16 4 35-22 35H207c-26 0-32-19-22-35 28-41 36-97 71-133Z"/>
+  <circle cx="256" cy="213" r="62" fill="url(#o)"/>
+  <path d="M215 199q7-25 30-31" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#fff"><circle cx="234" cy="213" r="18"/><circle cx="279" cy="213" r="18"/></g>
+  <g fill="#14100e"><circle cx="239" cy="216" r="9"/><circle cx="284" cy="216" r="9"/></g>
+  <path d="M237 246q20 17 41-1" fill="none" stroke="#14100e" stroke-width="8" stroke-linecap="round"/>
+</svg>

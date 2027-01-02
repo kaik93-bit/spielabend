@@ -1,0 +1,86 @@
+/* Keller-Karten: Ebene für Flieger und Ausrufe, Farbrad, Richtungsring. Flieger und Ausrufe liegen nie im Weg. */
+
+.karten-fx-ebene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+.karten-fx-ebene *{pointer-events:none}
+.karten-fx-weg{opacity:0!important;transition:none!important}
+.karten-fx-anker{position:relative}
+.karten-fx-pause .karten-pfeile-dreh{animation-play-state:paused}
+
+/* Fliegende Karten */
+.karten-fx-flug{position:absolute;left:0;top:0;opacity:0;will-change:transform}
+.karten-fx-wende,.karten-fx-wende>div{position:relative;width:100%}
+.karten-fx-wende>div+div{position:absolute;inset:0}
+.karten-fx-faecher{position:relative;width:100%;aspect-ratio:5/7}
+.karten-fx-faecher>.karten-k{position:absolute;inset:0;transform-origin:50% 120%}
+.karten-fx-faecher>.karten-k:first-child{transform:rotate(-20deg)}
+.karten-fx-faecher>.karten-k:last-child{transform:rotate(20deg)}
+.karten-fx-welle{position:absolute;border:3px solid;border-radius:50%;opacity:0}
+.karten-fx-konfetti{position:absolute}
+.karten-fx-schein{position:absolute;opacity:0;border-radius:var(--r-l);box-shadow:inset 0 0 48px 12px var(--red),inset 0 0 12px 2px var(--sofa)}
+
+/* Ausrufe */
+.karten-fx-rufe{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;width:max-content;max-width:calc(100vw - 16px);translate:-50% 0}
+.karten-fx-ruf{display:flex;flex-direction:column;align-items:center;padding:4px 18px 6px;border-radius:18px;background:var(--lamp);color:var(--ink);font-family:var(--display);box-shadow:0 10px 24px -8px #000d;text-align:center;line-height:1.15;max-width:100%}
+.karten-fx-ruf b{font-size:24px;font-weight:900;white-space:nowrap}
+.karten-fx-ruf small{font-size:13px;font-weight:700;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.karten-fx-ruf small:empty{display:none}
+.karten-fx-strafe,.karten-fx-erwischt{background:var(--red);color:#fff}
+.karten-fx-strafe b{font-size:30px}
+.karten-fx-keller{background:var(--sofa)}
+.karten-fx-keller b{font-size:32px}
+.karten-fx-aus{background:var(--violet);color:#fff}
+.karten-fx-dreh{background:var(--blue);color:#fff}
+.karten-fx-rein{background:var(--mint)}
+.karten-fx-info{background:var(--raise-2);color:var(--text)}
+.karten-fx-info b{font-size:16px}
+.karten-fx-marke{position:absolute;z-index:3;opacity:0;padding:2px 10px;border-radius:99px;font:900 18px/1.35 var(--display);white-space:nowrap;background:var(--red);color:#fff;box-shadow:0 6px 14px -6px #000d}
+.karten-fx-marke.karten-fx-setzt{background:var(--violet);font-size:14px}
+.karten-fx-marke.karten-fx-keller{background:var(--sofa);color:var(--ink);font-size:15px}
+@media(max-width:600px),(max-height:520px){
+  .karten-fx-ruf{padding:2px 12px 4px}
+  .karten-fx-ruf b{font-size:18px}
+  .karten-fx-strafe b,.karten-fx-keller b{font-size:22px}
+  .karten-fx-ruf small{font-size:12px}
+  .karten-fx-marke{font-size:15px}
+}
+
+/* ---- Farbrad ---- */
+.karten-rad{position:absolute;inset:0;z-index:30;display:grid;place-items:center;container-type:size;background:#06141699;border-radius:inherit;touch-action:manipulation;animation:karten-rad-licht .12s ease-out}
+.karten-rad-kreis{position:relative;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:6px;width:min(290px,100cqw - 12px,100cqh - 12px);aspect-ratio:1;animation:karten-rad-auf .14s cubic-bezier(.2,1.4,.5,1)}
+.karten-rad-teil{--kf:var(--karten-rot);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:60px;min-height:60px;padding:0;border:0;border-radius:14px;cursor:pointer;color:#0b1016;background:var(--kf);font:800 clamp(13px,4.500cqmin,17px)/1 var(--display);box-shadow:0 8px 22px -8px #000c,inset 0 0 0 2px #ffffff59;transition:transform .1s}
+.karten-rad-teil:nth-child(1){border-top-left-radius:100%}
+.karten-rad-teil:nth-child(2){--kf:var(--karten-gelb);border-top-right-radius:100%}
+.karten-rad-teil:nth-child(3){--kf:var(--karten-gruen);border-bottom-left-radius:100%}
+.karten-rad-teil:nth-child(4){--kf:var(--karten-blau);border-bottom-right-radius:100%}
+.karten-rad-teil:nth-child(-n+2){padding-top:6%}
+.karten-rad-teil:nth-child(n+3){padding-bottom:6%}
+.karten-rad-teil svg{width:38%;height:38%}
+.karten-rad-teil:hover{transform:scale(1.05)}
+.karten-rad-teil:active{transform:scale(.96)}
+.karten-rad-teil:focus-visible{outline:4px solid #fff;outline-offset:1px;z-index:1;transform:scale(1.05)}
+.karten-rad-teil kbd{font:700 11px/1.4 var(--display);min-width:1.7em;border-radius:5px;background:#0003;text-align:center}
+.karten-rad-kreis>b{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:6px 10px;border-radius:99px;background:var(--panel);color:var(--text);font:800 13px/1.2 var(--display);white-space:nowrap;pointer-events:none;z-index:2}
+@media(pointer:coarse){.karten-rad-teil kbd{display:none}}
+@keyframes karten-rad-licht{from{opacity:0}}
+@keyframes karten-rad-auf{from{transform:scale(.7) rotate(-14deg);opacity:0}}
+
+/* ---- Richtungsring ---- */
+.karten-pfeile{position:absolute;inset:0;pointer-events:none;color:var(--dim)}
+.karten-pfeile[data-f=rot]{color:var(--karten-rot)}
+.karten-pfeile[data-f=gelb]{color:var(--karten-gelb)}
+.karten-pfeile[data-f=gruen]{color:var(--karten-gruen)}
+.karten-pfeile[data-f=blau]{color:var(--karten-blau)}
+/* Quadrat in Breite des Kastens, --flach staucht es: so laufen die Pfeile auf einem Oval, nur mit transform */
+.karten-pfeile-oval{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%) scaleY(var(--flach,1))}
+.karten-pfeile-dreh,.karten-pfeile svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.karten-pfeile path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.karten-pfeile .karten-pfeile-schein{stroke-width:14;opacity:.16}
+.karten-pfeile .karten-pfeile-bahn{stroke-width:4;opacity:.75}
+.karten-pfeile .karten-pfeile-kopf{fill:currentColor;stroke-width:5;transition:stroke .25s,fill .25s}
+.karten-pfeile-dreh{animation:karten-pfeile-lauf 14s linear infinite}
+@keyframes karten-pfeile-lauf{to{transform:rotate(360deg)}}
+
+@media(prefers-reduced-motion:reduce){
+  .karten-pfeile-dreh,.karten-rad,.karten-rad-kreis{animation:none}
+  .karten-pfeile path,.karten-rad-teil{transition:none}
+}

@@ -49,7 +49,7 @@ export const LIMITS = { sec: 36e6, pts: 1e7, lost: 1e5, won: 1e5, games: 1e5, da
 const PER_RESULT = { sec: 6 * 3600, pts: PTS_PER_GAME, won: 1, lost: 1, games: 1 };
 const FIELDS = Object.keys(LIMITS);
 // Spiele mit eigener Rangliste. Nur diese Namen werden Schlüssel, test/rangliste.mjs vergleicht sie mit js/games.
-export const SPIELE = ['malen', 'stadt', 'spion', 'quiz', 'schaetz', 'schlecht', 'farbe', 'claim', 'verrat'];
+export const SPIELE = ['malen', 'stadt', 'spion', 'quiz', 'schaetz', 'schlecht', 'galgen', 'karten', 'farbe', 'claim', 'verrat'];
 const JE = ['sec', 'pts', 'won', 'lost', 'games'];
 
 // Lokale ID (16 Hex-Zeichen) oder uid von Firebase. Nichts anderes wird Schlüssel.

@@ -319,3 +319,58 @@ def note(p, s, c, kipp):
 note((-1.07, -.5, 1.22), .82, '#ffcf3a', -.22); note((-.93, -.3, 1.8), .56, '#35d0c0', .25)
 bpy.ops.mesh.primitive_torus_add(major_radius=.23, minor_radius=.032, major_segments=72, minor_segments=18); o = add(bpy.context.object, mat('#ffd75a', .3, emit=1.1)); o.location = (-.31, -.36, 2.09); o.rotation_euler = (.28, .2, 0)
 studio(); shoot('spiel-verrat', 480, 480, CAM, (0, 0, .98), lens=80, vivid=True)
+
+# Keller-Galgen: Holzgalgen mit baumelnder Stoffpuppe, davor Buchstabenklötze mit einer Lücke
+clear()
+holz, seil = wood('#c98a4b', '#8a5428', (3, 3, 9)), mat('#e8cf9c', .85)
+stahl = mat('#3b4652', .3, metal=1) if 'metal' in mat.__code__.co_varnames else mat('#3b4652', .3, coat=.6)
+g = bpy.data.objects.new('g', None); sc.collection.objects.link(g); g.location = (0, .1, 0)
+box((-.1, .12, .07), (1.9, .8, .14), holz, .03).parent = g
+box((-.72, .12, 1.15), (.19, .19, 2.1), holz, .03).parent = g
+b = box((-.1, .12, 2.12), (1.55, .19, .19), holz, .03); b.parent = g
+b = box((-.45, .12, 1.84), (.68, .13, .13), holz, .02); b.rotation_euler = (0, -.785, 0); b.parent = g
+for x, z in ((-.72, 2.12), (-.72, 1.58), (-.2, 2.12), (-.72, .24)): ball((x, .0, z), .045, stahl, (1, .5, 1), g)
+# Puppe: Kopf und Körper aus Stoff, Knopfaugen, Nähte, Flicken; hängt am Hosenträger
+p = bpy.data.objects.new('p', None); sc.collection.objects.link(p); p.location = (.38, .1, 2.04); p.rotation_euler = (0, .13, 0)
+stoff, hemd, hose, faden, knopf = mat('#f0c48a', .9), mat('#ff6a2b', .85), mat('#2fbf71', .85), mat('#5a3418', .7), mat('#14121c', .1, coat=1)
+tube([(0, .06, .02), (0, .1, -.2), (0, .14, -.6), (0, .16, -.9)], .03, seil, p)
+ball((0, 0, -.56), .33, stoff, (1.06, .92, 1), p)
+ball((0, .02, -1.1), .29, hemd, (.95, .75, 1.1), p)
+ball((0, .02, -1.3), .26, hose, (1.02, .8, .72), p)
+for s in (-1, 1):
+    tube([(s * .2, 0, -.96), (s * .4, -.04, -.9), (s * .56, -.06, -.7)], .085, hemd, p); ball((s * .58, -.06, -.66), .11, stoff, parent=p)
+    tube([(s * .12, 0, -1.38), (s * .17, -.05, -1.56), (s * .2, -.1, -1.68)], .095, hose, p); ball((s * .21, -.15, -1.73), .12, mat('#7b3fa8', .5), (1, 1.35, .8), p)
+    tube([(s * .13, -.2, -.93), (s * .12, -.235, -1.08), (s * .12, -.22, -1.26)], .026, mat('#ffcf3a', .6), p)
+ball((-.125, -.285, -.53), .085, knopf, (1, .45, 1), p); ball((.13, -.285, -.53), .07, knopf, (1, .45, 1), p)
+for x, r in ((-.125, .02), (.13, .017)):
+    for a, c in ((-1, -1), (1, 1)): ball((x + a * r, -.325, -.53 + c * r), .012, mat('#fff6e3', .5), parent=p)
+tube([(-.13, -.28, -.7), (-.05, -.305, -.745), (.05, -.305, -.745), (.14, -.28, -.68)], .014, faden, p)
+for x, z in ((-.08, -.727), (0, -.745), (.085, -.722)): tube([(x, -.31, z - .03), (x, -.31, z + .03)], .009, faden, p)
+for k in range(7): a = -1.2 + k * .4; tube([(0, .02, -.28), (math.sin(a) * .1, -.02, -.2), (math.sin(a) * .22, -.05, -.21 - abs(a) * .06)], .026, mat('#c93422', .8), p)
+# Buchstabenklötze, einer fehlt noch
+def klotz(x, s, c, kipp):
+    e = bpy.data.objects.new('k', None); sc.collection.objects.link(e); e.location = (x, -.72, .21); e.rotation_euler = (0, 0, kipp)
+    box((0, 0, 0), (.42, .42, .42), mat(c, .35, coat=.5), .05).parent = e; word(s, .36, mat('#fff8ea', .3), (0, -.215, 0), depth=.015, bevel=.006, parent=e)
+klotz(-.72, 'K', '#12805a', .1); klotz(-.24, 'E', '#12805a', -.06); klotz(.24, '?', '#ff7a1a', .08); klotz(.72, 'L', '#12805a', -.1)
+studio(); shoot('spiel-galgen', 480, 480, CAM, (0, 0, 1.06), lens=84, vivid=True)
+
+# Keller-Karten: Figur hält grinsend einen Fächer aus vier Karten, eine fünfte liegt schon davor
+clear()
+pawn(0, .25, 1.45, '#ff7a1a', None, 'open', 0, (0, 0))
+def zeichen(art, e, y):
+    m = mat('#fff8ea', .3, coat=.4)
+    if art in '27': word(art, .5, m, (0, y, 0), depth=.012, bevel=.006, parent=e)
+    elif art == '+': word('+2', .42, m, (0, y, 0), depth=.012, bevel=.006, parent=e)
+    else:
+        for s in (-1, 1): tube([(s * -.15, y, s * .07), (s * .02, y, s * .15), (s * .15, y, s * .06), (s * .1, y, s * -.02)], .032, m, e)
+def spielkarte(p, rot, c, art):
+    e = bpy.data.objects.new('k', None); sc.collection.objects.link(e); e.location = p; e.rotation_euler = rot
+    box((0, .012, 0), (.66, .03, .96), mat('#14202a', .3, coat=.6), .05).parent = e
+    box((0, -.01, 0), (.57, .03, .87), mat(c, .22, coat=1), .04).parent = e
+    zeichen(art, e, -.035)
+    for s in (-1, 1): ball((s * .2, -.03, s * .34), .04, mat('#fff8ea', .3), (1, .3, 1), e)
+for i, (c, art) in enumerate((('#1f6fe0', '7'), ('#14a862', 'd'), ('#ffb300', '2'), ('#e0352b', '+'))):
+    a = (i - 1.5) * .37
+    spielkarte((math.sin(a) * 1.3, -.62 - i * .035, .1 + math.cos(a) * .62), (0, a, 0), c, art)
+for s in (-1, 1): ball((s * .3, -.82, .22), .12, mat('#ff7a1a', .35, coat=.6))
+studio(); shoot('spiel-karten', 480, 480, CAM, (0, 0, .84), lens=78, vivid=True)

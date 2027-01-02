@@ -1,0 +1,44 @@
+/* Keller-Galgen: Bühne und Game-Juice. Alles hier liegt nie im Weg (pointer-events:none). */
+
+.galgen-buehne{overflow:hidden;border-radius:var(--r)}
+.galgen-fx-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+
+/* Schilder auf der Bühne */
+.galgen-fx-schild{position:absolute;left:0;right:0;margin-inline:auto;width:fit-content;max-width:calc(100% - 12px);z-index:2;pointer-events:none;text-align:center;padding:3px 12px;border-radius:99px;font:800 16px/1.35 var(--display);box-shadow:0 8px 20px -8px #000d;font-variant-numeric:tabular-nums}
+.galgen-fx-leben{left:44%;top:46%;background:var(--sofa);color:var(--ink);font-size:19px}
+.galgen-fx-combo{left:8px;right:auto;margin:0;top:8px;background:var(--mint);color:var(--ink)}
+.galgen-fx-joker{top:8px;background:var(--lamp);color:var(--ink);font-size:14px}
+.galgen-fx-serie{bottom:9%;background:var(--green);color:#fff;font-size:24px;padding:5px 20px}
+.galgen-fx-warnung{bottom:6px;background:var(--red);color:#fff;font-size:13px}
+
+/* Farbiger Rand */
+.galgen-fx-rand{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;border-radius:inherit;box-shadow:inset 0 0 34px 6px var(--sofa)}
+.galgen-fx-rand.galgen-fx-rot{box-shadow:inset 0 0 44px 10px var(--red)}
+.galgen-fx-rand.galgen-fx-gold{box-shadow:inset 0 0 34px 6px var(--lamp)}
+.galgen-fx-rand.galgen-fx-dunkel{box-shadow:inset 0 0 70px 30px #000c}
+.galgen-fx-funke{position:absolute;left:50%;top:52%;width:9px;height:3px;border-radius:2px;pointer-events:none;z-index:1}
+
+/* Buchstabenfelder: nur filter, Form und Farbe gehören der Oberfläche */
+.galgen-wort .galgen-fx-verpasst{filter:drop-shadow(0 0 5px var(--sofa))}
+@media(prefers-reduced-motion:no-preference){
+  .galgen-wort .galgen-fx-glow{animation:galgen-fx-gruen 1.1s ease-out var(--galgen-fx-spaet,0ms)}
+  .galgen-wort .galgen-fx-verpasst{animation:galgen-fx-orange 1s ease-out var(--galgen-fx-spaet,0ms) backwards}
+}
+@media(prefers-reduced-motion:reduce){.galgen-wort .galgen-fx-glow{filter:drop-shadow(0 0 6px var(--mint))}}
+@keyframes galgen-fx-gruen{0%{filter:drop-shadow(0 0 0 var(--mint))}30%{filter:drop-shadow(0 0 7px var(--mint)) drop-shadow(0 0 14px var(--mint))}100%{filter:drop-shadow(0 0 0 transparent)}}
+@keyframes galgen-fx-orange{0%{filter:opacity(.15)}35%{filter:drop-shadow(0 0 12px var(--sofa)) brightness(1.5)}100%{filter:drop-shadow(0 0 5px var(--sofa))}}
+
+/* Ebene auf body: Konfetti und Punkte an der Spielerliste */
+.galgen-fx-ebene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+.galgen-fx-konfetti{position:absolute;pointer-events:none}
+.galgen-fx-plus{position:absolute;padding:3px 11px;border-radius:99px;background:var(--green);color:#fff;font:800 17px/1.35 var(--display);white-space:nowrap;box-shadow:0 8px 18px -8px #000c}
+
+/* Wackeln darf keinen Querbalken erzeugen */
+#stage:has(.galgen){overflow-x:hidden}
+@media(max-height:520px),(max-width:600px){
+  .galgen-fx-schild{font-size:13px;padding:2px 9px}
+  .galgen-fx-leben{font-size:15px}
+  .galgen-fx-serie{font-size:18px;padding:3px 14px}
+}
+/* Das feste Punkteschild kommt erst, wenn das schwebende davongezogen ist */
+@media(prefers-reduced-motion:no-preference){.room:has(.galgen) .mark.delta{animation-delay:2.3s}}

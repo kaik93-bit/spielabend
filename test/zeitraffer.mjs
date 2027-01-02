@@ -37,6 +37,8 @@ const SECRETS = {
   quiz: v => v.mine == null && !v.pts && (v.phase !== 'ask' || (v.right == null && !v.who)),
   schlecht: v => !v.tasks.length && !v.mine && !v.can && v.choice == null && (v.phase === 'aufloesung' || (!v.voters.length && !v.sweep &&
     v.sides.every((s, i) => s.id == null && s.name == null && !s.votes && !s.gain && (i < v.shown || s.text == null)))),
+  galgen: v => !v.can && !v.master && (v.phase === 'reveal' || (!v.word && !v.result && v.slots.every(s => s.c !== null || !s.neu))),
+  karten: v => !v.ich && !v.hand.length && !v.spielbar.length && !v.rein.length && v.gezogen == null && !v.kann.ziehen && !v.kann.passen && !v.kann.rufen && (v.phase === 'ende' || !v.ergebnis),
   meme: v => !v.mine && !v.can && v.choice == null && (['galerie', 'sieger'].includes(v.phase) || !v.cards.length) &&
     (v.phase === 'sieger' || v.cards.every(c => c.id == null && c.name == null && !c.votes && !c.gain && !c.me)),
   schaetz: v => v.mine == null && (v.phase === 'wahr' || (v.answer === null && v.fact === '' &&

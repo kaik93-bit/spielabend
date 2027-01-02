@@ -9,6 +9,7 @@ import { badges } from './abzeichen.js';
 import { logo, backdrop, tilt } from './start.js';
 import { sound } from './sauger/ton.js';
 import { shareButton, roomUrl } from './discord.js';
+import { installKnopf, appStarten } from './installieren.js';
 
 const app = $('#app');
 const REACTIONS = [['😂', 'Lachen'], ['🔥', 'Feuer'], ['👏', 'Applaus'], ['😱', 'Schock'], ['🤔', 'Grübeln'], ['💀', 'Totenkopf'], ['❤️', 'Herz'], ['🤡', 'Clown']];
@@ -25,6 +26,8 @@ function toast(msg) {
   clearTimeout(toast.t);
   toast.t = setTimeout(() => { t.className = ''; }, 3500);
 }
+
+appStarten(toast);
 
 // ---- Gespeichertes ----
 const local = {
@@ -92,7 +95,7 @@ function home(error) {
   document.title = 'Kellerkinder';
   const code = cleanCode(location.hash), name = store.name;
   put(app, html`${backdrop()}<div class="start">
-    <button type="button" class="mute" id="mute" aria-label="Ton"></button>
+    <button type="button" class="mute" id="mute" aria-label="Ton"></button>${installKnopf()}
     ${logo()}
     ${name && html`<button type="button" class="badge" id="me" title="Name und Figur ändern"><span>${figure(store.fig)}</span><b>Hallo ${name}</b><small>Ändern</small></button>`}
     <main class="menu">
@@ -292,6 +295,7 @@ function frame() {
     <header class="bar"><button type="button" class="mute" id="sidebtn" aria-controls="side" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500ZM10 4v16"/><path class="arrow" d="m16.500 9.500-2.500 2.500 2.500 2.500"/></svg><i hidden></i></button><strong>Kellerkinder</strong><div class="hud" id="hudbar"><div id="hud"></div></div><div class="row">
       <button class="btn quiet" id="copy" title="Einladungslink kopieren"><em>Raum </em><b>${state.code}</b> <span>Link kopieren</span></button>
       <button type="button" class="btn quiet" id="discord" title="Schickt deinen Namen, das Spiel und den Raumlink in euren Discord-Kanal"></button>
+      ${installKnopf('btn quiet')}
       <button class="btn quiet" id="chatbtn" aria-expanded="false" aria-controls="chat">Chat<i hidden></i></button>
       <button class="btn quiet" id="rank"><span>Rangliste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H3.500C3.500 9 5 10.500 7.500 11M17 5.500h3.500c0 3.500-1.500 5-4 5.500M12 14v4M8 20h8"/></svg></button>
       <button type="button" class="pausebtn" id="pause" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><button class="btn quiet" id="stopgame" hidden>Beenden</button><button class="btn quiet" id="leave">Verlassen</button><button type="button" class="mute" id="mute" aria-label="Ton"></button></div></header>
@@ -729,7 +733,7 @@ function lobby(el, s, isHost) {
     return true;
   };
   if (!door) {
-    put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>${wishes()}
+    put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}</div>${wishes()}
       <div class="doors"><div class="cellar" aria-hidden="true"><i class="wall"></i><i class="floor"></i></div>${DOORS.map(([id, name]) => { const n = inGroup(id).length; return html`<button class="door ${id === 'selfmade' ? 'self' : ''} ${n ? '' : 'locked'}" data-door="${id}" aria-disabled="${String(!n)}"><i class="glow"></i><i class="pool"></i>${lamp()}${part('tuer-rahmen', 'frame')}${part(id === 'selfmade' ? 'tuer-gruen' : 'tuer-holz', 'leaf')}
         <span class="plate"><b>${name}</b><small>${n ? n === 1 ? '1 Spiel' : `${n} Spiele` : 'Kommt später'}</small></span>${!n && html`${part('kette', 'chains')}${part('schloss', 'chains padlock')}`}</button>`; })}</div></div>`);
     $('#myfig', el).onclick = editMe;
@@ -757,7 +761,7 @@ function lobby(el, s, isHost) {
     return { update: s => showVotes(el, s) };
   }
   const games = inGroup(door), def = games.find(g => g.id === s.picked);
-  const head = html`<div class="lobby-head"><button class="btn quiet" id="back">Zu den Türen</button><h2 tabindex="-1">${DOORS.find(d => d[0] === door)[1]}</h2><button class="btn quiet" id="myfig">Figur ändern</button></div>`;
+  const head = html`<div class="lobby-head"><button class="btn quiet" id="back">Zu den Türen</button><h2 tabindex="-1">${DOORS.find(d => d[0] === door)[1]}</h2><button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}</div>`;
   put(el, html`<div class="lobby">${head}${wishes()}
       <div class="picks">${games.map(g => box(g, g === def))}</div>
       ${def ? html`<section class="rules b-${def.id} ${def.settings.length < 2 ? 'single' : ''}"><div class="about">${about(def)}
@@ -805,7 +809,7 @@ function lobby(el, s, isHost) {
 
 function guestLobby(el, s) {
   const def = GAMES.find(g => g.id === s.picked) ?? GAMES[0];
-  put(el, html`<div class="lobby"><div class="lobby-head"><h2>Was wollt ihr spielen?</h2><button class="btn quiet" id="myfig">Figur ändern</button><button class="btn quiet" id="watch"></button></div>
+  put(el, html`<div class="lobby"><div class="lobby-head"><h2>Was wollt ihr spielen?</h2><button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}<button class="btn quiet" id="watch"></button></div>
     <section class="getready b-${def.id}" hidden>${art(def)}<div><h3>${def.name} ist ausgesucht</h3><p role="status"></p></div><button type="button" class="play" id="ready"></button></section>
     <p>Tippe auf dein Wunschspiel. Der Gastgeber sieht eure Stimmen und sucht dann aus.</p>
     <div class="picks vote">${GAMES.map(g => box(g, false))}</div>

@@ -1,0 +1,150 @@
+/* Keller-Galgen: dunkel mit Orange und Grün. Alles passt in das Spielfeld, nichts scrollt. Maße richten sich nach dem Container. */
+#stage:has(>.galgen){overflow:hidden;background:radial-gradient(ellipse 70% 45% at 0 100%,#ff7a4721,transparent),radial-gradient(ellipse 70% 45% at 100% 100%,#5fe0ab1c,transparent)}
+.galgen{container:galgen/size;position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;line-height:1.25}
+.galgen ul{list-style:none;margin:0;padding:0}
+.galgen-kopfbild{flex:none;display:block;width:var(--k,28px);height:var(--k,28px);border-radius:50%;overflow:hidden;background:var(--raise-2)}
+.galgen-kopfbild .fig{display:block;width:108%;margin:-1% -4%}
+
+/* Kopf: Runde, Serie, Leben, Kategorie, Uhr */
+.galgen-kopf{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:32px}
+.galgen-runde{flex:none;font:800 18px/1 var(--display);white-space:nowrap}
+.galgen-serie{flex:none;color:var(--lamp);font-weight:700;font-size:15px;white-space:nowrap}.galgen-serie:empty{display:none}
+.galgen-leben{flex:none;display:flex;gap:4px}.galgen-leben i{width:11px;height:11px;border-radius:50%;background:var(--mint)}
+.galgen-leben i.weg{background:none;box-shadow:inset 0 0 0 2px var(--edge)}
+.galgen-kategorie{min-width:0;max-width:100%;padding:3px 12px;border-radius:99px;background:var(--green);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.galgen-uhr{flex:1 1 150px;display:flex;align-items:center;gap:10px}
+.galgen-uhr span,.galgen-warten span{flex:1;height:10px;border-radius:99px;background:var(--field);overflow:hidden}
+.galgen-uhr i,.galgen-warten i{display:block;height:100%;background:var(--mint);transform-origin:0 50%;transition:transform .12s linear}
+.galgen-uhr b{min-width:2ch;text-align:right;font:800 28px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.galgen-uhr.heiss i{background:var(--sofa)}.galgen-uhr.heiss b{color:var(--sofa);animation:galgen-puls .5s ease-in-out infinite alternate}
+@keyframes galgen-puls{to{transform:scale(1.15)}}
+.galgen[data-phase=reveal] .galgen-uhr{visibility:hidden}
+
+/* Gegner im Duell */
+.galgen-gegner{flex:none;display:flex;justify-content:center;gap:6px}
+.galgen-gegner li{flex:1 1 0;max-width:210px;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 4px;border-radius:99px;background:var(--raise)}
+.galgen-gegner li>span:not(.galgen-kopfbild){flex:1;display:grid;gap:3px}
+.galgen-gegner b{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.galgen-stand{height:6px;border-radius:9px;background:var(--field);overflow:hidden}.galgen-stand i{display:block;height:100%;background:var(--sofa);transform-origin:0 50%;transition:transform .25s}
+.galgen-gegner small{flex:none;font:700 13px/1 var(--display);color:var(--mint)}
+.galgen-gegner li.fertig .galgen-stand i{background:var(--mint)}
+.galgen-gegner li.raus{background:none;box-shadow:inset 0 0 0 2px var(--raise-2)}.galgen-gegner li.raus b{text-decoration:line-through;color:var(--dim)}.galgen-gegner li.raus small{color:var(--rose)}.galgen-gegner li.raus .galgen-kopfbild{filter:grayscale(1)}
+@container galgen (max-width:520px){.galgen-gegner{gap:4px}.galgen-gegner li{--k:22px;gap:4px;padding:2px 6px 2px 2px}.galgen-gegner:has(li:nth-child(5)) li>span:not(.galgen-kopfbild){min-width:0}.galgen-gegner:has(li:nth-child(5)) b{display:none}.galgen-gegner:has(li:nth-child(5)) li:is(.raus,.fertig) small{font-size:0}.galgen-gegner:has(li:nth-child(5)) li:is(.raus,.fertig) small::after{content:"✕";font-size:13px}.galgen-gegner:has(li:nth-child(5)) li.fertig small::after{content:"✓"}}
+
+/* Bühne und Wort */
+.galgen-mitte{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+.galgen-buehne{position:relative;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+.galgen-wort{--s:34px;--l:4px;flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px var(--l);min-width:0}
+.galgen-mitte.breit{flex-direction:row;align-items:stretch;gap:14px}.breit .galgen-buehne{flex:1 1 40%}.breit .galgen-wort{flex:1 1 60%}
+.galgen-teil{display:flex;gap:var(--l)}.galgen-teil.leer{margin-right:calc(var(--s)*.6 - var(--l))}
+.galgen-slot{position:relative;display:grid;place-items:center;width:var(--s);height:calc(var(--s)*1.3);border-radius:calc(var(--s)*.18);background:var(--field);box-shadow:inset 0 -3px 0 var(--edge);font:800 calc(var(--s)*.76)/1 var(--display)}
+.galgen-slot.offen{background:var(--raise);box-shadow:inset 0 -3px 0 var(--mint)}
+.galgen-slot.fix{background:none;box-shadow:none}.galgen-slot.fix:not(.strich){display:none}.galgen-slot.strich{width:calc(var(--s)*.6)}
+.galgen-slot.neu{color:var(--rose);box-shadow:inset 0 -3px 0 var(--rose)}
+/* Nur der Wort-Meister: noch nicht erraten */
+.galgen-slot.zu{background:none;color:var(--dim);box-shadow:none;border:2px dashed var(--edge)}
+.galgen-slot[data-um]::after{content:attr(data-um);position:absolute;right:-2px;top:-5px;min-width:13px;padding:1px 2px;border-radius:5px;background:var(--lamp);color:var(--ink);font:800 10px/1.2 system-ui,sans-serif;text-align:center}
+.galgen-denkt{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:99px;background:var(--raise);font-size:17px;--k:38px}
+.galgen-denkt i::after{content:"…";display:inline-block;width:1.2em;overflow:hidden;vertical-align:bottom;animation:galgen-punkte 1.2s steps(4) infinite;font-style:normal}
+@keyframes galgen-punkte{from{width:0}}
+
+.galgen-hinweis{flex:none;height:20px;color:var(--dim);font-size:14px;line-height:20px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.galgen-hinweis.echt{color:var(--text);font-size:15px;font-weight:600}
+.galgen-hinweis.notiz{color:var(--lamp);font-size:15px;font-weight:700}
+@container galgen (max-width:520px){
+  .galgen-hinweis,.galgen-hinweis.echt{font-size:13px}
+  .galgen[data-mode=meister] .galgen-hinweis{height:34px;line-height:17px;white-space:normal}
+}
+/* Wenig Höhe am Handy: der Kopf rückt in eine Zeile, damit die Bühne Platz behält */
+@container galgen (max-width:520px) and (max-height:520px){.galgen{gap:4px}.galgen-kopf{column-gap:8px}.galgen[data-mode=duell] .galgen-uhr{flex-basis:70px}}
+.galgen[data-phase=wort] .galgen-hinweis{display:none}
+
+/* Joker */
+.galgen-joker{flex:none;display:flex;justify-content:center;align-items:stretch;gap:5px}
+.galgen-ladungen{display:grid;align-content:center;justify-items:center;min-width:38px;color:var(--dim);line-height:1}
+.galgen-ladungen b{font:800 22px/1 var(--display);color:var(--lamp)}.galgen-ladungen small{font-size:11px}
+.galgen-joker button{position:relative;flex:1 1 0;max-width:150px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px;border:0;border-radius:14px;background:var(--raise);color:var(--text);font-weight:700;font-size:14px;box-shadow:inset 0 0 0 1.500px var(--sofa);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.galgen-joker button span{overflow:hidden;text-overflow:ellipsis}
+.galgen-joker svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--sofa);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.galgen-joker kbd{position:absolute;right:5px;top:3px;color:var(--dim);font:700 11px/1 system-ui,sans-serif}
+.galgen-joker button[aria-disabled=true]{cursor:default;box-shadow:inset 0 0 0 1.500px var(--raise-2);color:var(--dim)}.galgen-joker button[aria-disabled=true] svg{stroke:var(--dim)}
+.galgen-joker button[aria-disabled=true]:not(.benutzt){opacity:.6}.galgen-joker button.benutzt{background:none;opacity:.5}.galgen-joker button.benutzt span{text-decoration:line-through}
+@container galgen (max-width:520px){.galgen-joker button{flex-direction:column;gap:1px;font-size:12px}.galgen-joker svg{width:20px;height:20px}.galgen-joker kbd{display:none}}
+@media(pointer:coarse){.galgen-joker kbd{display:none}}
+
+/* Unten: Tastatur, Liste, Eingabe, Auflösung */
+.galgen-unten{flex:none;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.galgen-tasten{--h:clamp(44px,8.500cqh,56px);display:flex;flex-direction:column;gap:5px;width:100%;max-width:760px;margin:0 auto;touch-action:manipulation}
+.galgen-reihe{display:flex;justify-content:center;gap:clamp(2px,.9cqw,6px)}
+.galgen-reihe button{position:relative;flex:1 1 0;max-width:calc((100% - 54px)/10);height:var(--h);padding:0;border:0;border-radius:9px;background:var(--raise-2);color:var(--text);font:800 20px/1 var(--display);box-shadow:inset 0 -3px 0 #0005;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.galgen-tasten:has(.galgen-reihe button:nth-child(11)) .galgen-reihe button{max-width:calc((100% - 60px)/11)}
+@media(hover:hover){.galgen-reihe button:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--raise-2) 78%,#fff)}}
+.galgen-reihe button:active:not([aria-disabled=true]),.galgen-reihe button.drin{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--lamp)}
+.galgen-reihe button[aria-disabled=true]{cursor:default}
+.galgen-reihe button.hit{background:var(--green);color:#fff}
+.galgen-reihe button.miss{background:color-mix(in srgb,var(--red) 30%,var(--bg));color:var(--rose);box-shadow:none}
+.galgen-reihe button:is(.hit,.miss)::after{position:absolute;right:3px;top:2px;font:800 11px/1 system-ui,sans-serif}
+.galgen-reihe button.hit::after{content:"✓"}.galgen-reihe button.miss::after{content:"✕"}
+.galgen-reihe button.dim{background:none;color:var(--dim);opacity:.4;box-shadow:inset 0 0 0 1px var(--edge)}
+.galgen-tasten.falle{border-radius:10px;outline:2px solid var(--rose);outline-offset:2px}
+.galgen-tasten.aus{opacity:.25}
+.galgen-raus{position:absolute;inset:0;margin:auto;width:max-content;max-width:100%;height:max-content;display:grid;gap:2px;padding:12px 22px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--rose),var(--drop);text-align:center}
+.galgen-raus b{font:800 24px/1.1 var(--display);color:var(--rose)}
+.galgen-geraten{display:grid;justify-items:center;gap:8px;min-height:80px;align-content:center;text-align:center;color:var(--dim)}
+.galgen-geraten ul{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.galgen-geraten li{min-width:32px;padding:6px 4px;border-radius:9px;background:var(--green);color:#fff;font:800 18px/1 var(--display)}
+.galgen-geraten li::after{content:" ✓";font-size:11px}
+.galgen-geraten li.miss{background:color-mix(in srgb,var(--red) 30%,var(--bg));color:var(--rose)}.galgen-geraten li.miss::after{content:" ✕"}
+
+/* Wort-Meister */
+.galgen-wortfeld{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;max-width:520px;margin:0 auto}
+.galgen-wortfeld label{font-size:15px}.galgen-wortfeld label>span{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.galgen-wortfeld input{height:46px;margin-top:3px;font-size:18px;font-weight:700}
+.galgen-feld-wort input{text-transform:uppercase}
+.galgen-zahl{color:var(--dim);font-variant-numeric:tabular-nums}.galgen-zahl.voll{color:var(--rose)}
+.galgen-vorschau{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;height:58px;overflow:hidden;align-content:center}
+.galgen-vorschau span{display:flex;gap:2px}.galgen-vorschau span:empty{display:none}
+.galgen-vorschau i{display:grid;place-items:center;width:19px;height:26px;border-radius:4px;background:var(--field);box-shadow:inset 0 -2px 0 var(--mint);font:800 15px/1 var(--display);font-style:normal}
+.galgen-vorschau i.strich{background:none;box-shadow:none;width:10px}.galgen-vorschau i.falsch{color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose)}
+.galgen-fehler{min-height:20px;color:var(--dim);font-size:14px;line-height:20px;text-align:center}.galgen-fehler.rot{color:var(--rose);font-weight:700}.galgen-fehler.gut{color:var(--mint)}
+.galgen-wortfeld .btn{min-height:48px}
+/* Beim Schreiben gehört der Platz dem Formular */
+.galgen.galgen-meister[data-phase=wort] .galgen-wort{display:none}
+@container galgen (max-height:500px){.galgen.galgen-meister[data-phase=wort] .galgen-buehne{display:none}}
+@container galgen (max-height:340px){.galgen-wortfeld{gap:4px}.galgen-vorschau{display:none}.galgen-wortfeld input{height:44px}}
+
+/* Auflösung */
+.galgen-finale{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px;text-align:center}
+.galgen-finale .galgen-weiter{margin-top:6px}.galgen-finale h2{font-size:clamp(22px,6cqw,34px);color:var(--sofa)}.galgen-finale h2.gut{color:var(--mint)}
+.galgen-loesung{max-width:100%;font:800 clamp(17px,4.500cqw,24px)/1.15 var(--display);letter-spacing:.04em;text-wrap:balance}
+.galgen-punkte{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-height:64px;overflow:hidden}
+.galgen-punkte li{display:flex;align-items:center;gap:6px;max-width:200px;padding:2px 10px 2px 4px;border-radius:99px;background:var(--raise);font-size:14px;--k:24px;min-height:28px}
+.galgen-punkte li:not(:has(.galgen-kopfbild)){padding-left:10px}
+.galgen-punkte li span:not(.galgen-kopfbild){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.galgen-punkte b{color:var(--mint)}.galgen-punkte li.ich{box-shadow:inset 0 0 0 2px var(--lamp)}
+.galgen-rekord{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;color:var(--dim);font-size:13px}.galgen-rekord:empty{display:none}
+.galgen-rekord .neu{padding:0 10px;border-radius:99px;background:var(--lamp);color:var(--ink);font-weight:800}
+.galgen-weiter{min-width:min(320px,100%);min-height:52px!important}
+.galgen-warten{display:grid;gap:4px;width:min(320px,100%)}.galgen-warten p{font-weight:700;font-size:15px}.galgen-warten p:empty{display:none}
+.galgen-warten span{height:6px}
+@container galgen (max-height:520px){.galgen-finale{gap:4px}.galgen-rekord{font-size:12px}.galgen-punkte{max-height:30px}.galgen-weiter{min-height:46px!important;font-size:17px!important}.galgen-finale h2{font-size:22px}.galgen-loesung{font-size:17px}}
+
+/* Quer und flach: links die Bühne, rechts Wort und Tasten */
+@media(orientation:landscape) and (max-height:520px){
+  .galgen:not([data-phase=wort]){display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;column-gap:10px;row-gap:4px}
+  .galgen:not([data-phase=wort]) .galgen-mitte{display:contents}
+  .galgen:not([data-phase=wort]) .galgen-buehne{grid-column:1;grid-row:1/-1}
+  .galgen:not([data-phase=wort]) .galgen-kopf{grid-column:2;grid-row:1;flex-wrap:nowrap;gap:8px}
+  .galgen-uhr{flex-basis:90px}
+  .galgen:not([data-phase=wort]) .galgen-gegner{grid-column:2;grid-row:2}
+  .galgen:not([data-phase=wort]) .galgen-wort{grid-column:2;grid-row:3;min-height:0;overflow:hidden}
+  .galgen:not([data-phase=wort]) .galgen-hinweis{grid-column:2;grid-row:4;height:18px;line-height:18px}
+  .galgen:not([data-phase=wort]) .galgen-joker{grid-column:2;grid-row:5}
+  .galgen:not([data-phase=wort]) .galgen-unten{grid-column:2;grid-row:6}
+  .galgen-tasten{--h:clamp(30px,11cqh,44px);gap:3px}
+  .galgen-joker button{flex-direction:row;min-height:32px;gap:5px;font-size:12px}.galgen-joker svg{width:17px;height:17px}.galgen-joker kbd,.galgen-ladungen small{display:none}
+  .galgen-gegner li{--k:20px;padding-block:1px}
+  .galgen-geraten{min-height:44px;gap:4px}
+  .galgen-punkte{max-height:28px}.galgen-rekord{display:none}.galgen-weiter{min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){.galgen *,.galgen *::after{animation:none!important;transition:none!important}}
