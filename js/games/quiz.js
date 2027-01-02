@@ -1,9 +1,10 @@
+import { gefragt } from '../gefragt.js';
 import { html, put, $, shuffle } from '../util.js';
 import { sound } from '../sauger/ton.js';
 import { TOPICS, QUESTIONS } from './fragen.js';
 
 const TOPIC_MS = 2000, SOLVE_MS = 7000;
-const used = new Set(); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
+const used = gefragt('quiz'); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
 
 // Fragen ziehen: erst ungestellte, reihum aus jedem gewählten Thema. [thema, Frage, richtig, falsch ×3]
 function draw(topics, count) {

@@ -1,11 +1,12 @@
 // Schlechte Antwort gewinnt: Regeln beim Gastgeber. schreiben -> je Duell zeigen, wahl, aufloesung. Vertrag: docs/schlecht.md
+import { gefragt } from '../gefragt.js';
 import { shuffle, text } from '../util.js';
 import { PROMPTS, parseOwn } from './prompts.js';
 
 const WIN = 50, SWEEP = 100, KAMPFLOS = 100;
 const WAHL_MS = 20000, SOLVE_MS = 7000;
 const ZEIGEN = [1200, 1300, 1500]; // Frage, Antwort links, Antwort rechts
-const used = new Set(); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
+const used = gefragt('schlecht'); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
 
 const pairKey = (a, b) => [a, b].sort().join(' ');
 

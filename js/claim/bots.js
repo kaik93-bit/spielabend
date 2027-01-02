@@ -228,6 +228,12 @@ export function createBots(welt, { zufall = Math.random } = {}) {
     },
     raus(nr) { bots.delete(nr); heimweg.delete(nr); },
     stil: nr => bots.get(nr)?.stil,
+    sichern: () => ({ zeit, folge, alter: [...alter], bots: [...bots.values()].map(({ f, art, ...b }) => b) }),
+    laden(s) {
+      ({ zeit, folge } = s);
+      for (const [nr, a] of s.alter) alter.set(nr, a);
+      for (const b of s.bots) bots.set(b.nr, { ...b, f: welt.leute.get(b.nr), art: STILE[b.stil] });
+    },
     update(dt) {
       zeit += dt;
       for (const f of welt.leute.values()) alter.set(f.nr, f.lebt ? (alter.get(f.nr) ?? 0) + dt : 0);

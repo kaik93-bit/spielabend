@@ -170,37 +170,94 @@ function failed(msg) { link?.leave(); home(msg); }
 function open(saved, solo) {
   waiting(saved ? 'Dein Raum wird wieder geöffnet' : 'Dein Raum wird geöffnet');
   try {
+    let code = saved ? saved.code : newCode();
     const host = new Host({
-      name: store.name, fig: store.fig, saved, code: saved ? saved.code : newCode(),
-      onOpen: c => { history.replaceState(null, '', '#' + c); host.ready = true; if (solo) host.act('p1', { room: 'bots' }); },
+      name: store.name, fig: store.fig, saved, code,
+      onOpen: c => { code = c; history.replaceState(null, '', '#' + c); host.ready = true; if (solo) host.act(host.boss, { room: 'bots' }); },
       onState: s => { if (host.ready) render(s); },
       onEvent,
       onFail: msg => { forgetRoom(); failed(msg); },
+      onMoved: moved(() => code),
     });
-    link = { act: m => host.act('p1', m), leave: () => { host.ready = false; host.close(); } };
+    lead(host);
   } catch (e) { home(e.message); }
 }
 
-function join(code) {
-  waiting('Verbinde mit dem Raum');
+const lead = host => { link = { act: m => host.act(host.boss, m), leave: () => { host.ready = false; host.close(); } }; };
+// Leitung abgegeben: gehen oder als normaler Mitspieler wieder hinein
+const moved = code => ({ name, stay, lost }) => {
+  link = null;
+  if (stay) join(code(), name);
+  else { history.replaceState(null, '', location.pathname); home(); }
+  toast(lost ? `${name} leitet jetzt die Gruppe. Die laufende Runde ließ sich nicht mitnehmen.` : stay ? `${name} leitet jetzt die Gruppe.` : `${name} leitet jetzt die Gruppe. Das Spiel geht ohne dich weiter.`);
+};
+// Diese Seite soll die Gruppe übernehmen: Paket einsammeln, Raum aufbauen, Bescheid geben. Erst 'move' macht es gültig.
+function heir(net, code) {
+  let parts = [], host = null, timer = 0;
+  const drop = () => { clearTimeout(timer); host?.discard(); host = null; parts = []; };
+  return {
+    drop,
+    take(m) {
+      if (!Number.isInteger(m.i) || !Number.isInteger(m.n) || m.n > 400 || typeof m.s !== 'string') return;
+      if (!m.i) drop();
+      parts[m.i] = m.s;
+      if (m.i + 1 < m.n || parts.length !== m.n || parts.includes(undefined)) return;
+      try {
+        const pack = JSON.parse(parts.join(''));
+        host = new Host({
+          take: pack, code, name: store.name, fig: store.fig,
+          onOpen: c => history.replaceState(null, '', '#' + c),
+          onState: s => { if (host?.ready) render(s); },
+          onEvent, onFail: msg => { forgetRoom(); failed(msg); }, onMoved: moved(() => code),
+        });
+        host.door = inGroup(pack.door).length ? pack.door : null;
+        net.send({ t: 'took', game: !host.lost });
+        timer = setTimeout(drop, 20000);
+      } catch (e) { console.warn('Übernahme', e); drop(); }
+    },
+    // true: diese Seite leitet jetzt
+    move() {
+      if (!host) return false;
+      clearTimeout(timer);
+      net.close();
+      sessionStorage.removeItem('kellerkinder-in');
+      door = host.door;
+      lead(host);
+      host.ready = true;
+      host.takeover();
+      toast(host.lost ? 'Du leitest jetzt die Gruppe. Die laufende Runde ließ sich nicht mitnehmen.' : 'Du leitest jetzt die Gruppe!');
+      return true;
+    },
+  };
+}
+
+// next: Name des neuen Leiters, wenn der Raum gerade erst übernommen wird
+function join(code, next) {
+  waiting(next ? `${next} übernimmt die Leitung` : 'Verbinde mit dem Raum');
   try {
+    let follow = false;
     const net = joinRoom(code, {
       open: () => {
         history.replaceState(null, '', '#' + code);
         sessionStorage.setItem('kellerkinder-in', code);
-        key = null;
+        if (!follow) key = null; // bei einer Übergabe bleibt das Bild stehen
+        follow = false;
         const { name, fig, token } = store;
         net.send({ t: 'hello', token, name, fig, stats: myStats(name, fig) });
       },
       message: m => {
         if (m.t === 'state') render(m.state);
         if (m.t === 'ev') onEvent(m.ev);
+        if (m.t === 'take') erbe.take(m);
+        if (m.t === 'keep') erbe.drop();
+        if (m.t === 'move' && !erbe.move()) { follow = true; toast(`${m.name} übernimmt die Leitung. Gleich geht es weiter.`); }
         if (m.t === 'bye') { net.close(); history.replaceState(null, '', location.pathname); home(m.why); }
       },
-      lost: () => { document.body.classList.add('offline'); toast('Verbindung weg. Ich versuche es noch einmal.'); },
-      fail: failed,
-    });
-    link = { act: m => net.send({ t: 'act', m }), leave: () => net.close() };
+      lost: () => { document.body.classList.add('offline'); if (!follow) toast('Verbindung weg. Ich versuche es noch einmal.'); },
+      fail: msg => { erbe.drop(); failed(msg); },
+    }, !!next);
+    const erbe = heir(net, code);
+    link = { act: m => net.send({ t: 'act', m }), leave: () => { erbe.drop(); net.close(); } };
   } catch (e) { home(e.message); }
 }
 
@@ -250,12 +307,12 @@ function frame() {
   $('#copy').onclick = copy;
   shareButton($('#discord'), invite, toast);
   $('#rank').onclick = showRanks;
-  $('#leave').onclick = e => sure(e.currentTarget, leave);
+  $('#leave').onclick = e => state.you === state.host && heirs().length ? handOver(true) : sure(e.currentTarget, leave);
   $('#stopgame').onclick = e => sure(e.currentTarget, () => link.act({ room: 'stop' }));
   $('#pause').onclick = () => hold(!state.game?.paused || !!state.game.paused.soon); // beim Herunterzählen hält er noch einmal an
   $('#break').onclick = e => { if (e.target.closest('button')) hold(false); };
   $('#joinin').onclick = () => link.act({ me: 'watch', on: false });
-  $('#players').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) sure(b, () => link.act({ room: 'kick', id: b.dataset.kick }), '?'); };
+  $('#players').onclick = e => { if (e.target.closest('[data-give]')) return handOver(false); const b = e.target.closest('[data-kick]'); if (b) sure(b, () => link.act({ room: 'kick', id: b.dataset.kick }), '?'); };
   $('#chatbtn').onclick = () => openChat(!chatOpen());
   $('#sidebtn').onclick = e => {
     const on = !$('.room').classList.contains('folded');
@@ -282,6 +339,40 @@ function frame() {
     setTimeout(() => bar.classList.remove('rest'), 750);
   };
 }
+// ---- Leitung übergeben ----
+const heirs = () => state.players.filter(p => p.id !== state.host && !p.bot && p.online);
+function handOver(leaving) {
+  const d = document.createElement('dialog');
+  d.className = 'sheet give';
+  d.setAttribute('aria-labelledby', 'give-title');
+  let to = heirs()[0]?.id;
+  const running = !!state.game;
+  put(d, html`<h2 id="give-title">Wer soll die Gruppe leiten?</h2>
+    <p>${running ? 'Das Spiel macht eine kurze Pause und geht dann mit allen Punkten weiter.' : 'Raum, Punkte und Einstellungen bleiben, der Link auch.'}</p>
+    <div class="give-list" role="group" aria-label="Neue Leitung">${heirs().map(p => html`<button type="button" data-to="${p.id}">${figure(p.fig)}<b>${p.name}</b></button>`)}</div>
+    <div class="give-do"><button type="button" class="btn big" data-do="${leaving ? 'go' : 'stay'}">${leaving ? 'Übergeben und gehen' : 'Übergeben und bleiben'}</button>
+      <button type="button" class="btn quiet" data-do="${leaving ? 'stay' : 'go'}">${leaving ? 'Übergeben und bleiben' : 'Übergeben und gehen'}</button>
+      ${leaving && html`<button type="button" class="btn quiet" data-do="end">Raum für alle schließen</button>`}
+      <button type="button" class="btn quiet" data-do="no">Abbrechen</button></div>`);
+  const mark = () => d.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.to === to)));
+  d.onclick = e => {
+    const b = e.target.closest('button');
+    if (e.target === d) return d.close();
+    if (b?.dataset.to) { to = b.dataset.to; mark(); }
+    const what = b?.dataset.do;
+    if (!what) return;
+    if (what === 'end') return sure(b, () => { d.close(); leave(); });
+    d.close();
+    if (what === 'no') return;
+    if (!heirs().some(p => p.id === to)) return toast('Der Spieler ist gerade nicht verbunden.');
+    link.act({ room: 'give', id: to, stay: what === 'stay', token: store.token });
+  };
+  d.onclose = () => d.remove();
+  mark();
+  document.exitPointerLock?.();
+  document.body.append(d);
+  d.showModal();
+}
 // ---- Pause ----
 function hold(on) {
   link.act({ me: 'pause', on });
@@ -296,12 +387,13 @@ function drawBreak(s, me) {
   box.hidden = !p;
   for (const q of ['#stage', '#panel']) $(q).inert = !!p;
   soon = p?.soon ? performance.now() + p.soon : 0;
-  const now = p ? JSON.stringify([p.name, p.mine, !!p.soon]) : '';
+  const now = p ? JSON.stringify([p.name, p.mine, p.move, !!p.soon]) : '';
   if (now === broke && was === !!p) return;
   broke = now;
   if (!p) return put(box, '');
   if (!was) document.exitPointerLock?.(); // 3D-Spiele halten sonst die Maus fest
   put(box, p.soon ? html`<h2>Gleich geht es weiter</h2><b class="break-num">${Math.ceil(p.soon / 1000)}</b>`
+    : p.move ? html`<h2>Neue Leitung</h2><p>${p.name} übernimmt die Gruppe. Gleich geht es weiter.</p>`
     : html`<h2>Pause</h2><p>${p.name} hat das Spiel angehalten.</p>
       ${p.mine ? html`<button type="button" class="btn big">Weiterspielen</button>` : html`<p>Weiter geht es, wenn ${p.name === p.leader ? p.leader : `${p.name} oder ${p.leader}`} auf „Weiterspielen“ drückt.</p>`}`);
 }
@@ -433,9 +525,9 @@ function drawPlayers(s, isHost, playing) {
       rows.set(p.id, r = { el, s: '' });
     }
     const status = !p.online ? 'getrennt' : p.watch ? 'schaut zu' : playing ? `${p.score} ${game?.unit ?? (p.score === 1 ? 'Punkt' : 'Punkte')}` : p.id === s.host ? 'Gastgeber' : p.bot ? 'Testspieler' : 'dabei';
-    const mark = marks?.[p.id];
+    const mark = marks?.[p.id] ?? (!playing && s.chosen && p.ready && !p.watch ? ['bereit', ''] : null);
     const markup = html`${figure(p.fig, { crown: !!p.crown })}<div><b title="${p.name}">${p.name}</b><small>${status}${p.wins && !playing ? `, ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'}` : ''}</small></div>${mark && html`<span class="marks"><span class="mark ${mark[1]}">${mark[0]}</span>${mark[2] && html`<span class="mark streak">${mark[2]}</span>`}</span>`}
-      ${isHost && p.id !== s.host && html`<button class="kick" data-kick="${p.id}" aria-label="${p.name} entfernen">×</button>`}`;
+      ${isHost && p.id !== s.host && html`<button class="kick" data-kick="${p.id}" aria-label="${p.name} entfernen">×</button>`}${isHost && p.id === s.host && heirs().length > 0 && html`<button type="button" class="kick give-btn" data-give aria-label="Leitung übergeben" title="Leitung übergeben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></button>`}`;
     r.el.className = `player ${p.online ? '' : 'off'} ${p.watch ? 'watch' : ''} ${p.id === s.you ? 'you' : ''} ${mark?.[1].includes('turn') ? 'turn' : ''}`;
     if (markup.s !== r.s) { r.s = markup.s; put($('.pbody', r.el), markup); }
     if (box.children[i] !== r.el) box.insertBefore(r.el, box.children[i] ?? null);
@@ -485,6 +577,7 @@ function render(s) {
   }
   view?.update?.(s.game ? s.game.view : s);
   drawBreak(s, me);
+  drawCount(s);
 }
 let ticked = 0;
 setInterval(() => {
@@ -505,6 +598,53 @@ setInterval(() => {
   c.parentNode.classList.toggle('last', !!hurry && !still && left > 0 && left <= 5000);
   ticked = sec;
 }, 200);
+
+// ---- Bereit und Countdown ----
+const iAm = s => s.players.find(p => p.id === s.you);
+function roll(s) {
+  const team = s.players.filter(p => !p.watch), open = team.filter(p => !p.ready);
+  return { all: !open.length, text: !open.length ? 'Alle sind bereit.' : `${team.length - open.length} von ${team.length} bereit. Es ${open.length === 1 ? 'fehlt' : 'fehlen'} noch: ${open.map(p => p.name).join(', ')}` };
+}
+function readyButton(b, on) {
+  if (b.dataset.on === String(!!on)) return;
+  b.dataset.on = !!on;
+  b.setAttribute('aria-pressed', String(!!on));
+  put(b, on ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 5 5 9-11" fill="none"/></svg>Du bist bereit` : 'Bereit');
+}
+let launch = 0, launchSec = 0; // wann das Spiel startet, und die zuletzt gezeigte Zahl
+// Hat der Gastgeber den Start erzwungen, hält ein Rückzieher nichts mehr auf
+const hideBack = (box, s) => { const b = $('[data-back]', box); if (b) b.hidden = s.count.forced; };
+function drawCount(s) {
+  let box = $('#count');
+  launch = s.count ? performance.now() + s.count.left : 0;
+  if (!s.count) { box?.remove(); return; }
+  if (box) { hideBack(box, s); return; }
+  const def = GAMES.find(g => g.id === s.picked), host = s.you === s.host;
+  document.querySelectorAll('dialog').forEach(d => d.close());
+  box = document.createElement('div');
+  box.id = 'count';
+  box.className = `countdown b-${def.id}`;
+  put(box, html`<div>${art(def)}<h2>${def.name}</h2><p>Gleich geht es los</p><b class="count-num" role="timer"></b>${host ? html`<button type="button" class="btn quiet">Abbrechen</button>` : iAm(s)?.watch ? '' : html`<button type="button" class="btn quiet" data-back>Doch nicht bereit</button>`}</div>`);
+  const b = $('button', box);
+  if (b) b.onclick = () => link.act(host ? { room: 'halt' } : { me: 'ready', on: false });
+  launchSec = 0;
+  hideBack(box, s);
+  $('.room').append(box);
+  tickCount();
+}
+function tickCount() {
+  const num = launch && $('.count-num');
+  if (!num) return;
+  const sec = Math.max(1, Math.ceil((launch - performance.now()) / 1000));
+  if (sec === launchSec) return;
+  launchSec = sec;
+  num.textContent = sec;
+  num.classList.remove('beat');
+  void num.offsetWidth; // Zahl springt bei jeder Sekunde neu
+  num.classList.add('beat');
+  sound.tick(sec);
+}
+setInterval(tickCount, 100);
 
 // ---- Lobby ----
 const inGroup = id => GAMES.filter(g => (g.group ?? 'klassiker') === id);
@@ -621,7 +761,7 @@ function lobby(el, s, isHost) {
   put(el, html`<div class="lobby">${head}${wishes()}
       <div class="picks">${games.map(g => box(g, g === def))}</div>
       ${def ? html`<section class="rules b-${def.id} ${def.settings.length < 2 ? 'single' : ''}"><div class="about">${about(def)}
-        <div class="launch"><button class="play" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500Z"/></svg>Spiel starten</button><div><p id="need" role="status"></p><button class="btn quiet" id="bots"></button></div></div></div>
+        <div class="launch"><button class="play" id="go"></button><div><p id="need" role="status"></p><button class="btn quiet" id="force">Start erzwingen</button><button class="btn quiet" id="bots"></button></div></div></div>
       <div class="opts">${options(def, s)}</div></section>` : html`<p>Such dir ein Spiel aus.</p>`}</div>`);
   $('#back', el).onclick = () => go(null);
   $('#myfig', el).onclick = editMe;
@@ -640,7 +780,8 @@ function lobby(el, s, isHost) {
       else toast('Mindestens eins muss an bleiben.');
     }
     if (b.id === 'bots') link.act({ room: 'bots' });
-    if (b.id === 'go') link.act({ room: 'start' });
+    if (b.id === 'go') link.act({ me: 'ready', on: !iAm(state).ready });
+    if (b.id === 'force') link.act({ room: 'force' });
   };
   if (!def) return { update: s => showVotes(el, s) };
   el.oninput = e => { if (e.target.dataset.key) link.act({ room: 'set', key: e.target.dataset.key, value: e.target.value }); };
@@ -652,9 +793,12 @@ function lobby(el, s, isHost) {
         b.setAttribute('aria-pressed', String(f.multi ? now.includes(v) : now === v));
       });
       const lack = lacking(def, s);
+      const r = roll(s), lone = !s.players.some(p => p.id !== s.host && !p.bot);
+      readyButton($('#go', el), iAm(s).ready);
       $('#go', el).disabled = !!lack;
+      $('#force', el).hidden = !!lack || lone || r.all;
       $('#bots', el).textContent = s.players.some(p => p.bot) ? 'Testspieler entfernen' : 'Testspieler dazuholen';
-      $('#need', el).textContent = lack ? lack + ' Schick den Link in euren Discord-Chat!' : 'Alle da? Dann los!';
+      $('#need', el).textContent = lack ? lack + ' Schick den Link in euren Discord-Chat!' : lone ? 'Drück auf „Bereit“, dann geht es los.' : r.text;
     },
   };
 }
@@ -662,14 +806,16 @@ function lobby(el, s, isHost) {
 function guestLobby(el, s) {
   const def = GAMES.find(g => g.id === s.picked) ?? GAMES[0];
   put(el, html`<div class="lobby"><div class="lobby-head"><h2>Was wollt ihr spielen?</h2><button class="btn quiet" id="myfig">Figur ändern</button><button class="btn quiet" id="watch"></button></div>
+    <section class="getready b-${def.id}" hidden>${art(def)}<div><h3>${def.name} ist ausgesucht</h3><p role="status"></p></div><button type="button" class="play" id="ready"></button></section>
     <p>Tippe auf dein Wunschspiel. Der Gastgeber sieht eure Stimmen und sucht dann aus.</p>
     <div class="picks vote">${GAMES.map(g => box(g, false))}</div>
-    <h3>Gerade ausgesucht</h3>
+    <h3 id="now"></h3>
     <div class="guest"><div class="box b-${def.id}">${art(def)}<b>${def.name}</b></div>
       <section class="rules b-${def.id}"><div class="about">${about(def)}</div><dl class="facts"></dl></section></div>
     <p id="need" role="status"></p></div>`);
   $('#myfig', el).onclick = editMe;
   $('#watch', el).onclick = () => link.act({ me: 'watch', on: !state.players.find(p => p.id === state.you)?.watch });
+  $('#ready', el).onclick = () => link.act({ me: 'ready', on: !iAm(state).ready });
   $('.vote', el).onclick = e => {
     const id = e.target.closest('[data-id]')?.dataset.id;
     if (!id) return;
@@ -679,12 +825,16 @@ function guestLobby(el, s) {
   return {
     update(s) {
       showVotes(el, s);
-      const mine = s.players.find(p => p.id === s.you)?.want;
+      const mine = iAm(s)?.want;
+      $('.getready', el).hidden = !s.chosen || !!iAm(s)?.watch;
+      $('.getready p', el).textContent = roll(s).text;
+      readyButton($('#ready', el), iAm(s)?.ready);
+      $('#now', el).textContent = s.chosen ? 'So geht das Spiel' : 'Zuletzt vorgemerkt';
       el.querySelectorAll('.vote .box').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === mine)));
       put($('.facts', el), html`${def.settings.map(f => html`<dt>${f.label}</dt><dd>${chosen(f, s.settings[f.key])}</dd>`)}`);
       const watch = !!s.players.find(p => p.id === s.you)?.watch;
       $('#watch', el).textContent = watch ? 'Mitspielen' : 'Nur zuschauen';
-      $('#need', el).textContent = lacking(def, s) || (watch ? 'Du schaust beim nächsten Spiel zu.' : 'Alle da. Der Gastgeber kann starten.');
+      $('#need', el).textContent = lacking(def, s) || (watch ? 'Du schaust beim nächsten Spiel zu.' : (s.chosen ? '' : 'Der Gastgeber sucht noch ein Spiel aus.'));
     },
   };
 }
@@ -700,7 +850,7 @@ function podium(el, s, isHost) {
     ${isHost ? html`<div class="row"><button class="btn big" id="again">Nochmal</button><button class="btn quiet" id="lobby">Anderes Spiel</button></div>` : html`<p>Der Gastgeber entscheidet, wie es weitergeht.</p>`}
     ${won && html`<div class="confetti" aria-hidden="true">${Array.from({ length: 70 }, (_, i) => html`<i style="left:${rnd(0, 100).toFixed(1)}%;background:var(${colors[i % 5]});--x:${rnd(-90, 90).toFixed()}px;--t:${rnd(-900, 900).toFixed()}deg;animation-duration:${rnd(2.4, 5).toFixed(2)}s;animation-delay:${rnd(0, 1.6).toFixed(2)}s"></i>`)}</div>`}</div>`);
   if (isHost) {
-    $('#again', el).onclick = () => { link.act({ room: 'start' }); setTimeout(() => { if (state?.podium) toast('Dafür sind gerade zu wenige Spieler da.'); }, 100); };
+    $('#again', el).onclick = () => { link.act({ room: 'lobby', again: true }); };
     $('#lobby', el).onclick = () => link.act({ room: 'lobby' });
   }
 }

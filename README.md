@@ -56,6 +56,15 @@ In welchem Jahr kam Minecraft raus? = 2011 Jahr
 - **Punkte:** Prozent der Stimmen sind die Punkte, die Mehrheit bringt 50 dazu. Holt jemand alle Stimmen (mindestens zwei), gibt der Keller-Sweep noch 100. Kommt nur eine Antwort, gewinnt sie kampflos 100.
 - **Einstellungen:** Themen, 2, 3 oder 5 Runden, 45, 60 oder 90 Sekunden zum Schreiben (20 zum Abstimmen), eigene Fragen (eine je Zeile). Eingebaute Fragen stehen in `js/schlecht/prompts.js`.
 
+### Keller-Verräter
+- Die Kellerkinder machen den Bunker mit kleinen Aufgaben startklar. Ein oder zwei Verräter stecken sie in Kartoffelsäcke, kriechen durch Kohlenluken, schalten den Strom ab, überdrehen die Heizung und schließen Türen.
+- **Steuerung:** WASD oder Pfeiltasten, am Handy der Finger. E nutzen, R melden (oder den Sack anklicken), M Karte. Verräter: Q einsacken, F Luke, Tab Sabotage. Alles gibt es auch als Knopf.
+- Wer einen Sack findet oder die Glocke am Stammtisch läutet, ruft die Krisensitzung ein: reden, dann abstimmen. Wer rausfliegt, fährt mit dem Kohlenaufzug nach oben. Kellergeister dürfen weiter Aufgaben machen, ab der nächsten Krisensitzung spuken (Q Licht, F Tür) und jemandem zuschauen (R oder Figur anklicken, R und T wechseln, Loslaufen löst es).
+- Am Ende gibt es bis zu sechs Auszeichnungen, zum Beispiel „Größter Lügner“. Texte und Regeln: `js/verrat/preise.js`.
+- KI-Mitspieler füllen auf (mindestens vier Leute), damit kann man auch allein testen. Wer das Spiel verlässt, dessen Figur spielt die KI weiter.
+- Ein eigenes Video für den Rauswurf: in `js/verrat/rauswurf.js` bei `rauswurfVideo.url` eintragen, sonst läuft die gezeichnete Szene.
+- Zeiten und Reichweiten: `js/verrat/basis.js`, Karte: `js/verrat/karte.js`, Technik: [docs/verrat.md](docs/verrat.md). Tests: `node test/verrat.mjs`, `node test/verrat-bots.mjs`.
+
 ### Keller-Claim
 - Lenken mit Maus, WASD, Pfeiltasten oder dem Finger. Lauf aus deiner Fläche und komm zurück: Alles Umrundete gehört dir, auch fremde Fläche.
 - Wer eine offene Spur kreuzt, wirft ihren Besitzer raus. Deine eigene Spur ist genauso gefährlich.
@@ -85,6 +94,10 @@ Jeder baut sich seine Figur aus Farbe, Gesicht, Hut, Oberteil und Extra (zum Bei
 ## Chat
 
 Vor dem Spiel stimmen die Gäste ab, was sie spielen möchten: eine Stimme je Person, noch einmal tippen nimmt sie zurück. Der Gastgeber sieht die Zahlen auf den Spielkarten und darüber eine Liste mit Namen; ein Klick darauf öffnet das Spiel. Aussuchen und starten kann weiterhin nur er. Nach jedem Spielstart wird neu abgestimmt. Testspieler stimmen nur mit ab, solange keine echten Gäste da sind. Geprüft von `test/wunsch.mjs`.
+
+**Bereit und Countdown:** Hat der Gastgeber ein Spiel ausgesucht, drücken alle „Bereit“, dann zählt es zehn Sekunden herunter. Der Gastgeber kann den Start erzwingen oder abbrechen. Ein anderes Spiel setzt alle zurück, Zuschauer und Testspieler zählen nicht. Geprüft von `test/bereit.mjs`.
+
+**Leitung übergeben:** Der Gastgeber kann die Gruppe an einen Mitspieler abgeben, über die zwei Pfeile in seiner Zeile oder über „Verlassen“. Das Spiel hält kurz an und läuft beim Neuen mit demselben Stand und demselben Raumcode weiter. Dafür schreibt `js/host.js` jede Runde mit (Startwert, Aktionen, Zeitgeber), und der Neue spielt sie nach; Keller-Claim übergibt stattdessen seinen Stand (`save`). Regeln dürfen deshalb nur `ctx.now`, `Math.random` und `ctx` benutzen, keine eigene Uhr. Schließt der Gastgeber einfach den Tab, ohne zu übergeben, endet der Raum weiterhin. Geprüft von `test/uebergabe.mjs`.
 
 In jedem Spiel gibt es oben den Pause-Knopf (vor „Beenden“). Anhalten darf jeder, der mitspielt; weiter geht es, wenn derjenige oder der Gastgeber auf „Weiterspielen“ drückt. Solange stehen Uhr, Testspieler und Eingaben still, nur der Chat läuft weiter. Die Pause sitzt in `js/host.js` (`pause`) und `js/app.js` (`drawBreak`), geprüft von `test/pause.mjs`.
 
@@ -138,7 +151,7 @@ Farben und Maße stehen in `css/tokens.css`. Die 3D-Bilder kommen aus Blender, d
 ## Lokal starten
 
 ```
-python -m http.server 8123
+python test/server.py
 ```
 
 Dann http://localhost:8123 öffnen. Mehrere Tabs zählen als mehrere Spieler.

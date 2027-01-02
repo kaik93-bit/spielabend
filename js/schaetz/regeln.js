@@ -1,10 +1,11 @@
 // Schätz-Duell: Regeln beim Gastgeber. frage -> auf -> wahr, Punkte, Joker, Testspieler. Vertrag: docs/schaetz.md
+import { gefragt } from '../gefragt.js';
 import { shuffle } from '../util.js';
 import { TOPICS, QUESTIONS, parseOwn } from './fragen.js';
 
 const WIN = 100, EXACT = 50, FAIL = 50, WAHR_MS = 7000;
 const AUF_MS = 9000, STEP_MIN = 550, STEP_MAX = 1300;
-const used = new Set(); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
+const used = gefragt('schaetz'); // schon gestellte Fragen, gilt bis der Gastgeber die Seite neu lädt
 
 // Erst eigene Fragen, dann aus dem Pool: ungestellte zuerst, Themen gleichmäßig gemischt
 function draw(topics, count, own) {

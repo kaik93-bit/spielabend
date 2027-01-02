@@ -104,11 +104,11 @@ export function playBots(host) {
   const g = host.game;
   if (!g?.run || g.halt) return;
   const helpers = {
-    hostView: () => g.run.view('p1'),
+    hostView: () => g.run.view(host.boss),
     botTip: id => g.run.botTip?.(id), // was ein Bot schätzt, steht in keiner view
     word: () => host.players.map(p => g.run.view(p.id).word).find(Boolean) ?? '',
     // Das Lösungswort nur verraten, wenn der Gastgeber wirklich allein testet
-    tell: text => { if (!host.players.some(p => !p.bot && p.id !== 'p1')) host.onEvent({ k: 'toast', text }); },
+    tell: text => { if (!host.players.some(p => !p.bot && p.id !== host.boss)) host.onEvent({ k: 'toast', text }); },
   };
   for (const p of host.players.filter(q => q.bot)) {
     if (host.game !== g) return;
@@ -117,7 +117,7 @@ export function playBots(host) {
       const v = g.run.view(p.id);
       if (p.mem?.game !== g || p.mem.key !== v.key) p.mem = Object.assign(memory(v.key, g.now()), { game: g });
       for (const m of (PLAY[g.def.id] ?? g.def.bot)?.(v, p.mem, g.now() - p.mem.since, helpers, p.id) ?? []) {
-        if (host.game === g) g.run.act(p.id, m);
+        if (host.game === g) host.play(p.id, m);
       }
     } catch (e) {
       console.warn('Testspieler', p.name, e);

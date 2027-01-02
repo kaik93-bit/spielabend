@@ -1,0 +1,121 @@
+/* Keller-Verräter: Alarm, Krisensitzung, Auszählung, Rauswurf (Rolle 5). Maße nach .verrat als Container */
+/* ---- Alarm ---- */
+.verrat-alarm{position:absolute;inset:0;display:grid;align-items:center;background:radial-gradient(ellipse at 50% 50%,#0a2024aa,#050f11ee);animation:verrat-auf .2s both}
+.verrat-alarm-band{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3cqi,36px);padding:clamp(12px,4cqb,32px) clamp(12px,4cqi,48px);background:var(--lamp);color:var(--ink);border-block:clamp(6px,1.6cqb,12px) solid var(--sofa);box-shadow:0 0 90px #ffcf5a66;transform:rotate(-1.5deg) scaleX(1.03);animation:verrat-band .38s cubic-bezier(.2,1.3,.4,1) both}
+.verrat-alarm[data-grund=fund] .verrat-alarm-band{background:#e9cfa0;border-color:var(--red)}
+.verrat-alarm-band>div{min-width:0;max-width:640px}
+.verrat-alarm h2{font-size:clamp(25px,min(7cqi,13cqb),64px);line-height:1.05;letter-spacing:-.02em;color:inherit}
+.verrat-alarm p{margin-top:.3em;font-size:clamp(15px,min(3.4cqi,6cqb),24px);font-weight:600;overflow-wrap:anywhere}
+.verrat-alarm .verrat-alarm-los{font-weight:400}
+.verrat-alarm canvas{flex:none}
+.verrat-s-glocke{overflow:visible}
+.verrat-alarm .verrat-s-glocke{flex:none;width:auto;height:clamp(58px,min(17cqi,32cqb),150px)}
+.verrat-s-schwung{transform-origin:32px 9px;animation:verrat-schwung .42s ease-in-out infinite alternate}
+@keyframes verrat-auf{from{opacity:0}}
+@keyframes verrat-band{from{transform:rotate(-1.5deg) scaleX(1.03) scaleY(0)}}
+@keyframes verrat-schwung{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+
+/* ---- Stammtisch ---- */
+.verrat-sitz{position:absolute;inset:0;display:grid;grid-template:"k k" auto "t r" minmax(0,1fr) "w r" auto/minmax(0,1fr) clamp(250px,31cqi,420px);gap:clamp(6px,1.5cqb,14px) clamp(8px,1.4cqi,18px);padding:clamp(6px,2cqb,18px) clamp(8px,1.6cqi,22px);background:radial-gradient(ellipse 70% 80% at 36% 40%,#5a3a1f,#2b1c12 62%,#120d0a);animation:verrat-auf .25s both}
+.verrat-s-kopf{grid-area:k;display:flex;align-items:center;gap:10px;min-width:0}
+.verrat-s-kopf .verrat-s-glocke{flex:none;width:clamp(30px,7cqb,50px);height:auto}.verrat-s-kopf .verrat-s-schwung{animation:none}
+/* Wer gerufen hat: Bild im Kopf, Schild auf der Karte */
+.verrat-s-rufer{flex:none;display:grid;place-items:center;overflow:hidden;width:clamp(40px,9cqb,62px);aspect-ratio:1;border-radius:50%;background:var(--field);box-shadow:0 0 0 3px var(--f,var(--lamp))}
+.verrat-s-rufer canvas{width:92%!important;height:92%!important}
+.verrat-s-kopf p b,.verrat-alarm-wer b{font-weight:800}.verrat-s-kopf p b{color:var(--lamp)}
+.verrat-s-karte.rief:not(.an,.fliegt){box-shadow:inset 0 -4px 0 var(--f),0 0 0 2px var(--lamp)}
+.verrat-s-ruf{position:absolute;left:6px;top:6px;z-index:1;display:flex;align-items:center;gap:4px;padding:2px 9px 2px 5px;border-radius:99px;background:var(--lamp);color:var(--ink);font-size:12.500px;font-weight:700;line-height:1.3;white-space:nowrap}
+.verrat-s-ruf[hidden]{display:none}.verrat-s-ruf em{font-style:normal}.verrat-s-ruf .verrat-s-glocke{width:17px;height:17px}.verrat-s-ruf .verrat-s-schwung{animation:none}
+.verrat-s-kopf>div:first-of-type{flex:1;min-width:0}
+.verrat-s-kopf h2{white-space:nowrap;font-size:clamp(18px,min(4.4cqb,5.6cqi),32px);line-height:1.1;color:var(--lamp)}
+.verrat-s-kopf p{font-size:clamp(13px,2.8cqb,20px);line-height:1.25;color:var(--text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.verrat-s-uhr{flex:none;display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:10px;min-width:118px;padding:4px 12px 7px;border-radius:14px;background:var(--field)}
+.verrat-s-uhr span{font-size:13px;color:var(--dim)}.verrat-s-uhr b{justify-self:end;font-size:clamp(18px,4cqb,26px);line-height:1.15;font-variant-numeric:tabular-nums}
+.verrat-s-uhr i{grid-column:1/-1;height:5px;border-radius:9px;background:var(--raise-2);overflow:hidden}.verrat-s-uhr u{display:block;height:100%;border-radius:9px;background:var(--mint);transform-origin:0 50%}
+.knapp .verrat-s-uhr b{color:var(--rose)}.knapp .verrat-s-uhr u{background:var(--sofa)}
+
+.verrat-s-karten{grid-area:t;min-height:0;display:grid;grid-template-columns:repeat(var(--breit,4),minmax(0,1fr));grid-auto-rows:minmax(0,clamp(150px,20cqb,220px));align-content:center;gap:clamp(5px,1.4cqb,12px)}
+.verrat-s-karte{position:relative;min-width:0;min-height:0;display:grid;grid-template:"b t" minmax(0,1fr) "b s" auto/auto minmax(0,1fr);align-items:center;column-gap:clamp(5px,.9cqi,12px);padding:clamp(3px,.9cqb,8px) clamp(5px,.8cqi,12px);border:0;border-radius:var(--r);background:var(--raise);color:var(--text);text-align:left;box-shadow:inset 0 -4px 0 var(--f),0 6px 14px -8px #000c;transition:transform .15s,background .15s}
+.verrat-s-karte canvas{grid-area:b}
+.verrat-s-text{grid-area:t;min-width:0;line-height:1.15}
+.verrat-s-text b{hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(12.500px,min(1.3cqi,2.6cqb),18px)}
+.verrat-s-text small{display:block;margin-top:2px;font-size:clamp(12px,2cqb,14px);color:var(--dim)}.verrat-s-text small:empty{display:none}
+@media(hover:hover){.verrat-s-karte:hover:enabled{background:var(--raise-2)}}
+.verrat-s-karte:active:enabled{transform:scale(.97)}
+.verrat-s-karte:focus-visible,.verrat-s-wahl button:focus-visible{outline-offset:1px}
+.verrat-s-karte.an{background:var(--lamp);color:var(--ink);box-shadow:0 0 0 3px var(--sofa),0 8px 22px -6px #000}.verrat-s-karte.an small{color:inherit}
+.verrat-s-karte.raus{background:#15292d;box-shadow:none}.verrat-s-karte.raus canvas{filter:grayscale(1);opacity:.45}.verrat-s-karte.raus b{color:var(--dim);text-decoration:line-through}
+.verrat-s-haken{position:absolute;right:5px;top:5px;display:none;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mint);color:var(--ink)}.verrat-s-haken svg{width:13px}
+.verrat-s-karte.hat .verrat-s-haken{display:grid}.verrat-s-karte.hat .verrat-s-text{padding-right:14px}
+.verrat-s-karte.fliegt{background:var(--sofa);color:var(--ink);box-shadow:0 0 0 3px var(--lamp),0 0 40px #ff7a4788;animation:verrat-fliegt .4s}.verrat-s-karte.fliegt small{color:inherit}
+@keyframes verrat-fliegt{40%{transform:scale(1.07) rotate(-1.5deg)}}
+
+/* Kronkorken rücken zusammen, wenn es viele werden */
+.verrat-s-korken{grid-area:s;display:none;min-width:0;height:clamp(20px,4.6cqb,30px);--k:clamp(20px,4.6cqb,30px)}
+[data-phase=ergebnis] .verrat-s-karte .verrat-s-korken{display:flex}
+.verrat-korken{flex:0 1 calc(var(--k) + 2px);min-width:0;height:var(--k);animation:verrat-korken .34s cubic-bezier(.3,0,.6,1) both}
+.verrat-korken:last-child{flex-shrink:0}
+.verrat-korken i{display:grid;place-items:center;box-sizing:border-box;width:var(--k);height:var(--k);border:3px dotted var(--f);border-radius:50%;background:radial-gradient(circle,#fbf3df 52%,var(--f) 56%);color:var(--ink);font:700 clamp(10px,2.1cqb,14px)/1 var(--display);transform:rotate(var(--d));box-shadow:0 2px 4px #0008}
+@keyframes verrat-korken{from{transform:translateY(-34cqb) rotate(-240deg) scale(1.9);opacity:0}70%{transform:translateY(0) scale(.86)}}
+
+.verrat-s-wahl{grid-area:w;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:4px 8px;align-items:center}
+.verrat-s-wahl button{min-width:0;min-height:clamp(44px,7.4cqb,56px);padding:4px 12px;border:0;border-radius:var(--r);font-weight:700;font-size:clamp(14px,2.6cqb,18px);line-height:1.15;overflow-wrap:anywhere}
+.verrat-s-niemand{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel);color:var(--text)}
+.verrat-s-niemand[aria-pressed=true]{background:var(--lamp);color:var(--ink);box-shadow:0 0 0 3px var(--sofa)}
+[data-phase=ergebnis] .verrat-s-niemand{grid-column:1/-1}[data-phase=ergebnis] .verrat-s-niemand .verrat-s-korken:not(:empty){display:flex;flex:0 1 auto}
+.verrat-s-los{background:var(--sofa);color:var(--ink)}.verrat-s-los:disabled{background:var(--raise);color:var(--dim)}
+.verrat-s-niemand:nth-last-child(2),.verrat-s-wahl:has(.verrat-s-los[hidden]) .verrat-s-niemand{grid-column:1/-1}
+.verrat-s-wahl p{grid-column:1/-1;min-height:1.3em;text-align:center;font-size:clamp(13px,2.4cqb,17px);font-weight:600;overflow-wrap:anywhere}
+
+.verrat-s-reden{grid-area:r;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:var(--r);background:var(--panel)}
+.verrat-s-reden ol{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:2px;list-style:none;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent;user-select:text;-webkit-user-select:text}
+.verrat-s-reden li{align-self:flex-start;max-width:96%;padding:5px 10px 6px;border-radius:4px 14px 14px 14px;background:var(--raise);border-left:4px solid var(--f);font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.verrat-s-reden li:first-child{margin-top:auto}
+.verrat-s-reden li b{display:block;font-size:13px;color:var(--dim)}
+.verrat-s-reden li.ich{align-self:flex-end;border-radius:14px 4px 14px 14px;background:var(--raise-2)}.verrat-s-reden li.ich b{color:var(--text)}
+.verrat-s-reden li.geist{font-style:italic;background:#26344a}.verrat-s-reden li.leer{align-self:center;margin-block:auto;border:0;background:none;color:var(--dim);text-align:center}
+.verrat-s-saetze{flex:none;display:flex;flex-wrap:wrap;gap:6px}
+.verrat-s-saetze button{min-height:44px;max-width:100%;padding:4px 12px;border:0;border-radius:99px;background:var(--glass);font-size:14px;line-height:1.15}
+@media(hover:hover){.verrat-s-saetze button:hover{background:var(--glass-2)}}
+.verrat-s-reden form{flex:none;display:flex;gap:6px}
+.verrat-s-reden input{flex:1;min-width:0;width:0;height:44px;padding:0 12px;border:1.500px solid var(--edge);border-radius:12px;background:var(--field);font-size:16px;user-select:text;-webkit-user-select:text}
+.verrat-s-reden form button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--lamp);color:var(--ink);font-weight:700}
+.verrat-s-zuschauer{text-align:center;color:var(--dim)}
+
+@container (max-height:520px) or (max-width:620px){[data-phase=ergebnis] .verrat-s-text b{-webkit-line-clamp:1}.verrat-s-text b{font-size:12px;letter-spacing:-.02em}.verrat-s-text small{margin-top:0;line-height:1.1}[data-phase=ergebnis] .verrat-s-text small{display:none}.verrat-s-karte .verrat-s-korken[data-n]::after{content:attr(data-n);flex:none;margin-left:5px;align-self:center;font-weight:700;font-size:14px}.verrat-s-haken{right:3px;top:3px;width:17px;height:17px}}
+/* Niedrig (Handy quer): Sätze in einer Reihe zum Wischen */
+@container (max-height:520px){
+  .verrat-s-saetze{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.verrat-s-saetze button{flex:none;max-width:none}
+  .verrat-s-reden{gap:5px;padding:6px}.verrat-s-wahl{row-gap:1px}.verrat-s-wahl p{font-size:13px}
+  .verrat-s-kopf h2{display:inline}.verrat-s-uhr{padding-block:2px 5px}
+}
+/* Schmal (Handy hoch): alles untereinander */
+@container (max-width:620px) and (orientation:portrait){
+  .verrat-sitz{grid-template:"k" auto "t" auto "w" auto "r" minmax(0,1fr)/minmax(0,1fr)}
+  .verrat-s-karten{grid-template-columns:repeat(var(--schmal,3),minmax(0,1fr));grid-auto-rows:clamp(44px,8cqb,70px)}
+  .verrat-s-karte{border-radius:12px}
+  .verrat-s-saetze{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.verrat-s-saetze button{flex:none;max-width:none}
+  .verrat-sitz{gap:5px 8px}.verrat-s-wahl{row-gap:2px}.verrat-s-wahl p{min-height:0;font-size:13px;line-height:1.2}
+  .verrat-s-uhr{min-width:104px;padding-inline:9px}.verrat-s-reden{gap:5px;padding:5px}.verrat-s-reden li{padding:3px 9px 4px;font-size:14px;line-height:1.25}.verrat-s-reden li b{display:inline;margin-right:3px}
+}
+/* Tastatur offen: wer schreibt, sieht das Gespräch */
+@container (max-width:620px) and (max-height:470px){
+  .verrat-sitz{grid-template:"k" auto "t" minmax(0,1fr) "w" auto/minmax(0,1fr)}.verrat-s-reden{display:none}
+  .verrat-s-karten{grid-template-columns:repeat(var(--schmal,3),minmax(0,1fr));grid-auto-rows:minmax(0,74px)}
+  .verrat-sitz:has(input:focus){grid-template:"k" auto "r" minmax(0,1fr)/minmax(0,1fr)}
+  .verrat-sitz:has(input:focus) :is(.verrat-s-karten,.verrat-s-wahl,.verrat-s-saetze){display:none}.verrat-sitz:has(input:focus) .verrat-s-reden{display:flex}
+}
+
+/* Kleine Karten: nur das Zeichen */
+@container (max-height:520px) or (max-width:900px){.verrat-s-ruf{left:3px;top:auto;bottom:6px;padding:2px}.verrat-s-ruf em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* ---- Rauswurf ---- */
+.verrat-raus{position:absolute;inset:0;overflow:hidden;background:#0b0908;animation:verrat-auf .25s both}
+.verrat-raus :is(canvas,video){position:absolute;inset:0;width:100%;height:100%}.verrat-raus video{object-fit:cover;opacity:0;transition:opacity .2s}.verrat-raus video.da{opacity:1}
+.verrat-schild{position:absolute;left:50%;bottom:clamp(8px,4cqb,40px);width:max-content;max-width:min(94cqi,900px);padding:clamp(9px,2.4cqb,20px) clamp(18px,3cqi,40px) clamp(10px,2.6cqb,22px);background:linear-gradient(#0000 0 49%,#7a512322 49% 51%,#0000 51%) 0 0/100% 9px,linear-gradient(100deg,#d2a66b,#c29357 60%,#b98a50);color:var(--ink);text-align:center;clip-path:polygon(0 3%,22% 0,61% 2%,100% 0,99.300% 48%,100% 97%,70% 100%,31% 98%,.5% 100%,.8% 55%);transform:translateX(-50%) rotate(-1deg);filter:drop-shadow(0 8px 12px #000a);transition:opacity .25s,translate .45s cubic-bezier(.2,1.4,.4,1)}
+.verrat-schild.weg{opacity:0;translate:0 130%}
+.verrat-schild p{font:800 clamp(19px,min(4.6cqi,6.4cqb),42px)/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+.verrat-schild p+p{margin-top:.35em;font-weight:600;font-size:clamp(15px,min(3.2cqi,4.4cqb),25px)}
+.verrat-schild u{text-decoration:none;visibility:hidden}
+.verrat-nur-laut{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){.verrat-alarm,.verrat-alarm-band,.verrat-s-schwung,.verrat-sitz,.verrat-korken,.verrat-s-karte.fliegt,.verrat-raus{animation:none}.verrat-schild{transition:none}}

@@ -16,7 +16,8 @@ const read = data => {
 const needPeer = () => { if (!window.Peer) throw new Error('Die Verbindungsbibliothek konnte nicht geladen werden. Lade die Seite neu oder schalte den Werbeblocker aus.'); };
 
 // Raum öffnen. resume=true: denselben Code nach einem Neuladen wieder belegen.
-export function openRoom(code, resume, on) {
+// takeover: der alte Gastgeber gibt den Code gerade erst frei, also öfter und schneller versuchen.
+export function openRoom(code, resume, on, takeover = false) {
   needPeer();
   const conns = new Set();
   let peer, tries = 0, closed = false;
@@ -43,9 +44,9 @@ export function openRoom(code, resume, on) {
     peer.on('error', e => {
       if (closed || opened) return;
       peer.destroy();
-      if (e.type === 'unavailable-id' && tries++ < 12) {
+      if (e.type === 'unavailable-id' && tries++ < (takeover ? 40 : 12)) {
         if (!resume) code = newCode();
-        setTimeout(() => closed || start(), resume ? 2500 : 0);
+        setTimeout(() => closed || start(), takeover ? 600 : resume ? 2500 : 0);
       } else on.fail('Der Raum konnte nicht geöffnet werden. Prüfe deine Internetverbindung und versuch es noch einmal.');
     });
   }
@@ -58,7 +59,8 @@ export function openRoom(code, resume, on) {
 }
 
 // Einem Raum beitreten; bei Abbruch wird eine Zeit lang neu verbunden.
-export function joinRoom(code, on) {
+// patient: Der Raum wird gerade erst übernommen, also länger warten.
+export function joinRoom(code, on, patient = false) {
   needPeer();
   let peer, conn, closed = false, joined = false, attempt = 0, seen = 0, timer;
 
@@ -71,7 +73,7 @@ export function joinRoom(code, on) {
       if (done || closed || mine !== peer) return;
       done = true;
       attempt++;
-      if (attempt > (joined ? 15 : 2)) { stop(); on.fail(reason); return; }
+      if (attempt > (joined || patient ? 15 : 2)) { stop(); on.fail(reason); return; }
       if (joined) on.lost();
       timer = setTimeout(connect, 1500);
     };

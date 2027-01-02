@@ -21,7 +21,8 @@ const ganz = v => Math.round(v * FEIN);
 // Name aus dem Netz: keine Steuerzeichen und keine Zeichen, die die Schreibrichtung drehen
 const sauber = v => typeof v !== 'string' ? '' : [...v.slice(0, 200).toWellFormed().replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
 
-export function create(ctx, settings) {
+// alt: Stand aus save(), wenn ein anderer Gastgeber übernimmt
+export function create(ctx, settings, alt) {
   const welt = createWelt(), bots = createBots(welt);
   const men = new Map(), fig = new Map();      // id -> Mitspieler oder KI, Nummer im Gitter -> dasselbe
   const namen = mischen([...NAMEN]), fragt = new Map();
@@ -240,8 +241,16 @@ export function create(ctx, settings) {
     },
   };
 
-  besetzung();
-  runde();
+  function laden() {
+    welt.laden(alt.welt);
+    bots.laden(alt.bots);
+    for (const m of alt.men) { m.tot ??= -Infinity; m.gehoert = m.at = jetzt(); men.set(m.id, m); if (m.nr) fig.set(m.nr, m); }
+    namen.splice(0, Infinity, ...alt.namen);
+    ({ modus, phase, zeit, krone, kiNr, ergebnis, laeuft } = alt);
+    if (phase === 'ende') ctx.phase(alt.left, () => ctx.finish()); else ctx.phase(laeuft ? alt.left : 0, abpfiff);
+  }
+  if (alt) laden();
+  else { besetzung(); runde(); }
   ctx.every(R.takt, takt);
 
   return {
@@ -258,6 +267,10 @@ export function create(ctx, settings) {
       ACT[m.a](p, m);
     },
     changed: besetzung,
+    save: () => ({
+      modus, phase, zeit, krone, kiNr, ergebnis, laeuft, namen, left: ctx.left(), welt: welt.sichern(), bots: bots.sichern(),
+      men: [...men.values()].map(m => ({ ...m, tot: Number.isFinite(m.tot) ? m.tot : null })),
+    }),
     view(pid) {
       const da = ctx.online();
       return {

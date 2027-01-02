@@ -260,6 +260,7 @@ const ownWords = raw => {
 export const close = (a, b) => a.includes(b) || (b.length === 3 && a.length >= 3 && distance(a, b) === 1) || (b.length > 3 && (distance(a, b) <= (b.length >= 8 ? 2 : 1) || (a.length >= 4 && a.length >= b.length * 0.6 && b.includes(a))));
 
 function create(ctx, s) {
+  const jetzt = ctx.now ?? Date.now;
   const order = shuffle(ctx.online());
   const count = [3, 5].includes(s.pickn) ? s.pickn : 4;
   const own = ownWords(s.words);
@@ -293,7 +294,7 @@ function create(ctx, s) {
     phase = 'pick';
     book = { ops: [], redo: [] }; guessed = new Map(); liked = new Set(); earned = 0; log = []; shown = new Set();
     budget = { values: 0, length: 0, ops: 0, fills: 0, told: false };
-    bucket = { left: 150, at: Date.now() };
+    bucket = { left: 150, at: jetzt() };
     resync = false;
     ctx.phase(15000, () => draw(0));
   }
@@ -315,8 +316,8 @@ function create(ctx, s) {
 
   function guess(pid, raw) {
     const g = text(raw, 60);
-    if (!g || pid === drawer || guessed.has(pid) || Date.now() - (lastGuess.get(pid) ?? -1000) < 300) return;
-    lastGuess.set(pid, Date.now());
+    if (!g || pid === drawer || guessed.has(pid) || jetzt() - (lastGuess.get(pid) ?? -1000) < 300) return;
+    lastGuess.set(pid, jetzt());
     const a = norm(g), b = norm(word);
     if (a === b) {
       const pts = 50 + Math.round(50 * ctx.left() / (s.time * 1000));
@@ -361,7 +362,7 @@ function create(ctx, s) {
 
   function paint(pid, m) {
     if (pid !== drawer || phase !== 'draw') return;
-    const now = Date.now();
+    const now = jetzt();
     bucket.left = Math.min(150, bucket.left + (now - bucket.at) * 0.06);
     bucket.at = now;
     const price = m.a === 'seg' || m.a === 'shape' ? 1 : 4;
@@ -802,6 +803,7 @@ export default {
     { key: 'words', label: 'Eigene Wörter (mit Komma trennen)', text: true, secret: true, def: '' },
     { key: 'only', label: 'Nur eigene Wörter', options: [[0, 'Nein'], [1, 'Ja']], def: 0 },
   ],
+  brief: ['seg', 'shape', 'fill', 'undo', 'redo', 'clear'], // zählt nur, bis der Nächste malt (js/host.js, Übergabe)
   still: ['seg', 'shape', 'fill', 'undo', 'redo', 'clear'], // ein angefangener Strich darf in der Pause noch ankommen
   fit: true, // passt immer in ein Fenster, ohne Scrollen
   hurry: v => v.phase === 'draw', // letzte Sekunden ticken

@@ -75,7 +75,7 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 /* Pfand-Chaos läuft ohne Uhr */
 .room:has(.pfand) .clock{display:none!important}
 /* Keller-Claim hat seine Uhr im Spielfeld */
-.room:has(.claim) .clock{display:none!important}
+.room:has(.claim) .clock,.room:has(.verrat) .clock{display:none!important}
 /* Pause in jedem Spiel: Knopf vor „Beenden“, dazu ein Blatt über dem ganzen Spielfeld */
 .pausebtn{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--glass);color:var(--text)}.pausebtn[hidden]{display:none}
 .pausebtn svg{width:22px;fill:none;stroke:currentColor;stroke-width:3.500;stroke-linecap:round}.pausebtn.on{background:var(--lamp);color:var(--ink)}
@@ -112,3 +112,26 @@ body:has(.fit) #toast{bottom:auto;top:62px}
 .rank-games button:first-child{padding-left:14px}.rank-games img{width:32px;height:32px;object-fit:contain}
 @media(hover:hover){.rank-games button:hover{background:var(--raise-2)}}.rank-games button[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
 @media(max-width:600px){.rank-games{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.rank-games button{flex:none}}
+/* Leitung übergeben */
+.give-btn svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+dialog.give{width:min(520px,calc(100vw - 24px));padding:24px}.give h2{margin-bottom:6px}
+.give-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:16px 0;max-height:38vh;max-height:38dvh;overflow:auto;padding:4px}
+.give-list button{display:grid;justify-items:center;gap:4px;padding:10px 6px;border:0;border-radius:18px;background:var(--raise);color:var(--text)}.give-list .fig{width:40px}.give-list b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.give-list button[aria-pressed=true]{background:var(--lamp);color:var(--ink)}
+.give-do{display:flex;flex-wrap:wrap;gap:8px}.give-do .big{flex:1 0 100%}.give-do .quiet{flex:1 1 auto}
+/* Bereit: Leiste beim Gast, Haken statt Text, wenn man zugestimmt hat */
+.getready{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border-radius:24px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--lamp)}.getready[hidden]{display:none}
+.getready>img{width:76px;height:76px;object-fit:contain;flex:none}.getready>div{flex:1;min-width:0}.getready p{color:var(--dim)}
+.getready .play{flex:none;width:auto;min-width:190px;display:flex;align-items:center;justify-content:center;gap:10px}
+:is(#go,#ready) svg{width:26px;fill:none;stroke:currentColor;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}
+:is(#go,#ready)[aria-pressed=true]:not(:disabled){background:var(--green);color:#fff;animation:none;box-shadow:none}:is(#go,#ready)[aria-pressed=true]::after{display:none}
+.launch>div:has(#force){flex-wrap:wrap}.launch>div:has(#force) p{flex:1 1 180px}#force[hidden]{display:none}
+/* Countdown über allem */
+.countdown{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#04121499;backdrop-filter:blur(7px);text-align:center}
+.countdown>div{display:grid;justify-items:center;gap:8px;min-width:min(380px,100%);padding:24px 32px 28px;border-radius:32px;background:var(--panel);box-shadow:var(--drop)}
+.countdown img{width:120px;height:120px;object-fit:contain}.count-num{font:800 clamp(84px,20vmin,150px)/1 var(--display);color:var(--lamp);font-variant-numeric:tabular-nums}.count-num.beat{animation:count-pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes count-pop{from{transform:scale(1.5);opacity:.3}}
+@media(max-height:480px){.countdown img{display:none}.countdown>div{padding:14px 28px;gap:4px}}
+@media(max-width:600px){.getready{flex-wrap:wrap;gap:10px}.getready>img{width:56px;height:56px}.getready .play{flex:1 0 100%}}
+/* Am PC bleiben „Bereit“ und „Start erzwingen“ immer im Bild */
+@media(min-width:1000px) and (min-height:600px){.launch{position:sticky;bottom:12px;z-index:3;padding:12px;margin-inline:-12px;border-radius:26px;background:var(--panel)}}

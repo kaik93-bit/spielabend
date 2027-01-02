@@ -392,6 +392,7 @@ function mount(el, v, send, ui) {
 
 export default {
   id: 'farbe', name: 'Keller-Farbchaos', group: 'selfmade', color: 5, min: 2,
+  loose: true, // nach einer Übergabe darf gerechnete Bewegung in der letzten Stelle abweichen
   fit: true, fold: 'zu',
   open: true, // wer später kommt, steigt sofort ein
   unit: 'Punkte',

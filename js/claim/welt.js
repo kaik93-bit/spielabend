@@ -1,6 +1,6 @@
 // Keller-Claim: die Simulation. Läuft ohne Browser beim Gastgeber. Vertrag: docs/claim.md
 // Bewegung, Spuren, Kollision und Flächen; jede Änderung am Gitter geht durch nimm() oder raus(), damit f.zellen immer stimmt.
-import { R, N, ARENA, lauf, spalte, mitte, zelleBei, dreh, prozent } from './basis.js';
+import { R, N, ARENA, lauf, spalte, mitte, zelleBei, dreh, prozent, packe, entpacke } from './basis.js';
 
 const NAH = R.spur / 2;            // so nah an der Mittellinie gilt eine Spur als gekreuzt
 const STOSS = R.kopf * 1.6;        // Abstand zweier Köpfe beim Zusammenprall
@@ -205,5 +205,16 @@ export function createWelt({ zufall = Math.random } = {}) {
     return aus;
   }
 
-  return { gitter, leute, rein, platz, raus, lenke, anteil, besitzer, schritt };
+  // Für die Übergabe an einen anderen Gastgeber
+  function sichern() {
+    const zellen = {};
+    for (let z = 0; z < gitter.length; z++) if (gitter[z]) (zellen[gitter[z]] ??= []).push(z);
+    return { leute: [...leute.values()], zellen: Object.entries(zellen).map(([nr, l]) => [+nr, packe(l)]) };
+  }
+  function laden(s) {
+    for (const f of s.leute) leute.set(f.nr, f);
+    for (const [nr, l] of s.zellen) for (const z of entpacke(l)) gitter[z] = nr;
+  }
+
+  return { sichern, laden, gitter, leute, rein, platz, raus, lenke, anteil, besitzer, schritt };
 }

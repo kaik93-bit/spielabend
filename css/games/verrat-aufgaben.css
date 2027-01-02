@@ -1,0 +1,153 @@
+/* Keller-Verräter: die sechs Aufgabengeräte (Rolle 3). Maße über den Container .verrat und das Gerätefeld. */
+.verrat-a-geraet{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;width:min(580px,calc(100cqw - 20px));height:min(470px,calc(100cqh - 20px));padding:12px;background:var(--panel);border:2px solid var(--hair);border-radius:var(--r-l);box-shadow:var(--drop);outline:0;touch-action:none;animation:verrat-a-auf .22s cubic-bezier(.3,1.5,.5,1)}
+.verrat-a-geraet header{display:flex;align-items:center;gap:10px}
+.verrat-a-geraet header>div{flex:1}
+.verrat-a-geraet h2{margin:0;font:700 18px/1.2 var(--display);color:var(--lamp)}
+.verrat-a-tipp{font-size:14px;line-height:1.25;color:var(--dim);min-height:2.5em}
+.verrat-a-tipp[data-art=gut]{color:var(--mint)}.verrat-a-tipp[data-art=falsch]{color:var(--rose)}
+:where(.verrat-a-geraet) button{font:inherit;color:inherit}
+.verrat-a-geraet button{touch-action:none;cursor:pointer}
+.verrat-a-geraet button:disabled{cursor:default}
+.verrat-a-zu{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--glass);font-size:18px}
+.verrat-a-zu:hover{background:var(--glass-2)}
+.verrat-a-feld{container:verrat-a-feld/size;position:relative;overflow:hidden;border-radius:var(--r);background:var(--field)}
+.verrat-a-geschafft{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#081a1ec0;animation:verrat-a-blende .18s}
+.verrat-a-geschafft b{padding:8px 26px;border:5px double currentColor;border-radius:14px;color:var(--mint);font:900 34px/1.2 var(--display);rotate:-8deg;animation:verrat-a-stempel .3s cubic-bezier(.3,1.6,.5,1)}
+.verrat-a-nein{animation:verrat-a-ruettel .35s}
+
+/* Lüsterklemme: Sperrholzbrett, weiße Klemme mit Messingschrauben */
+.verrat-a-g-kabel .verrat-a-feld{background:repeating-linear-gradient(92deg,#5a3d27 0 22px,#52371f 22px 26px,#5f422b 26px 51px)}
+.verrat-a-klemmleiste{position:absolute;top:1%;bottom:1%;left:72%;right:3%;border-radius:12px;background:linear-gradient(90deg,#f1ead6,#d8cfb6);box-shadow:0 8px 16px -6px #000c,inset 0 0 0 3px #b9ae90}
+.verrat-a-klemmleiste::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 calc(25% - 3px),#a89c7d calc(25% - 3px) 25%)}
+.verrat-a-g-kabel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.verrat-a-g-kabel path{fill:none;stroke-width:11px;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 3px 2px #0009)}
+.verrat-a-g-kabel .verrat-a-mantel{stroke-width:15px}
+.verrat-a-ader,.verrat-a-klemme{position:absolute;z-index:2;display:grid;place-items:center;width:48px;height:min(48px,23cqh);min-height:40px;padding:0;translate:-50% -50%;border:3px solid #1d1008}
+.verrat-a-ader{left:12%;border-radius:14px;background:var(--ader)}
+.verrat-a-klemme{left:80%;border-radius:50%;width:min(48px,23cqh);min-width:40px;background:radial-gradient(circle at 35% 30%,#ffe7a0,#b98a2c);box-shadow:0 0 0 5px var(--ader)}
+.verrat-a-ader i,.verrat-a-klemme i{font:700 20px/1 "Segoe UI Symbol",sans-serif;font-style:normal;color:#1d1008}
+.verrat-a-ader[aria-pressed=true]{scale:1.12;box-shadow:0 0 0 4px #fff}
+.verrat-a-ader:disabled{filter:saturate(.7)}
+.verrat-a-sitzt i{rotate:90deg;transition:rotate .25s}
+
+/* Pfandlager: Förderband und drei Kisten */
+.verrat-a-g-pfand .verrat-a-feld{display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:4cqh;padding:3cqh 8px 8px;background:linear-gradient(#1b454d,#0d272c)}
+.verrat-a-band{position:relative;min-height:0}
+.verrat-a-gurt{position:absolute;left:-8px;right:-8px;bottom:0;height:22%;border-block:3px solid #8b9a9e;background:repeating-linear-gradient(105deg,#263238 0 18px,#37474f 18px 26px);animation:verrat-a-gurt 1s linear infinite}
+.verrat-a-schlange{position:absolute;inset:0}
+.verrat-a-ding{position:absolute;bottom:14%;left:calc(8% + var(--i) * 23%);width:min(22%,42cqh);height:82%;display:grid;align-items:end;justify-items:center;opacity:.5;scale:.8;transform-origin:bottom;animation:verrat-a-rueck .25s}
+.verrat-a-ding svg{height:100%;max-width:100%;pointer-events:none}
+.verrat-a-ding:first-child{z-index:2;opacity:1;scale:1;cursor:grab;touch-action:none;filter:drop-shadow(0 0 7px #ffcf5acc)}
+.verrat-a-ding.verrat-a-hand{cursor:grabbing;scale:1.1;animation:none}
+.verrat-a-kisten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:0}
+.verrat-a-kiste{position:relative;display:grid;place-content:end center;justify-items:center;min-height:52px;padding:0 0 6%;border:3px solid #3a2410;border-radius:6px 6px 14px 14px;background:repeating-linear-gradient(#a8733f 0 30%,#5a3a1e 30% 34%);overflow:hidden}
+.verrat-a-kiste i{position:absolute;top:0;left:12%;right:12%;height:24%;border-radius:0 0 20px 20px;background:#1d1008}
+.verrat-a-kiste span{padding:1px 12px;border-radius:6px;background:#f3e6c4;color:#1d1008;font-weight:800;font-size:clamp(14px,11cqh,20px)}
+.verrat-a-kiste small{position:absolute;right:6px;bottom:2px;color:#fff;font-size:12px;opacity:.8}
+.verrat-a-kiste.verrat-a-drueber,.verrat-a-kiste:hover{border-color:var(--lamp)}
+.verrat-a-plumps{animation:verrat-a-plumps .3s}
+
+/* Klebezettel und Tastenfeld am Serverschrank */
+.verrat-a-g-pin .verrat-a-feld{display:grid;grid-template-rows:auto minmax(0,1fr);gap:3cqh;padding:3cqh 10px;background:linear-gradient(90deg,#263238,#37474f 50%,#263238)}
+.verrat-a-links{display:grid;justify-items:center;align-content:center;gap:3cqh;min-height:0}
+.verrat-a-zettel{position:relative;display:grid;justify-items:center;padding:12px 18px 6px;background:linear-gradient(#ffe878,#f6d64a);color:#1d1008;box-shadow:0 10px 12px -8px #000c;rotate:var(--schief)}
+.verrat-a-zettel::before{content:"";position:absolute;top:-7px;width:46px;height:15px;background:#fff9;rotate:-3deg}
+.verrat-a-zettel b{font:700 clamp(24px,9cqh,38px)/1.1 "Segoe Print","Comic Sans MS",cursive;letter-spacing:.14em}
+.verrat-a-zettel small{max-width:220px;font:12px/1.2 "Segoe Print","Comic Sans MS",cursive;text-align:center}
+.verrat-a-anzeige{display:flex;gap:6px;padding:5px 10px;border-radius:10px;background:#04140c;border:2px solid var(--edge)}
+.verrat-a-anzeige i{width:24px;height:30px;border-bottom:3px solid #2f6b4f;color:var(--mint);font:700 23px/28px Consolas,monospace;text-align:center}
+.verrat-a-anzeige[data-art=gut]{border-color:var(--mint)}
+.verrat-a-anzeige[data-art=falsch]{border-color:var(--rose);animation:verrat-a-ruettel .35s}.verrat-a-anzeige[data-art=falsch] i{color:var(--rose)}
+.verrat-a-tasten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:min(100%,300px);height:100%;max-height:270px;min-height:0;place-self:center}
+.verrat-a-tasten button{min-height:0;padding:0;border:0;border-radius:12px;background:linear-gradient(#eceff1,#b0bec5);color:#1d1008;font-weight:800;font-size:clamp(18px,7cqh,26px);box-shadow:inset 0 -4px 0 #0004}
+.verrat-a-tasten button:active{translate:0 2px;box-shadow:inset 0 -1px 0 #0004}
+.verrat-a-tasten button[data-z=weg],.verrat-a-tasten button[data-z=leer]{background:linear-gradient(#ffb199,#ff7a47)}
+@container verrat-a-feld (min-aspect-ratio:5/4){
+  .verrat-a-links,.verrat-a-tasten{grid-row:1/-1}
+  .verrat-a-links{grid-column:1}.verrat-a-tasten{grid-column:2}
+}
+@container verrat-a-feld (max-height:199px){
+  .verrat-a-tasten{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .verrat-a-tasten button:nth-child(-n+3){order:1}.verrat-a-tasten button[data-z=weg]{order:2}
+  .verrat-a-tasten button:nth-child(n+4):nth-child(-n+6){order:3}.verrat-a-tasten button[data-z="0"]{order:4}
+  .verrat-a-tasten button:nth-child(n+7):nth-child(-n+9){order:5}.verrat-a-tasten button[data-z=leer]{order:6}
+}
+
+/* Sicherungsringe */
+.verrat-a-innen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqh;height:100%;padding:8px}
+.verrat-a-uhr{flex:1;min-height:0;width:100%;cursor:pointer}
+.verrat-a-gehaeuse{fill:#3a2a1c;stroke:#c8844a;stroke-width:2}
+.verrat-a-spur{fill:none;stroke:#0008;stroke-width:17}
+.verrat-a-luecke{fill:none;stroke:#f2f8f74d;stroke-width:17}
+.verrat-a-ring path{fill:none;stroke:var(--ring);stroke-width:11;stroke-linecap:round;opacity:.35}
+.verrat-a-ring circle{fill:var(--ring);stroke:#1d1008;stroke-width:3;opacity:.45}
+.verrat-a-ring.verrat-a-dran :is(path,circle){opacity:1}.verrat-a-ring.verrat-a-dran circle{stroke:#fff}
+.verrat-a-ring.verrat-a-fest :is(path,circle){opacity:1}
+.verrat-a-ring.verrat-a-daneben :is(path,circle){stroke:var(--red);fill-opacity:.9}
+.verrat-a-birne{fill:#54442a;stroke:#c8844a;stroke-width:3}.verrat-a-an .verrat-a-birne{fill:var(--lamp)}
+.verrat-a-stopp{flex:none;display:grid;width:min(220px,80%);min-height:52px;place-content:center;border:0;border-radius:99px;background:var(--sofa);color:var(--ink);font-weight:800;font-size:21px;line-height:1.1;box-shadow:inset 0 -5px 0 #0003}
+.verrat-a-stopp small{font-size:11px;font-weight:600}
+.verrat-a-stopp:active{translate:0 2px}
+@container verrat-a-feld (min-aspect-ratio:5/4){
+  .verrat-a-innen{flex-direction:row;gap:6cqw}
+  .verrat-a-uhr{flex:0 1 auto;width:min(100cqh - 16px,60cqw);height:100%}
+  .verrat-a-stopp{width:min(180px,32cqw);min-height:min(120px,60cqh);border-radius:24px}
+}
+
+/* Müllschacht und Hebel */
+.verrat-a-g-muell .verrat-a-feld{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,26%);gap:10px;padding:8px;background:repeating-linear-gradient(#0000 0 22px,#0005 22px 25px),repeating-linear-gradient(90deg,#7c3b28 0 52px,#4a2317 52px 55px,#6d3222 55px 104px)}
+.verrat-a-schacht{position:relative;overflow:hidden;border:6px solid #78909c;border-radius:14px;background:linear-gradient(90deg,#0d1417,#233238 50%,#0d1417)}
+.verrat-a-haufen{position:absolute;inset:6% 14px 12px 4px;transition:transform .12s linear}
+.verrat-a-haufen div{position:absolute;width:min(27%,34cqh)}.verrat-a-haufen svg{display:block;width:100%}
+.verrat-a-klappe{position:absolute;left:0;right:12px;bottom:0;height:12px;display:flex}
+.verrat-a-klappe i{flex:1;background:repeating-linear-gradient(45deg,#ffcf5a 0 10px,#1d1008 10px 20px);transition:transform .25s;transform-origin:left}
+.verrat-a-klappe i+i{transform-origin:right}
+.verrat-a-offen .verrat-a-klappe i{transform:rotate(68deg)}.verrat-a-offen .verrat-a-klappe i+i{transform:rotate(-68deg)}
+.verrat-a-offen .verrat-a-haufen{animation:verrat-a-ruettel .25s infinite}
+.verrat-a-pegel{position:absolute;top:0;bottom:0;right:0;width:12px;background:#000a;display:flex;align-items:flex-end}
+.verrat-a-pegel i{width:100%;height:100%;background:var(--mint)}
+.verrat-a-hebel{--zug:0;position:relative;border-radius:14px;background:#37474f;box-shadow:inset 0 0 0 3px #607d8b}
+.verrat-a-schlitz{position:absolute;left:calc(50% - 7px);top:18px;bottom:18px;width:14px;border-radius:9px;background:#0a1013}
+.verrat-a-stange{position:absolute;left:calc(50% - 5px);width:10px;top:30px;height:calc(var(--zug) * (100% - 60px));background:linear-gradient(90deg,#cfd8dc,#78909c)}
+.verrat-a-griff{position:absolute;left:6px;right:6px;height:60px;top:calc(var(--zug) * (100% - 60px));padding:0;border:3px solid #1d1008;border-radius:30px;background:radial-gradient(circle at 35% 30%,#ff9d7a,#d23a28);color:#fff;font-weight:800;font-size:15px;touch-action:none;cursor:grab}
+.verrat-a-griff span::after{content:" ↓"}
+
+/* USB-Stick am Kellerrechner */
+.verrat-a-g-laden .verrat-a-feld{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:8px;background:linear-gradient(#6d4c33 0 70%,#4e3523)}
+.verrat-a-schirm{display:grid;align-content:center;gap:min(12px,4cqh);min-height:0;padding:6px 16px;border:6px solid #cfc6ac;border-radius:16px;background:#04241c;color:var(--mint);font-family:Consolas,monospace}
+.verrat-a-schirm b{font-size:clamp(16px,9cqh,24px)}
+.verrat-a-balken{height:clamp(14px,8cqh,26px);border:2px solid var(--mint);border-radius:6px;overflow:hidden}
+.verrat-a-balken i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--mint) 0 10px,#3cb88a 10px 16px);transform:scaleX(0);transform-origin:left}
+.verrat-a-zeile{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.25;min-height:2.5em}
+.verrat-a-zeile output{flex:none;font-weight:700}
+.verrat-a-pult{display:flex;justify-content:space-between;align-items:center;height:clamp(54px,30cqh,100px);padding:0 2%}
+.verrat-a-spiegel .verrat-a-pult{flex-direction:row-reverse}
+.verrat-a-stick{position:relative;z-index:2;width:min(130px,42cqw);height:54px;padding:0;border:0;background:none;touch-action:none;cursor:grab;transition:translate .25s}
+.verrat-a-stick.verrat-a-hand{transition:none;cursor:grabbing}
+.verrat-a-stick svg{width:100%;height:100%;pointer-events:none;transition:transform .35s}
+.verrat-a-spiegel .verrat-a-stick svg{transform:scaleX(-1)}
+.verrat-a-dreh svg{animation:verrat-a-dreh .5s}
+.verrat-a-buchse{display:grid;place-content:center;justify-items:center;gap:3px;width:76px;height:54px;padding:0;border:3px solid #78909c;border-radius:10px;background:#cfd8dc;color:#1d1008}
+.verrat-a-buchse i{width:38px;height:18px;border-radius:2px;background:linear-gradient(#0a1013 0 55%,#eceff1 55% 80%,#0a1013 80%)}
+.verrat-a-buchse small{font-size:11px;font-weight:700;line-height:1}
+.verrat-a-drin svg{filter:drop-shadow(0 0 8px var(--mint))}
+
+/* Flaches Fenster (Handy quer): alles rückt zusammen */
+@container (max-height:360px){
+  .verrat-fenster[data-art=aufgabe]{padding:4px}
+  .verrat-a-geraet{gap:4px;padding:6px 8px 8px;border-radius:var(--r);height:calc(100cqh - 8px)}
+  .verrat-a-geraet h2{font-size:16px}
+  .verrat-a-tipp{min-height:1.25em;font-size:13px}
+}
+
+@keyframes verrat-a-auf{from{opacity:0;scale:.9}}
+@keyframes verrat-a-blende{from{opacity:0}}
+@keyframes verrat-a-stempel{from{scale:2.4;opacity:0}}
+@keyframes verrat-a-ruettel{25%{translate:-5px 0}75%{translate:5px 0}}
+@keyframes verrat-a-gurt{to{background-position:-27px 0}}
+@keyframes verrat-a-rueck{from{translate:30px 0}}
+@keyframes verrat-a-plumps{40%{scale:1.06 .9}}
+@keyframes verrat-a-dreh{50%{rotate:x 180deg}}
+.verrat-a-ruhig,.verrat-a-ruhig *{animation:none!important;transition:none!important}
+.verrat-a-ruhig .verrat-a-geschafft b{rotate:-8deg}
+@media(prefers-reduced-motion:reduce){.verrat-a-geraet,.verrat-a-geraet *{animation:none!important;transition:none!important}}

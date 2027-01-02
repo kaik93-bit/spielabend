@@ -281,3 +281,41 @@ for i in range(5):
     lathe([(0, 0), (.075, 0), (0, .2)], gold, (x, y, K[2] + .35)); ball((x, y, K[2] + .56), .036, gold)
 for p, r, c in (((-.95, -.3, 1.05), .09, '#ff9d3f'), ((1.05, -.3, .95), .1, '#35f08f'), ((-.55, -.2, 1.35), .06, '#b98cff')): ball(p, r, mat(c, .12, coat=1))
 studio(); shoot('spiel-claim', 480, 480, (0, -5.2, 4.6), (.02, .05, .34), lens=86, vivid=True)
+
+# Keller-Verräter: Unschuldsblick nach oben, pfeift ein Liedchen, hinter dem Rücken der Kartoffelsack
+clear()
+def jute(a, b):
+    m = mat(a, .95); t = m.node_tree; N = t.nodes; bs = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+    co, mp, wx, no, ra, bu = N.new('ShaderNodeTexCoord'), N.new('ShaderNodeMapping'), N.new('ShaderNodeTexWave'), N.new('ShaderNodeTexNoise'), N.new('ShaderNodeValToRGB'), N.new('ShaderNodeBump')
+    no.inputs['Scale'].default_value = 14; no.inputs['Detail'].default_value = 6; wx.inputs['Scale'].default_value = 9; wx.inputs['Distortion'].default_value = 2.5
+    ra.color_ramp.elements[0].position = .35; ra.color_ramp.elements[1].position = .68; ra.color_ramp.elements[0].color = lin(b); ra.color_ramp.elements[1].color = lin(a)
+    t.links.new(co.outputs['Object'], mp.inputs[0]); t.links.new(mp.outputs[0], no.inputs['Vector']); t.links.new(mp.outputs[0], wx.inputs['Vector']); t.links.new(no.outputs[0], ra.inputs[0]); t.links.new(ra.outputs[0], bs.inputs['Base Color'])
+    bu.inputs['Strength'].default_value = .55; bu.inputs['Distance'].default_value = .04; t.links.new(wx.outputs[0], bu.inputs['Height']); t.links.new(bu.outputs[0], bs.inputs['Normal'])
+    return m
+sackm, seil = jute('#dcb474', '#ad8043'), mat('#6b3f1f', .8)
+s = bpy.data.objects.new('s', None); sc.collection.objects.link(s); s.location = (.28, .24, .02); s.rotation_euler = (0, .13, -.12)
+o = lathe([(0, 0), (.4, .01), (.57, .12), (.62, .36), (.58, .64), (.44, .9), (.24, 1.08), (.13, 1.18), (.15, 1.24), (.26, 1.4), (.31, 1.5), (.27, 1.5), (.1, 1.3), (0, 1.28)], sackm, parent=s)
+for v in o.data.vertices: # Beulen von den Kartoffeln, oben ausgefranster Rand
+    a = math.atan2(v.co.y, v.co.x); z = v.co.z
+    k = 1 + .07 * math.sin(3 * a + 7 * z) * math.sin(math.pi * min(z, 1.1) / 1.1) + (.16 * math.sin(6 * a) if z > 1.35 else 0)
+    v.co.x *= k; v.co.y *= k
+for z, r in ((1.17, .15), (1.215, .152)):
+    tube([(r * math.cos(i / 8 * math.pi), r * math.sin(i / 8 * math.pi), z + .012 * math.sin(i)) for i in range(19)], .028, seil, s)
+tube([(.08, -.14, 1.2), (.22, -.27, 1.12), (.25, -.38, .95), (.31, -.42, .82)], .027, seil, s); tube([(.08, -.14, 1.2), (.06, -.3, 1.1), (.12, -.38, .92)], .027, seil, s)
+flick = box((.17, -.585, .5), (.27, .05, .25), jute('#8f6a3a', '#6b4a22'), .02, (-.05, .12, .27)); flick.parent = s
+for x, z, dx, dz in ((-.14, .06, .05, 0), (-.14, -.06, .05, 0), (.14, .04, .05, .01), (0, .13, 0, .045), (.03, -.13, 0, .045)):
+    tube([(.17 + x - dx / 2, -.625 + x * .28, .5 + z - dz / 2), (.17 + x + dx / 2, -.625 + x * .28, .5 + z + dz / 2)], .012, mat('#fff1d6', .7), s)
+def knolle(p, r, rot):
+    o = ball(p, r, mat('#d9a457', .6, coat=.2), (1.35, 1, .92)); o.rotation_euler = rot
+    for a, b in ((-.5, .3), (.2, -.1), (.55, .45)):
+        q = Vector((a, -math.sqrt(max(0, 1 - a * a - b * b)), b)) * r; ball(q, r * .09, mat('#7a5226', .8), parent=o)
+knolle((.86, -.52, .12), .14, (0, .25, .3)); knolle((.52, -.82, .095), .11, (0, -.3, -.4))
+pawn(-.34, -.36, 1.5, '#e5483b', None, 'open', .1, (-1.1, 1.25))
+H = 1.5 * .98
+for x in (-.5, -.18): ball((x - .02 * (x + .34), -.665, H - .11), .05, mat('#ff9a8a', .5), (1.2, .3, .8))  # rote Bäckchen
+def note(p, s, c, kipp):
+    m = mat(c, .18, coat=1); e = bpy.data.objects.new('n', None); sc.collection.objects.link(e); e.location = p; e.scale = (s,) * 3; e.rotation_euler = (0, kipp, 0)
+    ball((0, 0, 0), .11, m, (1.25, .8, .9), e); tube([(.12, 0, 0), (.12, 0, .16), (.12, 0, .32), (.12, 0, .46)], .03, m, e); tube([(.12, 0, .46), (.2, 0, .4), (.29, 0, .33), (.27, 0, .21)], .036, m, e)
+note((-1.07, -.5, 1.22), .82, '#ffcf3a', -.22); note((-.93, -.3, 1.8), .56, '#35d0c0', .25)
+bpy.ops.mesh.primitive_torus_add(major_radius=.23, minor_radius=.032, major_segments=72, minor_segments=18); o = add(bpy.context.object, mat('#ffd75a', .3, emit=1.1)); o.location = (-.31, -.36, 2.09); o.rotation_euler = (.28, .2, 0)
+studio(); shoot('spiel-verrat', 480, 480, CAM, (0, 0, .98), lens=80, vivid=True)

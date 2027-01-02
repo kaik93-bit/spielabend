@@ -7,7 +7,8 @@ import schaetz from './schaetz.js';
 import schlecht from './schlecht.js';
 import farbe from './farbe.js';
 import claim from './claim.js';
-export const GAMES = [malen, stadt, spion, quiz, schaetz, schlecht, farbe, claim];
+import verrat from './verrat.js';
+export const GAMES = [malen, stadt, spion, quiz, schaetz, schlecht, farbe, claim, verrat];
 // Der Staubsauger-Simulator (sauger.js) ist herausgenommen. Seine Dateien bleiben: js/sauger/ton.js macht den Ton
 // für alle Spiele, assets/sauger/basis.glb die Hüte im Farbchaos. Zurückholen: hier und in index.html (CSS) wieder eintragen.
 // Auch Pfand-Chaos (pfand.js) ist herausgenommen, alle Dateien bleiben. Zurückholen: hier und in index.html (pfand.css, pfand-juice.css).
