@@ -344,3 +344,6 @@ dialog.ios{width:min(400px,calc(100vw - 32px));padding:24px;text-align:center}di
 html,body,button,label,input,select,a{touch-action:manipulation}
 button,.btn,label,.bar,.ingame main,#players,.reacts,.doors,.picks{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],#talk{-webkit-user-select:text!important;user-select:text!important}
+
+/* Schalter „Raum offen / privat“ für den Gastgeber */
+.isopen{display:inline-flex;align-items:center;gap:9px}.isopen i{width:10px;height:10px;border-radius:50%;background:#6f989d}.lobby-head .isopen[aria-pressed]{background:var(--glass);color:var(--text);border:1px solid var(--hair)}.lobby-head .isopen.on{border-color:#3dffa266;color:#8dffc9}.isopen.on i{background:#3dffa2;box-shadow:0 0 9px #3dffa2}

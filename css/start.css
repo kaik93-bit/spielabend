@@ -61,3 +61,23 @@ button.play:active{transform:scale(.98)}
   .games{gap:10px}.games li{flex-basis:calc((100% - 20px)/3);padding:10px 5px 12px;border-radius:17px}.games b{font-size:13.500px}.games small{font-size:12px}
   .sky>div{opacity:.22}
 }
+
+/* Offene Räume, nur am Handy */
+.raeume{width:min(480px,100%);display:grid;gap:12px;touch-action:manipulation}
+.raeume-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px}.raeume-kopf h2{font-size:22px}
+.raeume-neu{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--hair);border-radius:99px;background:var(--glass);color:var(--text);font-weight:600;font-size:15px}
+.raeume-neu svg{width:18px;fill:none;stroke:var(--mint);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}.raeume-neu.dreht svg{animation:raum-dreh .7s linear infinite}
+@keyframes raum-dreh{to{transform:rotate(1turn)}}
+.raeume .codebar input{font-size:16px;letter-spacing:.06em}
+.raum-liste{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.raum{--k:var(--mint);display:grid;gap:10px;padding:14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--k) 38%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--k) 13%,#0d2a30),#0a1f24)}
+.raum.busy{--k:var(--sofa)}.raum.voll{--k:#6f989d}
+.raum-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px}.raum-kopf b{font:800 19px/1.2 var(--display)}
+.raum-lage{flex:none;padding:3px 11px;border-radius:99px;font-weight:700;font-size:13px;color:var(--k);border:1px solid currentColor}
+.raum:not(.busy,.voll) .raum-lage{color:#3dffa2;box-shadow:0 0 12px #3dffa255,inset 0 0 8px #3dffa226}
+.raum-info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:15px;color:var(--dim)}.raum-info span{overflow-wrap:anywhere}.raum-info b{color:var(--text)}
+.raum-fuss{display:flex;align-items:center;gap:16px}.raum-zahl{flex:1;display:grid;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.raum-balken{height:6px;border-radius:9px;background:#ffffff1f;overflow:hidden}.raum-balken i{display:block;height:100%;border-radius:inherit;background:var(--k)}
+.raum-rein{flex:none;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:linear-gradient(#ff9a5e,var(--sofa));color:var(--ink);font-weight:800;font-size:16px;touch-action:manipulation}
+.raum-rein:active{transform:scale(.97)}.raum-rein:disabled{background:var(--raise);color:var(--dim)}
+.raum-leer{display:grid;justify-items:center;gap:14px;padding:22px 18px;border:1.500px dashed #6f989d66;border-radius:20px;text-align:center;color:var(--dim)}.raum-leer p{margin:0;text-wrap:balance}

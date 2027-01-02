@@ -10,6 +10,7 @@ import { logo, backdrop, tilt } from './start.js';
 import { sound } from './sauger/ton.js';
 import { shareButton, roomUrl } from './discord.js';
 import { installKnopf, appStarten } from './installieren.js';
+import { amHandy, raumMelden, raumBereich, raumListe } from './raeume.js';
 
 const app = $('#app');
 const REACTIONS = [['😂', 'Lachen'], ['🔥', 'Feuer'], ['👏', 'Applaus'], ['😱', 'Schock'], ['🤔', 'Grübeln'], ['💀', 'Totenkopf'], ['❤️', 'Herz'], ['🤡', 'Clown']];
@@ -85,6 +86,7 @@ document.addEventListener('click', e => {
 }, true);
 function home(error) {
   sessionStorage.removeItem('kellerkinder-in');
+  raumMelden(null);
   link = state = view = key = door = null;
   ends = 0;
   known.clear();
@@ -93,7 +95,7 @@ function home(error) {
   document.querySelectorAll('dialog').forEach(d => d.close());
   document.body.classList.remove('offline');
   document.title = 'Kellerkinder';
-  const code = cleanCode(location.hash), name = store.name;
+  const code = cleanCode(location.hash), name = store.name, mobil = !!name && !code && amHandy();
   put(app, html`${backdrop()}<div class="start">
     <button type="button" class="mute" id="mute" aria-label="Ton"></button>${installKnopf()}
     ${logo()}
@@ -103,17 +105,19 @@ function home(error) {
       ${(code || !name) && html`<p class="lead">${code ? `Du bist in Raum ${code} eingeladen.` : 'Partyspiele für eure Discord-Runde'}</p>`}
       <form id="start">
         ${!name && html`<label for="name">Wie heißt du?<input id="name" maxlength="16" autocomplete="nickname" aria-describedby="note" required></label>
-          <p class="note" id="note">Nimm am besten einen Spitznamen. Name, Figur und Spielstände werden in diesem Browser gespeichert und stehen online in der Rangliste (Google Firestore, Frankfurt). Jeder, der diese Seite kennt, kann sie sehen.</p>`}
+          <p class="note" id="note">Nimm am besten einen Spitznamen. Name, Figur und Spielstände werden in diesem Browser gespeichert und stehen online in der Rangliste (Google Firestore, Frankfurt). Öffnest du einen Raum, steht er mit deinem Namen in der Liste „Offene Räume“, bis du ihn auf privat stellst oder schließt. Jeder, der diese Seite kennt, kann sie sehen.</p>`}
         ${code ? html`<button class="play" name="join">Raum ${code} beitreten</button>`
           : !name ? html`<button class="play" name="new">Weiter zur Figur</button>`
           : html`<button class="play" name="open">Raum öffnen</button>
-          <div class="codebar"><input id="code" maxlength="5" placeholder="Raumcode" aria-label="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button name="join">Beitreten</button></div>`}
+          ${!mobil && html`<div class="codebar"><input id="code" maxlength="5" placeholder="Raumcode" aria-label="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button name="join">Beitreten</button></div>`}`}
         <div class="links">${code ? html`<button type="button" class="textbtn" id="own">Eigenen Raum öffnen</button>` : name && html`<button class="textbtn" name="solo">Allein testen</button>`}<button type="button" class="textbtn" id="rank">Rangliste</button></div>
       </form></main>
+    ${mobil && raumBereich()}
     <section class="shelf"><h2>Das könnt ihr spielen</h2><ul class="games">
       ${GAMES.map(g => html`<li class="b-${g.id}">${art(g)}<b>${g.name}</b><small>${g.min > 1 ? `Ab ${g.min} Spielern` : 'Auch allein'}</small></li>`)}</ul></section>
     <footer><p>Ohne Anmeldung und ohne Installation. Eure Browser verbinden sich direkt miteinander, dabei sind technisch die IP-Adressen der Mitspieler sichtbar. Spielt also mit Leuten, denen ihr vertraut.</p></footer></div>`);
   tilt($('.games'));
+  if (mobil) raumListe($('.raeume'), join);
   muteButton();
   $('#rank').onclick = showRanks;
   if (name) $('#me').onclick = editMe;
@@ -131,7 +135,7 @@ function home(error) {
     }
     const how = e.submitter?.name;
     if (how === 'new') { home(); return editMe(); }
-    const typed = cleanCode($('#code')?.value ?? '');
+    const typed = text($('#code')?.value, 16).replace(/[^a-z0-9]/gi, '').toUpperCase(); // im Suchfeld am Handy darf auch mehr stehen
     if (how !== 'join') return open(null, how === 'solo');
     const c = code || typed;
     if (c.length !== 5) { toast('Der Code hat 5 Zeichen.'); return $('#code')?.focus(); }
@@ -176,7 +180,7 @@ function open(saved, solo) {
     let code = saved ? saved.code : newCode();
     const host = new Host({
       name: store.name, fig: store.fig, saved, code,
-      onOpen: c => { code = c; history.replaceState(null, '', '#' + c); host.ready = true; if (solo) host.act(host.boss, { room: 'bots' }); },
+      onOpen: c => { code = c; history.replaceState(null, '', '#' + c); host.ready = true; if (solo) { host.act(host.boss, { room: 'open', on: false }); host.act(host.boss, { room: 'bots' }); } },
       onState: s => { if (host.ready) render(s); },
       onEvent,
       onFail: msg => { forgetRoom(); failed(msg); },
@@ -541,6 +545,7 @@ function drawPlayers(s, isHost, playing) {
 function render(s) {
   s.ranks = loadRanks();
   state = s;
+  raumMelden(s);
   s.players.forEach(p => known.set(p.id, p));
   document.body.classList.remove('offline');
   if (!$('.room')) { rows.clear(); frame(); key = null; }
@@ -702,6 +707,19 @@ const stimmen = n => n === 1 ? '1 Stimme' : `${n} Stimmen`;
 const voters = (s, id) => s.players.filter(p => p.want === id).map(p => p.name);
 const box = (g, pressed) => html`<button class="box b-${g.id}" data-id="${g.id}" aria-pressed="${String(pressed)}">${art(g)}<b>${g.name}</b><span class="votes" hidden></span></button>`;
 // Zahl auf jeder Spielkarte und an den Türen, beim Gastgeber dazu die Liste mit Namen
+// Nur der Gastgeber: Steht der Raum in der Liste „Offene Räume“?
+const openButton = html`<button type="button" class="btn quiet isopen" id="isopen"><i aria-hidden="true"></i><span></span></button>`;
+const flipOpen = () => {
+  link.act({ room: 'open', on: !state.isOpen });
+  toast(state.isOpen ? 'Privat: Rein kommt man nur mit Code oder Link.' : 'Offen: Handys sehen euren Raum in der Liste „Offene Räume“.');
+};
+function showOpen(el, s) {
+  const b = $('#isopen', el);
+  b.classList.toggle('on', s.isOpen);
+  b.setAttribute('aria-pressed', String(s.isOpen));
+  b.title = s.isOpen ? 'Jeder auf der Seite kann euren Raum am Handy sehen und beitreten. Antippen macht ihn privat.' : 'Nur mit Code oder Link. Antippen öffnet den Raum für alle.';
+  $('span', b).textContent = s.isOpen ? 'Raum offen' : 'Raum privat';
+}
 function showVotes(el, s) {
   el.querySelectorAll('.box[data-id]').forEach(b => {
     const who = voters(s, b.dataset.id), v = $('.votes', b);
@@ -733,7 +751,7 @@ function lobby(el, s, isHost) {
     return true;
   };
   if (!door) {
-    put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2><button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}</div>${wishes()}
+    put(el, html`<div class="lobby"><div class="lobby-head"><h2 tabindex="-1">Welche Tür nehmen wir?</h2>${openButton}<button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}</div>${wishes()}
       <div class="doors"><div class="cellar" aria-hidden="true"><i class="wall"></i><i class="floor"></i></div>${DOORS.map(([id, name]) => { const n = inGroup(id).length; return html`<button class="door ${id === 'selfmade' ? 'self' : ''} ${n ? '' : 'locked'}" data-door="${id}" aria-disabled="${String(!n)}"><i class="glow"></i><i class="pool"></i>${lamp()}${part('tuer-rahmen', 'frame')}${part(id === 'selfmade' ? 'tuer-gruen' : 'tuer-holz', 'leaf')}
         <span class="plate"><b>${name}</b><small>${n ? n === 1 ? '1 Spiel' : `${n} Spiele` : 'Kommt später'}</small></span>${!n && html`${part('kette', 'chains')}${part('schloss', 'chains padlock')}`}</button>`; })}</div></div>`);
     $('#myfig', el).onclick = editMe;
@@ -758,16 +776,18 @@ function lobby(el, s, isHost) {
       };
     });
     $('.wishes', el).onclick = follow;
-    return { update: s => showVotes(el, s) };
+    $('#isopen', el).onclick = flipOpen;
+    return { update: s => { showVotes(el, s); showOpen(el, s); } };
   }
   const games = inGroup(door), def = games.find(g => g.id === s.picked);
-  const head = html`<div class="lobby-head"><button class="btn quiet" id="back">Zu den Türen</button><h2 tabindex="-1">${DOORS.find(d => d[0] === door)[1]}</h2><button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}</div>`;
+  const head = html`<div class="lobby-head"><button class="btn quiet" id="back">Zu den Türen</button><h2 tabindex="-1">${DOORS.find(d => d[0] === door)[1]}</h2>${openButton}<button class="btn quiet" id="myfig">Figur ändern</button>${installKnopf('btn quiet')}</div>`;
   put(el, html`<div class="lobby">${head}${wishes()}
       <div class="picks">${games.map(g => box(g, g === def))}</div>
       ${def ? html`<section class="rules b-${def.id} ${def.settings.length < 2 ? 'single' : ''}"><div class="about">${about(def)}
         <div class="launch"><button class="play" id="go"></button><div><p id="need" role="status"></p><button class="btn quiet" id="force">Start erzwingen</button><button class="btn quiet" id="bots"></button></div></div></div>
       <div class="opts">${options(def, s)}</div></section>` : html`<p>Such dir ein Spiel aus.</p>`}</div>`);
   $('#back', el).onclick = () => go(null);
+  $('#isopen', el).onclick = flipOpen;
   $('#myfig', el).onclick = editMe;
   el.onclick = e => {
     const b = e.target.closest('button');
@@ -787,11 +807,12 @@ function lobby(el, s, isHost) {
     if (b.id === 'go') link.act({ me: 'ready', on: !iAm(state).ready });
     if (b.id === 'force') link.act({ room: 'force' });
   };
-  if (!def) return { update: s => showVotes(el, s) };
+  if (!def) return { update: s => { showVotes(el, s); showOpen(el, s); } };
   el.oninput = e => { if (e.target.dataset.key) link.act({ room: 'set', key: e.target.dataset.key, value: e.target.value }); };
   return {
     update(s) {
       showVotes(el, s);
+      showOpen(el, s);
       el.querySelectorAll('[data-i]').forEach(b => {
         const f = def.settings.find(x => x.key === b.dataset.key), v = f.options[b.dataset.i][0], now = s.settings[f.key];
         b.setAttribute('aria-pressed', String(f.multi ? now.includes(v) : now === v));

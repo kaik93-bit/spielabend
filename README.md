@@ -179,6 +179,10 @@ Die Seite erkennt das Gerät. Auf Android (Chrome, Samsung Internet) erscheint a
 
 `manifest.json` beschreibt die App, `sw.js` macht sie installierbar und speichert nichts, Spieldateien kommen immer frisch aus dem Netz. Symbol: `assets/quelle/icon.svg`, daraus `icon-192.png`, `icon-512.png` und für Apple `icon-180.png` (ohne Transparenz). Code: `js/installieren.js`.
 
+## Offene Räume
+
+Handys und Tablets sehen auf der Startseite alle offenen Räume mit Gastgeber, Spielerzahl und Spiel und treten mit einem Tipp bei. Jeder neue Raum ist offen, der Gastgeber stellt ihn in der Lobby mit „Raum offen“ auf privat. „Allein testen“ ist immer privat. Code: `js/raeume.js`, Einträge in Firestore unter `rooms`. Die Liste geht erst, wenn `firestore.rules` in der Firebase-Konsole veröffentlicht ist.
+
 ## Eigene Datenbank
 
 Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffentlich gedacht), die Schutzregeln in `firestore.rules`. Änderungen an den Regeln gelten erst, wenn sie in der Firebase-Konsole veröffentlicht sind. Leere Werte schalten die Online-Rangliste aus.
@@ -187,6 +191,7 @@ Die Zugangsdaten stehen in `js/online-config.js` (der Web-Schlüssel ist öffent
 
 - `node test/zeitraffer.mjs` spielt alle Spiele mit den Testspielern im Zeitraffer durch.
 - `node test/rangliste.mjs` prüft die Rangliste.
+- `node test/raeume.mjs` prüft die offenen Räume.
 - `node test/malen.mjs` prüft Farben und Fülleimer vom Montagsmaler.
 - `node test/schaetz.mjs` prüft Fragen und Regeln vom Schätz-Duell, `node test/schaetz-raum.mjs` das Spiel im Raum mit Gästen und Testspielern.
 - `node test/schlecht.mjs` und `node test/schlecht-raum.mjs` prüfen „Schlechte Antwort gewinnt“.

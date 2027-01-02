@@ -5,8 +5,8 @@ import { html, put } from './util.js';
 const alsApp = matchMedia('(display-mode: standalone)');
 const isStandalone = () => alsApp.matches || navigator.standalone === true;
 // Ein iPad gibt sich als Mac aus, hat aber einen Touchscreen
-const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isAndroid = !isIOS && /Android/i.test(navigator.userAgent);
+export const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const isAndroid = !isIOS && /Android/i.test(navigator.userAgent);
 
 let frage = null; // der Installationsdialog von Android, gilt für genau einen Klick
 const kann = () => !isStandalone() && (isIOS || (isAndroid && !!frage));

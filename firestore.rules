@@ -1,5 +1,5 @@
 rules_version = '2';
-// Online-Rangliste. Alles, was hier nicht erlaubt wird, ist verboten.
+// Online-Rangliste und offene Räume. Alles, was hier nicht erlaubt wird, ist verboten.
 // Die Obergrenzen müssen zu js/rangliste.js und js/figur.js passen (test/rangliste.mjs prüft das).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,6 +46,29 @@ service cloud.firestore {
           resource.data.won, resource.data.games, resource.data.days);
 
       allow delete: if mine();
+    }
+
+    // Offene Räume (js/raeume.js): ein Eintrag je Gastgeber, private Räume stehen nicht hier
+    match /rooms/{uid} {
+      function meiner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function raum(d) {
+        return d.keys().hasOnly(['code', 'host', 'n', 'game', 'busy', 'updated'])
+          && d.keys().hasAll(['code', 'host', 'n', 'game', 'busy', 'updated'])
+          && d.code is string && d.code.matches('^[A-Z0-9]{5}$')
+          && d.host is string && d.host.size() >= 1 && d.host.size() <= 16
+          && d.n is int && d.n >= 1 && d.n <= 12
+          && d.game is string && d.game.size() <= 12
+          && d.busy is bool
+          && d.updated == request.time;
+      }
+
+      allow list: if request.query.limit <= 20;
+      allow create: if meiner() && raum(request.resource.data);
+      allow update: if meiner() && raum(request.resource.data)
+        && request.time > resource.data.updated + duration.value(2, 's');
+      allow delete: if meiner();
     }
   }
 }

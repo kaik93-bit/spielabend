@@ -52,6 +52,7 @@ export class Host {
     this.banned = new Set();
     this.nextId = 1;
     this.picked = GAMES[0].id;
+    this.isOpen = true; // steht in der Liste „Offene Räume“; false = privat, nur mit Code oder Link
     this.door = null; // offene Tür beim Gastgeber; ohne Tür ist noch kein Spiel gewählt
     this.settings = Object.fromEntries(GAMES.map(g => [g.id, defaults(g)]));
     this.game = null;
@@ -65,6 +66,7 @@ export class Host {
     else if (saved) {
       this.boss = saved.boss ?? 'p1';
       this.nextId = saved.nextId;
+      this.isOpen = saved.isOpen !== false;
       this.players = saved.players.map(p => {
         const look = cleanFig(p.fig ?? { c: p.color });
         return { ...p, fig: look, color: look.c, score: 0, online: p.id === this.boss || !!p.bot, conn: null };
@@ -303,6 +305,7 @@ export class Host {
 
   control(m) {
     const before = this.chosen() && this.picked;
+    if (m.room === 'open' && typeof m.on === 'boolean') this.isOpen = m.on;
     if (m.room === 'door') this.door = typeof m.id === 'string' ? m.id : null;
     if (m.room === 'pick' && !this.game && GAMES.some(g => g.id === m.id)) this.picked = m.id;
     if ((this.chosen() && this.picked) !== before) this.calm(); // anderes Spiel: alle müssen neu zustimmen
@@ -490,7 +493,7 @@ export class Host {
     if (g) this.players.forEach(p => this.clock(p, false));
     if (g?.log) this.census(g);
     return {
-      code: this.code, boss: to.id, old: this.boss, stay, nextId: this.nextId, picked: this.picked, door: this.door, settings: this.settings,
+      code: this.code, boss: to.id, old: this.boss, stay, nextId: this.nextId, picked: this.picked, door: this.door, isOpen: this.isOpen, settings: this.settings,
       podium: this.podium, chat: this.chat, banned: [...this.banned],
       players: this.players.map(p => ({
         id: p.id, token: p.id === this.boss ? token : p.token, name: p.name, nick: p.nick, fig: p.fig, score: p.score, wins: p.wins, bot: !!p.bot,
@@ -508,6 +511,7 @@ export class Host {
   adopt(k) {
     Object.assign(this, { boss: k.boss, nextId: k.nextId, podium: k.podium, chat: Array.isArray(k.chat) ? k.chat : [], banned: new Set(k.banned) });
     this.door = typeof k.door === 'string' ? k.door : null;
+    this.isOpen = k.isOpen !== false;
     if (GAMES.some(g => g.id === k.picked)) this.picked = k.picked;
     for (const g of GAMES) for (const f of g.settings) { const v = setting(f, k.settings?.[g.id]?.[f.key]); if (v !== undefined) this.settings[g.id][f.key] = v; }
     this.players = k.players.filter(p => p.there || (k.game || k.podium)).map(p => {
@@ -707,7 +711,7 @@ export class Host {
       if (p.id !== this.boss && !p.conn) continue;
       const state = {
         code: this.code, you: p.id, host: this.boss, players, mayCrown: may.has(p), mute: this.mute(),
-        picked: this.picked, door: this.door, settings: p.id === this.boss ? mine : theirs, podium: this.podium,
+        picked: this.picked, door: this.door, isOpen: this.isOpen, settings: p.id === this.boss ? mine : theirs, podium: this.podium,
         chosen: this.chosen(), count: this.count && { left: Math.max(0, this.count.at - Date.now()), forced: this.count.forced },
         game: g && g.run && {
           id: g.def.id, view: g.halt ? { ...g.run.view(p.id), paused: true } : g.run.view(p.id), total: g.total, left: Math.max(0, g.ends - g.now()),
@@ -717,7 +721,7 @@ export class Host {
       if (p.id === this.boss) this.onState(state); else this.net.send(p.conn, { t: 'state', state });
     }
     sessionStorage.setItem(SAVE, JSON.stringify({
-      code: this.code, boss: this.boss, nextId: this.nextId,
+      code: this.code, boss: this.boss, nextId: this.nextId, isOpen: this.isOpen,
       players: this.players.map(({ id, token, name, nick, fig, color, wins, bot, pub, crownOn, watch, late, want }) =>
         // Nach einem Neuladen läuft kein Spiel mehr, also spielen Zuspätgekommene mit
         ({ id, token, name, nick, fig, color, wins, bot, pub, crownOn, want, watch: watch && !late })),

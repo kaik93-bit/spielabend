@@ -33,9 +33,14 @@ async function call(step, url, { token, method = 'POST', body, form } = {}) {
 let session = null; // { uid, token, until }
 const DEAD = ['TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED', 'INVALID_REFRESH_TOKEN'];
 
+// Rangliste und offene Räume fragen vielleicht gleichzeitig: trotzdem nur eine Anmeldung, sonst entstünden zwei Konten
+let pending = null;
 export async function signIn() {
+  if (session && session.uid === credentials().uid && Date.now() < session.until) return session;
+  return pending ??= login().finally(() => { pending = null; });
+}
+async function login() {
   const c = credentials();
-  if (session && session.uid === c.uid && Date.now() < session.until) return session;
   const key = encodeURIComponent(FIREBASE.apiKey);
   if (c.refresh) {
     try {
@@ -93,6 +98,43 @@ export async function putOwn(entry) {
   await call('Speichern', api(`${root()}:commit`), {
     token, body: { writes: [{ update: { name: `${root()}/ranks/${uid}`, fields }, updateTransforms: [{ fieldPath: 'updated', setToServerValue: 'REQUEST_TIME' }] }] },
   });
+}
+
+// ---- Offene Räume ---- Dokument rooms/{uid}: ein Raum je Gastgeber
+const roomPath = uid => `${root()}/rooms/${uid}`;
+export async function putRoom({ code, host, n, game, busy }) {
+  const { uid, token } = await signIn();
+  const fields = { code: { stringValue: code }, host: { stringValue: host }, n: int(n), game: { stringValue: game }, busy: { booleanValue: busy } };
+  await call('Raum melden', api(`${root()}:commit`), {
+    token, body: { writes: [{ update: { name: roomPath(uid), fields }, updateTransforms: [{ fieldPath: 'updated', setToServerValue: 'REQUEST_TIME' }] }] },
+  });
+}
+export async function deleteRoom() {
+  const { uid, token } = await signIn();
+  await call('Raum abmelden', api(roomPath(uid)), { token, method: 'DELETE' });
+}
+// Beim Schließen der Seite: nicht mehr auf die Antwort warten
+export function dropRoom() {
+  if (session) fetch(api(roomPath(session.uid)), { method: 'DELETE', headers: { Authorization: 'Bearer ' + session.token }, keepalive: true }).catch(() => {});
+}
+let skew = 0; // Uhr des Servers minus Uhr dieses Geräts
+export async function getRooms(age, again = true) {
+  const { token } = await signIn();
+  const rows = await call('Räume', api(`${root()}:runQuery`), {
+    token, body: { structuredQuery: {
+      from: [{ collectionId: 'rooms' }], orderBy: [{ field: { fieldPath: 'updated' }, direction: 'DESCENDING' }], limit: 20,
+      where: { fieldFilter: { field: { fieldPath: 'updated' }, op: 'GREATER_THAN', value: { timestampValue: new Date(Date.now() + skew - age).toISOString() } } },
+    } },
+  });
+  const list = Array.isArray(rows) ? rows : [], now = Date.parse(list[0]?.readTime);
+  if (now) {
+    const old = skew;
+    skew = now - Date.now();
+    if (again && Math.abs(skew - old) > 20000) return getRooms(age, false); // die Uhr dieses Geräts geht falsch
+  }
+  return list.filter(r => r.document).map(({ document: { fields: f } }) => ({
+    code: f?.code?.stringValue, host: f?.host?.stringValue, n: number(f?.n), game: f?.game?.stringValue, busy: f?.busy?.booleanValue, updated: Date.parse(f?.updated?.timestampValue) || 0,
+  }));
 }
 
 export async function deleteOwn() {
